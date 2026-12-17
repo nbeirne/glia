@@ -191,7 +191,7 @@ c0aa031) if noise turns out to matter.
 
 | Part | x | y |
 | --- | --- | --- |
-| Button (PAIR) / RGB LED (LINK) | 9.5 / 21.5 | 42 |
+| Button (PAIR) / RGB LED (LINK) | 7.75 / 22.25 | 42 |
 | MIDI IN / MIDI OUT | 7.75 / 22.25 | 54 |
 | CV 1 / CV 2 | 7.75 / 22.25 | 70.25 |
 | CV 3 / CV 4 | 7.75 / 22.25 | 86.5 |
@@ -203,7 +203,8 @@ jack row stops just above the USB-C shell pins.
 
 Panel: 30.0 x 128.5 mm, four 3.2 x 5.2 mm rail slots at x 7.5 and 22.74,
 6.2 mm jack holes, 4.2 mm button hole, 3.2 mm LED hole. White mask, black
-silkscreen, ENIG for the gold rings round the jacks. The panel has no copper
+silkscreen, ENIG for the gold rings round the jacks, button and LED. The button
+and LED sit on the jack columns. The panel has no copper
 above the jacks, so it does not shield the antenna.
 
 **Antenna.** The ESP32-S3-WROOM-1 hangs 6.5 mm over the top edge of the main

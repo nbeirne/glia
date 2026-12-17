@@ -68,28 +68,27 @@ def build():
         for y in HOLE_Y:
             npth(board, x, y, 3.2, slot=2.0)
 
-    title_y = 14.0
+    title_y = 17.0
     text(board, 'widi', W / 2, title_y, 5.0, thick=0.9, bold=True)
-    text(board, 'BLE MIDI  >  CV', W / 2, title_y + 6.0, 1.6, thick=0.25)
     seg = pcbnew.PCB_SHAPE(board)
     seg.SetShape(pcbnew.SHAPE_T_SEGMENT)
-    seg.SetStart(vec(4, title_y + 8.5)); seg.SetEnd(vec(W - 4, title_y + 8.5))
+    seg.SetStart(vec(5, title_y + 5.0)); seg.SetEnd(vec(W - 5, title_y + 5.0))
     seg.SetLayer(pcbnew.F_SilkS); seg.SetWidth(MM(0.2))
     board.Add(seg)
 
+    # Button and LED sit on the jack columns, with the same gold ring as the jacks.
     npth(board, *BUTTON, BUTTON_HOLE)
-    circle(board, *BUTTON, BUTTON_HOLE + 1.6, pcbnew.F_SilkS, width=0.25)
-    text(board, 'PAIR', BUTTON[0], BUTTON[1] - 5.6, 1.5, thick=0.25)
+    ring(board, *BUTTON, BUTTON_HOLE + 0.4, BUTTON_HOLE + 2.0)
+    text(board, 'PAIR', BUTTON[0], BUTTON[1] - 5.0, 1.5, thick=0.25)
     npth(board, *LED, LED_HOLE)
-    text(board, 'LINK', LED[0], LED[1] - 5.6, 1.5, thick=0.25)
+    ring(board, *LED, LED_HOLE + 0.4, LED_HOLE + 1.6)
+    text(board, 'LINK', LED[0], LED[1] - 5.0, 1.5, thick=0.25)
 
     for ref, (x, y) in JACKS.items():
         npth(board, x, y, JACK_HOLE)
         ring(board, x, y, JACK_HOLE + 0.4, JACK_HOLE + 2.4)
         text(board, LABELS[ref], x, y - 6.6, 1.5, thick=0.25)
     text(board, 'TRS type A', W / 2, JACKS['J8'][1] + 6.0, 1.0, thick=0.18)
-    text(board, '-5..+10V', W / 2, JACKS['J10'][1] + 7.6, 1.1, thick=0.2)
-    text(board, 'rev 0.3', W / 2, H - 7.5, 1.0, thick=0.15)
     return board
 
 

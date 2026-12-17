@@ -43,8 +43,8 @@ JACKS = {  # ref: (x, y) socket centre
 }
 # The button and LED sit just below the ESP32 module (it covers the back of the board above
 # y = 38), and the bottom jack row stays clear of the USB-C shell pins.
-BUTTON = (9.5, 42.0)
-LED = (21.5, 42.0)
+BUTTON = (7.75, 42.0)
+LED = (22.25, 42.0)
 
 POWER_NETS = ['GND', '+12V', '-12V', '+3V3', '+5VA', 'VBUS', '/Power/BUS_P1', '/Power/BUS_P10',
               '/Power/VIN_BUCK', '/Power/BUCK_SW']
@@ -64,14 +64,14 @@ PLACE = {
     **{r: (x, y, 0, F) for r, (x, y) in JACKS.items()},
     # ESP32 support (right strip next to pins 1-3)
     'C16': (25.7, 21.2, 90, B), 'R1': (25.7, 24.4, 90, B), 'C17': (25.7, 27.6, 90, B),
-    'C15': (27.8, 24.0, 90, B), 'R54': (3.3, 34.0, 90, B),
-    # 3.3 V buck, left strip under the module
-    'C6': (3.3, 36.9, 0, B), 'U1': (3.1, 40.0, 0, B), 'C5': (3.3, 44.3, 90, B),
-    'L1': (3.6, 49.6, 90, B), 'C8': (3.3, 55.0, 90, B), 'C7': (9.5, 42.0, 0, B),
-    'D5': (15.0, 41.0, 90, B), 'D6': (17.4, 41.0, 90, B),
+    'C15': (27.8, 24.0, 90, B), 'R54': (3.3, 28.0, 90, B),
+    # 3.3 V buck: regulator between the button pins, caps in the left strip
+    'C7': (3.3, 34.0, 90, B), 'C5': (2.3, 41.9, 90, B), 'U1': (7.75, 40.9, 0, B), 'C6': (7.75, 44.3, 0, B),
+    'L1': (3.6, 49.6, 90, B), 'C8': (3.3, 55.0, 90, B),
+    'D5': (13.4, 41.0, 90, B), 'D6': (15.8, 41.0, 90, B),
     # LED drivers, right strip
-    'Q1': (26.3, 40.0, 90, B), 'Q2': (26.3, 43.9, 90, B), 'Q3': (26.3, 47.8, 90, B),
-    'R55': (26.3, 51.0, 0, B), 'R56': (26.3, 53.0, 0, B), 'R57': (26.3, 55.0, 0, B),
+    'Q1': (26.7, 40.0, 90, B), 'Q2': (26.7, 43.9, 90, B), 'Q3': (26.7, 47.8, 90, B),
+    'R55': (26.5, 51.0, 0, B), 'R56': (26.5, 53.0, 0, B), 'R57': (26.5, 55.0, 0, B),
     # MIDI
     'U9': (15.0, 50.5, 0, B), 'D7': (2.4, 60.0, 90, B), 'R50': (5.0, 59.8, 90, B),
     'R51': (25.3, 58.0, 90, B), 'C40': (27.7, 58.0, 90, B),
@@ -300,9 +300,9 @@ def add_ground_pours(board):
     for layer in CU_LAYERS:
         if layer != pcbnew.In1_Cu:
             zone(board, gnd, layer, outline, name='GND_' + board.GetLayerName(layer).split('.')[0])
-    # Power header ground pins: solid connection, tracks crowd their thermal spokes.
+    # Power header and button ground pins: solid connection, tracks crowd their thermal spokes.
     for fp in board.GetFootprints():
-        if fp.GetReference() == 'J1':
+        if fp.GetReference() in ('J1', 'SW1'):
             for pad in fp.Pads():
                 if pad.GetNetname() == 'GND':
                     pad.SetZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
