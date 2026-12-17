@@ -3,7 +3,8 @@
 
     python3 tools/export_fab.py
 
-Writes fab/main/ (2-layer main board, assembled) and fab/panel/ (front panel, bare PCB).
+Writes fab/logic/ (4-layer logic board, JLCPCB assembly on both sides), fab/ui/ (2-layer UI
+board, bare PCB, hand-assembled) and fab/panel/ (front panel, bare PCB).
 Needs kicad-cli (KiCad 7 or newer) on the PATH.
 """
 import csv
@@ -22,17 +23,20 @@ FAB = os.path.join(HW, 'fab')
 LCSC = {
     ('100nF', 'C_0603'): 'C14663',     # basic
     ('1uF', 'C_0603'): 'C15849',       # basic
-    ('330nF', 'C_0603'): 'C21120',     # basic
-    ('220pF C0G', 'C_0603'): 'C1603',  # basic
+    ('330nF', 'C_0603'): 'C1615',      # 0603B334K250NT
+    ('220nF', 'C_0603'): 'C21120',     # CL10B224KA8NNNC
+    ('10nF', 'C_0603'): 'C57112',
+    ('220pF C0G', 'C_0603'): '',       # source by MPN: Samsung CL10C221JB8NNNC
+    ('1nF C0G', 'C_0603'): '',         # source by MPN: Samsung CL10C102JB8NNNC
     ('10uF', 'C_0805'): 'C15850',      # basic
     ('10uF 25V', 'C_1206'): 'C13585',  # basic
     ('22uF', 'C_1206'): 'C12891',      # basic
     ('10k', 'R_0603'): 'C25804',       # basic
+    ('100k', 'R_0603'): 'C25803',      # basic
+    ('4.7k', 'R_0603'): 'C23162',      # basic
     ('1k', 'R_0603'): 'C21190',        # basic
     ('5.1k', 'R_0603'): 'C23186',      # basic
     ('220', 'R_0603'): 'C22962',       # basic
-    ('33', 'R_0603'): 'C23140',        # basic
-    ('10', 'R_0603'): 'C22859',        # basic
     ('1.2k', 'R_0805'): 'C17379',      # basic
     ('15k 0.1%', 'R_0603'): '',        # e.g. RESI PTFR0603B15K0P9
     ('30k 0.1%', 'R_0603'): '',        # e.g. RESI PTFR0603B30K0P9
@@ -42,27 +46,40 @@ LCSC = {
     ('L78L05', 'SOT-89-3'): 'C43116',
     ('AP63203WU', 'TSOT-23-6'): 'C780769',
     ('3.9uH', 'L_Bourns-SRN4018'): '',  # SRN4018-3R9M; SRN4018-4R7M is C780206 if 3.9 uH is short
-    ('ESP32-S3-WROOM-1-N8', 'ESP32-S3-WROOM-1'): 'C2913198',
+    ('ESP32-S3-MINI-1-N8', 'ESP32-S2-MINI-1'): 'C2913206',
+    ('ADS131M04IPW', 'TSSOP-20'): 'C2862562',
+    ('XC6206P332MR', 'SOT-23'): 'C5446',
     ('DAC8568ICPW', 'TSSOP-16'): 'C524819',
     ('74HCT125PW', 'TSSOP-14'): 'C131316',
     ('OPA4172', 'SOIC-14'): 'C2057383',
     ('H11L1M', 'SMDIP-6'): 'C899473',  # onsemi H11L1SM
-    ('USB-C', 'USB_C_Receptacle_GCT_USB4105'): 'C3020560',
 }
 MPN = {
     '15k 0.1%': 'PTFR0603B15K0P9', '30k 0.1%': 'PTFR0603B30K0P9',
     '3.9uH': 'Bourns SRN4018-3R9M', 'H11L1M': 'onsemi H11L1SM', 'L78L05': 'ST L78L05ACUTR',
     'AP63203WU': 'Diodes AP63203WU-7', 'OPA4172': 'TI OPA4172IDR',
-    'DAC8568ICPW': 'TI DAC8568ICPWR', '74HCT125PW': 'Nexperia 74HCT125PW,118', 'USB-C': 'GCT USB4105-GF-A',
+    'DAC8568ICPW': 'TI DAC8568ICPWR', '74HCT125PW': 'Nexperia 74HCT125PW,118',
+    'ADS131M04IPW': 'TI ADS131M04IPWR', 'ESP32-S3-MINI-1-N8': 'Espressif ESP32-S3-MINI-1-N8',
+    '220pF C0G': 'Samsung CL10C221JB8NNNC', '1nF C0G': 'Samsung CL10C102JB8NNNC',
 }
-# Soldered by hand after assembly (not stocked at LCSC, or cheaper by hand).
-HAND = {
-    'J4': 'Thonkiconn PJ398SM (Thonk, Tayda, Befaco)', 'J5': 'Thonkiconn PJ398SM', 'J6': 'Thonkiconn PJ398SM',
+# Logic board: through-hole parts soldered by hand after assembly.
+HAND_LOGIC = {
+    'J1': '2x5 pin header, 2.54 mm, unshrouded (power is reverse-safe)',
+    'J20': '1x14 female socket, 2.54 mm, 8.5 mm tall', 'J21': '1x14 female socket, 2.54 mm, 8.5 mm tall',
+    'J22': '2x6 pin header, 2.54 mm (expander; fit only when needed)',
+}
+# UI board: no assembly service, everything is hand-soldered.
+UI_PARTS = {
+    'J8': 'Thonkiconn PJ366ST (stereo), MIDI IN',
+    'J12': 'Thonkiconn PJ398SM', 'J13': 'Thonkiconn PJ398SM',
+    'J4': 'Thonkiconn PJ398SM', 'J5': 'Thonkiconn PJ398SM', 'J6': 'Thonkiconn PJ398SM',
     'J7': 'Thonkiconn PJ398SM', 'J10': 'Thonkiconn PJ398SM', 'J11': 'Thonkiconn PJ398SM',
-    'J8': 'Thonkiconn PJ366ST (stereo)', 'J9': 'Thonkiconn PJ366ST (stereo)',
-    'SW1': '6x6 mm tactile switch, 13 mm tall (e.g. LCSC C2837523 KH-6X6X13H)',
+    'J3': 'USB-C vertical receptacle, SHOU HAN TYPE-C 16PLC-H10.0 (LCSC C3151747)',
+    'SW1': 'Alps EC11E push-switch encoder, 20 mm shaft (EC11E15244G1 or similar)',
     'D8': '3 mm diffused RGB LED, 4 leads, common anode, pinout R-A-G-B (anode = long lead)',
-    'J1': '2x5 shrouded box header, 2.54 mm (JLCPCB can fit it as a THT part instead)',
+    'P1': '1x14 SMD pin header, 2.54 mm, pin 1 left (back side)',
+    'P2': '1x14 SMD pin header, 2.54 mm, pin 1 left (back side)',
+    'R2': '5.1k 0603 (LCSC C23186)', 'R3': '5.1k 0603 (LCSC C23186)',
 }
 
 
@@ -96,12 +113,12 @@ def lcsc_for(value, fp):
     return None
 
 
-def main_board():
-    out = os.path.join(FAB, 'main')
+def logic_board():
+    out = os.path.join(FAB, 'logic')
     os.makedirs(out, exist_ok=True)
-    pcb = os.path.join(HW, 'kicad', 'widi-module.kicad_pcb')
-    gerbers(pcb, out, ['F.Cu', 'B.Cu', 'F.Mask', 'B.Mask', 'F.Paste', 'B.Paste',
-                       'F.Silkscreen', 'B.Silkscreen', 'Edge.Cuts'], 'widi-module-main')
+    pcb = os.path.join(HW, 'kicad', 'widi-logic.kicad_pcb')
+    gerbers(pcb, out, ['F.Cu', 'In1.Cu', 'In2.Cu', 'B.Cu', 'F.Mask', 'B.Mask', 'F.Paste', 'B.Paste',
+                       'F.Silkscreen', 'B.Silkscreen', 'Edge.Cuts'], 'widi-module-logic')
     # parts list from the schematic netlist
     net = os.path.join(out, 'widi.net')
     run('kicad-cli', 'sch', 'export', 'netlist', '-o', net, os.path.join(HW, 'kicad', 'widi-module.kicad_sch'))
@@ -115,38 +132,51 @@ def main_board():
     groups = {}
     missing = []
     for ref, value, fp in comps:
-        if ref in HAND:
+        if ref in HAND_LOGIC or ref in UI_PARTS:
             continue
         c = lcsc_for(value, fp)
-        if c is None:
+        if c is None and value not in MPN:
             missing.append(ref)
         groups.setdefault((value, fpkey(fp), c or ''), []).append(ref)
     if missing:
         raise SystemExit('no LCSC mapping for ' + ', '.join(missing))
     nat = lambda r: (re.sub(r'\d', '', r), int(re.sub(r'\D', '', r) or 0))
-    with open(os.path.join(out, 'widi-module-bom-jlcpcb.csv'), 'w', newline='') as f:
+    with open(os.path.join(out, 'widi-module-logic-bom-jlcpcb.csv'), 'w', newline='') as f:
         w = csv.writer(f)
         w.writerow(['Comment', 'Designator', 'Footprint', 'LCSC Part #', 'MPN'])
         for (value, fp, c), refs in sorted(groups.items(), key=lambda kv: nat(sorted(kv[1], key=nat)[0])):
             w.writerow([value, ','.join(sorted(refs, key=nat)), fp, c, MPN.get(value, '')])
-    with open(os.path.join(out, 'widi-module-hand-solder.csv'), 'w', newline='') as f:
+    with open(os.path.join(out, 'widi-module-logic-hand-solder.csv'), 'w', newline='') as f:
         w = csv.writer(f)
         w.writerow(['Designator', 'Part'])
-        for ref in sorted(HAND, key=nat):
-            w.writerow([ref, HAND[ref]])
+        for ref in sorted(HAND_LOGIC, key=nat):
+            w.writerow([ref, HAND_LOGIC[ref]])
     # placement (CPL) in JLCPCB's column format
     pos = os.path.join(out, 'pos.csv')
     run('kicad-cli', 'pcb', 'export', 'pos', '--format', 'csv', '--units', 'mm', '--side', 'both', '-o', pos, pcb)
     rows = list(csv.DictReader(open(pos)))
     os.remove(pos)
-    with open(os.path.join(out, 'widi-module-cpl-jlcpcb.csv'), 'w', newline='') as f:
+    with open(os.path.join(out, 'widi-module-logic-cpl-jlcpcb.csv'), 'w', newline='') as f:
         w = csv.writer(f)
         w.writerow(['Designator', 'Mid X', 'Mid Y', 'Layer', 'Rotation'])
         for r in sorted(rows, key=lambda r: nat(r['Ref'])):
-            if r['Ref'] in HAND:
+            if r['Ref'] in HAND_LOGIC:
                 continue
             w.writerow([r['Ref'], r['PosX'] + 'mm', r['PosY'] + 'mm',
                         'Top' if r['Side'] == 'top' else 'Bottom', r['Rot']])
+
+
+def ui_board():
+    out = os.path.join(FAB, 'ui')
+    os.makedirs(out, exist_ok=True)
+    gerbers(os.path.join(HW, 'kicad', 'widi-ui.kicad_pcb'), out,
+            ['F.Cu', 'B.Cu', 'F.Mask', 'B.Mask', 'F.Silkscreen', 'B.Silkscreen', 'Edge.Cuts'], 'widi-module-ui')
+    nat = lambda r: (re.sub(r'\d', '', r), int(re.sub(r'\D', '', r) or 0))
+    with open(os.path.join(out, 'widi-module-ui-parts.csv'), 'w', newline='') as f:
+        w = csv.writer(f)
+        w.writerow(['Designator', 'Part'])
+        for ref in sorted(UI_PARTS, key=nat):
+            w.writerow([ref, UI_PARTS[ref]])
 
 
 def panel():
@@ -157,6 +187,7 @@ def panel():
 
 
 if __name__ == '__main__':
-    main_board()
+    logic_board()
+    ui_board()
     panel()
     print('fab files in', os.path.abspath(FAB))

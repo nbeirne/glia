@@ -293,6 +293,10 @@ def build_library():
         L[f"Conn_01x{n:02d}"] = box(f"Conn_01x{n:02d}", "J",
                                     [(str(i), f"Pin_{i}", "passive") for i in range(1, n + 1)], [], min_w=10.16,
                                     desc=f"1x{n} board-to-board connector, 2.54 mm")
+    L["Conn_02x06"] = box("Conn_02x06", "J",
+                          [(str(i), f"Pin_{i}", "passive") for i in range(1, 13, 2)],
+                          [(str(i), f"Pin_{i}", "passive") for i in range(2, 13, 2)], min_w=10.16,
+                          desc="2x6 pin header, 2.54 mm")
     L["USBLC6-2SC6"] = box("USBLC6-2SC6", "U",
                            [("1", "I/O1", "passive"), ("3", "I/O2", "passive"), ("2", "GND", "passive")],
                            [("6", "I/O1", "passive"), ("4", "I/O2", "passive"), ("5", "VBUS", "passive")],
@@ -385,7 +389,7 @@ SHEETS["power"] = dict(title="Power: either-way-round eurorack input, 3.3 V buck
     part("J1", "Eurorack_Power_2x5", "Eurorack 10-pin", (50.8, 76.2),
          {"1": "BUS_P1", "2": "BUS_P1", "3": "GND", "4": "GND", "5": "GND", "6": "GND",
           "7": "GND", "8": "GND", "9": "BUS_P10", "10": "BUS_P10"},
-         "Connector_IDC:IDC-Header_2x05_P2.54mm_Vertical", "Shrouded 2x5 IDC header",
+         "Connector_PinHeader_2.54mm:PinHeader_2x05_P2.54mm_Vertical", "2x5 2.54 mm pin header (unshrouded)",
          "Ribbon works either way round: GND pins 3-8 are symmetric, D1/D2 steer the rails"),
     # Four-diode steering: whichever outer pin is positive feeds +12V, the other feeds -12V.
     part("D1", "D_Schottky", "B5819W", (106.68, 50.8), {"2": "BUS_P10", "1": "+12V"},
@@ -438,12 +442,12 @@ esp_pins = {
     "8": "LED_R", "9": "LED_G", "10": "LED_B",
     "13": "DAC_LDAC", "14": "DAC_SYNC", "15": "SPI_MOSI", "16": "SPI_SCLK", "17": "SPI_MISO",
     "18": "ADC_CS", "19": "ADC_DRDY", "20": "ADC_SYNC", "25": "ADC_CLKIN",
-    "21": "MIDI_TX", "22": "MIDI_RX",
+    "21": "EXP_CS", "22": "MIDI_RX", "7": "EXP_IRQ", "11": "I2C_SDA", "12": "I2C_SCL",
     "23": "USB_D-", "24": "USB_D+",
 }
 for n in [1, 2, 42, 43] + list(range(46, 66)):
     esp_pins[str(n)] = "GND"
-for n in ("7", "11", "12", "26", "27", "28", "29", "30", "31", "32", "33", "34", "35", "36", "37", "38",
+for n in ("26", "27", "28", "29", "30", "31", "32", "33", "34", "35", "36", "37", "38",
           "39", "40", "41", "44"):
     esp_pins[n] = None
 
@@ -466,9 +470,14 @@ SHEETS["mcu"] = dict(title="MCU: ESP32-S3 module and USB-C", parts=[
           "A1": "GND", "B1": "GND", "A12": "GND", "B12": "GND", "S1": "GND",
           "A5": "USB_CC1", "B5": "USB_CC2", "A6": "USB_D+", "B6": "USB_D+",
           "A7": "USB_D-", "B7": "USB_D-", "A8": None, "B8": None},
-         "Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal", "GCT USB4105-GF-A"),
-    R("R2", "5.1k", (124.46, 157.48), "USB_CC1", "GND", note="UFP Rd"),
-    R("R3", "5.1k", (124.46, 165.1), "USB_CC2", "GND", note="UFP Rd"),
+         "widi:USB_C_Receptacle_ShouHan_TYPE-C-16PLC-H10.0_Vertical", "SHOU HAN TYPE-C 16PLC-H10.0 (C3151747)",
+         "UI board, vertical, opens through the panel next to MIDI IN. D+/D-/VBUS cross on the board-to-board header"),
+    R("R2", "5.1k", (124.46, 157.48), "USB_CC1", "GND", note="UFP Rd, UI board"),
+    R("R3", "5.1k", (124.46, 165.1), "USB_CC2", "GND", note="UFP Rd, UI board"),
+    part("U13", "USBLC6-2SC6", "USBLC6-2SC6", (124.46, 185.42),
+         {"1": "USB_D-", "6": "USB_D-", "3": "USB_D+", "4": "USB_D+", "2": "GND", "5": "VBUS"},
+         "Package_TO_SOT_SMD:SOT-23-6", "ST USBLC6-2SC6",
+         "UI board, next to J3: the USB-C is on the front panel now, so it gets ESD protection"),
     part("FLG5", "PWR_FLAG", "PWR_FLAG", (124.46, 205.74), {"1": "VBUS"}),
 ])
 
@@ -529,7 +538,7 @@ for ch in range(1, 7):
              FP["C0603"], note="Cf, inner feedback for stability with Riso"),
         part(f"R{r + 3}", "R", "1k", (284.48, y + 22.86), {"1": f"OP_{ch}", "2": f"CV{ch}"},
              FP["R0603"], note="Riso, short-circuit / cable capacitance isolation"),
-        part(CH_J[ch], "Jack_Mono_Switched", f"CV{ch} OUT", (355.6, y + 11.43),
+        part(CH_J[ch], "Jack_Mono_Switched", f"OUT{ch}", (355.6, y + 11.43),
              {"T": f"CV{ch}", "TN": None, "S": "GND"},
              "widi:Thonkiconn_PJ398SM", "Thonkiconn PJ398SM"),
     ]
@@ -554,6 +563,12 @@ in_parts = [
 ]
 for k in range(1, 5):
     y = 25.4 + (k - 1) * 50.8
+    if k > 2:   # channels 3/4: termination only, the 2HP expander adds the 100k and the jack
+        in_parts += [
+            R(f"R{80 + 2 * k}", "10k", (271.78, y + 10.16), f"AIN_{k}", "GND", note="Expander header; expander fits the 100k"),
+            C(f"C{49 + k}", "1nF C0G", (271.78, y + 20.32), f"AIN_{k}", "GND"),
+        ]
+        continue
     in_parts += [
         part(f"J{11 + k}", "Jack_Mono_Switched", f"IN{k}", (231.14, y + 7.62), {"T": f"IN{k}", "TN": None, "S": "GND"},
              "widi:Thonkiconn_PJ398SM", "Thonkiconn PJ398SM"),
@@ -561,10 +576,20 @@ for k in range(1, 5):
         R(f"R{80 + 2 * k}", "10k", (271.78, y + 10.16), f"AIN_{k}", "GND"),
         C(f"C{49 + k}", "1nF C0G", (271.78, y + 20.32), f"AIN_{k}", "GND", note="Anti-alias, about 17 kHz with the divider"),
     ]
-SHEETS["inputs"] = dict(title="CV inputs: 4 x +-10 V into a 24-bit simultaneous ADC", parts=in_parts)
+in_parts += [
+    part("J22", "Conn_02x06", "Expander", (152.4, 190.5),
+         {"1": "+3V3", "2": "GND", "3": "SPI_SCLK", "4": "SPI_MOSI", "5": "SPI_MISO", "6": "EXP_CS",
+          "7": "I2C_SDA", "8": "I2C_SCL", "9": "AIN_3", "10": "AIN_4", "11": "EXP_IRQ", "12": "GND"},
+         "Connector_PinHeader_2.54mm:PinHeader_2x06_P2.54mm_Vertical", "2x6 2.54 mm pin header",
+         "2HP expander: SPI (own CS), I2C, IRQ, ADC channels 3/4. Expander takes +-12 V from its own bus cable"),
+    R("R90", "4.7k", (101.6, 175.26), "+3V3", "I2C_SDA"),
+    R("R91", "4.7k", (101.6, 185.42), "+3V3", "I2C_SCL"),
+    R("R92", "10k", (101.6, 195.58), "+3V3", "EXP_CS", note="Keeps the expander deselected at boot"),
+]
+SHEETS["inputs"] = dict(title="CV inputs: 2 x +-10 V into a 24-bit simultaneous ADC, ch 3/4 + expander header", parts=in_parts)
 
 # ---- MIDI + UI -----------------------------------------------------------------
-SHEETS["midi_ui"] = dict(title="MIDI in/out (TRS Type A), RGB button", parts=[
+SHEETS["midi_ui"] = dict(title="MIDI in (TRS Type A), encoder, RGB LED", parts=[
     # MIDI IN
     part("J8", "Jack_TRS", "MIDI IN", (38.1, 60.96), {"T": "MIDIIN_5", "R": "MIDIIN_4", "S": None},
          "widi:Thonkiconn_PJ366ST", "Thonkiconn PJ366ST",
@@ -577,12 +602,6 @@ SHEETS["midi_ui"] = dict(title="MIDI in/out (TRS Type A), RGB button", parts=[
          "Package_DIP:SMDIP-6_W9.53mm", "H11L1SM"),
     R("R51", "1k", (205.74, 45.72), "+3V3", "MIDI_RX", note="Opto output pull-up"),
     C("C40", "100nF", (205.74, 76.2), "+3V3", "GND"),
-
-    # MIDI OUT
-    R("R52", "10", (147.32, 127), "MIDI_TX", "MIDIOUT_5", note="MIDI 1.0 3.3 V spec: RC, driven straight from the UART pin"),
-    R("R53", "33", (147.32, 116.84), "+3V3", "MIDIOUT_4", note="MIDI 1.0 3.3 V spec: RA"),
-    part("J9", "Jack_TRS", "MIDI OUT", (203.2, 121.92), {"T": "MIDIOUT_5", "R": "MIDIOUT_4", "S": "GND"},
-         "widi:Thonkiconn_PJ366ST", "Thonkiconn PJ366ST", "TRS Type A"),
 
     # Button
     part("SW1", "Encoder_SW", "ENCODER", (86.36, 195.58),
@@ -610,8 +629,8 @@ SHEETS["midi_ui"] = dict(title="MIDI in/out (TRS Type A), RGB button", parts=[
 # The UI board (jacks, encoder, LED) plugs into the logic board through two 1x14 headers:
 # SMD pin headers on the back of the UI board, through-hole sockets on the front of the logic board.
 B2B_A = ["+12V", "GND", "LED_RK", "LED_GK", "LED_BK", "ENC_A", "ENC_B", "BTN", "GND",
-         "MIDIIN_4", "MIDIIN_5", "MIDIOUT_4", "MIDIOUT_5", "GND"]
-B2B_B = ["GND", "IN1", "IN2", "IN3", "IN4", "GND", "CV1", "CV2", "CV3", "CV4", "CV5", "CV6", "GND", "GND"]
+         "MIDIIN_4", "MIDIIN_5", "USB_D-", "USB_D+", "GND"]
+B2B_B = ["GND", "IN1", "IN2", "GND", "VBUS", "GND", "CV1", "CV2", "CV3", "CV4", "CV5", "CV6", "GND", "GND"]
 b2b_parts = []
 for k, (ui, logic, pins) in enumerate((("P1", "J20", B2B_A), ("P2", "J21", B2B_B))):
     m = {str(i + 1): n for i, n in enumerate(pins)}
@@ -773,7 +792,8 @@ def write_root(out_dir):
             f'  )')
         items.append(f'(text {q(SHEETS[key]["title"])} (at {sx + 2.54} {sy + 15.24} 0) {fnt(justify="left bottom")} '
                      f'(uuid {uid("roottext", key)}))')
-    notes = ["widi-module rev 0.3: BLE MIDI (M-VAVE FM-1, iPhone) -> 6 CV/gate outputs + TRS MIDI in/out",
+    notes = ["widi-module rev 0.4 (4HP, UI + logic board): BLE MIDI (M-VAVE FM-1, iPhone) -> 6 CV outs, 2 CV ins, TRS MIDI in, front USB-C",
+             "Expander header J22: SPI + I2C + ADC ch 3/4 for a later 2HP expander.",
              "See hardware/README.md for the block diagram, part choices and design notes.",
              "Rails: +12V/-12V from the bus (4-diode steering, ribbon works either way), +3V3 buck (rack or USB), +5VA analog LDO.",
              "CV outputs: Vout = 3 x Vdac - 5 V (DAC8568C, 0..5 V)  ->  -5 V .. +10 V, 16-bit, ~0.23 mV/LSB (1V/oct ~ 0.28 cent/LSB)."]
