@@ -45,6 +45,12 @@ LED = (21.0, 45.0)
 POWER_NETS = ['GND', '+12V', '-12V', '+3V3', '+5VA', 'VBUS', '/Power/BUS_P1', '/Power/BUS_P10',
               '/Power/VIN_BUCK', '/Power/BUCK_SW']
 
+# 2 copper layers: B.Cu carries the parts and most tracks, F.Cu (only the jack, button and
+# LED pins live there) is mostly a ground pour. Ground is routed like any other net and
+# both sides are then flooded with ground.
+COPPER = 2
+CU_LAYERS = [pcbnew.F_Cu, pcbnew.B_Cu] if COPPER == 2 else [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu]
+
 F, B = 'F', 'B'
 # ref: (x, y, rotation_deg, side)
 PLACE = {
@@ -103,8 +109,9 @@ def dsn_power_class(path):
     for n in POWER_NETS:
         names = re.sub(r'(?<=[\s])' + re.escape(q(n)) + r'(?=[\s])', '', names, count=1)
     s = s[:m.start(1)] + names + s[m.end(1):]
-    s = s.replace('(class Power\n', '(class Power ' + ' '.join(q(n) for n in POWER_NETS[1:]) + '\n', 1)
-    # Ground needs no routing: every ground pad already has a fan-out via into the In1 plane.
+    s = s.replace('(class Power\n', '(class Power ' + ' '.join(q(n) for n in (POWER_NETS[1:] if COPPER == 4 else POWER_NETS)) + '\n', 1)
+    # 4 layers: ground needs no routing, every ground pad has a fan-out via into the In1 plane.
+    # 2 layers: ground is routed (fan-out vias reach the F.Cu ground pour).
     open(path, 'w').write(s)
 
 
@@ -122,9 +129,8 @@ def set_project_netclasses(pro):
 
 
 def fanout_gnd(board, gnd):
-    """Give every SMD ground pad a short track and a via down to the In1 ground plane.
-
-    Freerouting then only routes signals and power; ground is the plane."""
+    """Give every SMD ground pad a short track and a via to the ground plane (In1 on 4 layers,
+    the F.Cu pour on 2 layers)."""
     import math
     pads = [p for fp in board.GetFootprints() for p in fp.Pads()]
     vias = [v for v in board.GetTracks() if v.Type() == pcbnew.PCB_VIA_T]
@@ -186,7 +192,7 @@ def fanout_gnd(board, gnd):
 def build(netfile, ses=None):
     comps, nets = parse_netlist(netfile)
     board = pcbnew.CreateEmptyBoard()
-    board.SetCopperLayerCount(4)
+    board.SetCopperLayerCount(COPPER)
     ds = board.GetDesignSettings()
     ds.SetBoardThickness(MM(1.6))
     ds.m_MinClearance = MM(0.13)
@@ -258,13 +264,14 @@ def build(netfile, ses=None):
             v.SetWidth(MM(0.6)); v.SetDrill(MM(0.3)); v.SetNet(gnd)
             board.Add(v)
     fanout_gnd(board, gnd)
-    board.SetLayerType(pcbnew.In1_Cu, pcbnew.LT_POWER)
     outline = [(BX0, BY0), (BX1, BY0), (BX1, BY1), (BX0, BY1)]
-    # Solid ground plane on In1; the other copper layers get ground pours after routing.
-    zone(board, gnd, pcbnew.In1_Cu, outline, name='GND_In1')
+    if COPPER == 4:
+        board.SetLayerType(pcbnew.In1_Cu, pcbnew.LT_POWER)
+        # Solid ground plane on In1; the other copper layers get ground pours after routing.
+        zone(board, gnd, pcbnew.In1_Cu, outline, name='GND_In1')
     # Antenna keep-out: no copper pour, tracks or vias along the top edge next to the antenna
     zone(board, None, None, [(BX0, BY0), (BX1, BY0), (BX1, BY0 + 0.6), (BX0, BY0 + 0.6)], keepout=True,
-         layers=[pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu])
+         layers=CU_LAYERS)
     # Thin keep-out ring along the edges so Freerouting keeps tracks 0.35 mm off the edge.
     k = 0.12
     for pts in ([(BX0, BY0), (BX1, BY0), (BX1, BY0 + k), (BX0, BY0 + k)],
@@ -272,17 +279,18 @@ def build(netfile, ses=None):
                 [(BX0, BY0), (BX0 + k, BY0), (BX0 + k, BY1), (BX0, BY1)],
                 [(BX1 - k, BY0), (BX1, BY0), (BX1, BY1), (BX1 - k, BY1)]):
         zone(board, None, None, pts, keepout=True, ko_pour=False,
-             layers=[pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu])
+             layers=CU_LAYERS)
     if ses:
-        import_ses(board, ses, netinfo)
+        import_ses(board, ses, netinfo, skip_nets=('GND',) if COPPER == 4 else ())
     return board
 
 
 def add_ground_pours(board):
     gnd = board.FindNet('GND')
     outline = [(BX0, BY0), (BX1, BY0), (BX1, BY1), (BX0, BY1)]
-    for name, layer in (('GND_F', pcbnew.F_Cu), ('GND_In2', pcbnew.In2_Cu), ('GND_B', pcbnew.B_Cu)):
-        zone(board, gnd, layer, outline, name=name)
+    for layer in CU_LAYERS:
+        if layer != pcbnew.In1_Cu:
+            zone(board, gnd, layer, outline, name='GND_' + board.GetLayerName(layer).split('.')[0])
 
 
 if __name__ == '__main__':

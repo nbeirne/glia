@@ -14,10 +14,7 @@ SES=kicad/routing/widi-module.ses
 if [[ "${1:-}" == "--reroute" ]]; then
   JAR=${FREEROUTING_JAR:?set FREEROUTING_JAR to freerouting-2.0.1.jar}
   python3 tools/gen_pcb.py "$NET"
-  for pass in 1 2; do
-    java -jar "$JAR" -de kicad/widi-module.dsn -do "$SES.tmp" -mp 40 --gui.enabled=false >/dev/null
-    python3 tools/gen_pcb.py "$NET" "$SES.tmp"
-  done
+  java -jar "$JAR" -de kicad/widi-module.dsn -do "$SES.tmp" -mp 60 --gui.enabled=false >/dev/null
   mv "$SES.tmp" "$SES"
 fi
 python3 tools/gen_pcb.py "$NET" "$SES"

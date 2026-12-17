@@ -40,6 +40,11 @@ def import_ses(board, path, netinfo, skip_nets=('GND',)):
         m = re.search(r'_(\d+):(\d+)_um', ps[1])
         vias[ps[1]] = (int(m.group(1)) * 1000, int(m.group(2)) * 1000)
     ntracks = nvias = 0
+    # Freerouting echoes fixed wiring (the ground fan-out) back; don't add it twice.
+    have_t = {(t.GetNetCode(), t.GetLayer(), tuple(sorted([(t.GetStart().x, t.GetStart().y), (t.GetEnd().x, t.GetEnd().y)])))
+              for t in board.GetTracks() if t.Type() == pcbnew.PCB_TRACE_T}
+    rnd = lambda p: (round(p[0], -4), round(p[1], -4))  # 10 um: SES coordinates are rounded
+    have_v = {rnd((v.GetPosition().x, v.GetPosition().y)) for v in board.GetTracks() if v.Type() == pcbnew.PCB_VIA_T}
     via_for_width = {200000: vias.get('Via[0-3]_600:300_um', (600000, 300000)),
                      400000: vias.get('Via[0-3]_700:350_um', (700000, 350000))}
     for net in _find(next(_find(routes, 'network_out')), 'net'):
@@ -57,7 +62,7 @@ def import_ses(board, path, netinfo, skip_nets=('GND',)):
                     dots.setdefault(pts[0], set()).add(layer)
                     dots.setdefault(('w', pts[0]), set()).add(width)
                 for a, b in zip(pts, pts[1:]):
-                    if a == b:
+                    if a == b or (ni.GetNetCode(), layer, tuple(sorted([a, b]))) in have_t:
                         continue
                     t = pcbnew.PCB_TRACK(board)
                     t.SetStart(pcbnew.VECTOR2I(*a)); t.SetEnd(pcbnew.VECTOR2I(*b))
@@ -65,7 +70,7 @@ def import_ses(board, path, netinfo, skip_nets=('GND',)):
                     board.Add(t); ntracks += 1
         have = {(int(float(v[2]) * scale), -int(float(v[3]) * scale)) for v in _find(net, 'via')}
         for pt, ls in dots.items():
-            if pt[0] == 'w' or len(ls) < 2 or pt in have:
+            if pt[0] == 'w' or len(ls) < 2 or pt in have or rnd(pt) in have_v:
                 continue
             w = max(dots[('w', pt)])
             d, drill = via_for_width.get(w, via_for_width[200000])
@@ -75,6 +80,8 @@ def import_ses(board, path, netinfo, skip_nets=('GND',)):
             board.Add(via); nvias += 1
         for v in _find(net, 'via'):
             d, drill = vias[v[1]]
+            if rnd((int(float(v[2]) * scale), -int(float(v[3]) * scale))) in have_v:
+                continue
             via = pcbnew.PCB_VIA(board)
             via.SetPosition(pcbnew.VECTOR2I(int(float(v[2]) * scale), -int(float(v[3]) * scale)))
             via.SetWidth(d); via.SetDrill(drill); via.SetNet(ni)

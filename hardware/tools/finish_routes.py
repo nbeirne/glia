@@ -1,7 +1,7 @@
 """Finish the odd connection Freerouting leaves open with a small grid maze router.
 
 Works on a loaded pcbnew BOARD: finds nets whose pads are split into islands and joins
-the two closest pads with 0.15 mm tracks on F.Cu / In2.Cu / B.Cu plus vias, keeping
+the two closest pads with 0.15 mm tracks on the routing layers plus vias, keeping
 0.15 mm clearance to all other copper. Meant for one or two leftovers, not a full router.
 """
 import heapq
@@ -14,6 +14,12 @@ CLR = 150000
 VIA_D, VIA_DRILL = 600000, 300000
 LAYERS = (pcbnew.F_Cu, pcbnew.In2_Cu, pcbnew.B_Cu)
 ALL_CU = (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu)
+
+
+def _set_layers(board):
+    global LAYERS, ALL_CU
+    if board.GetCopperLayerCount() == 2:
+        LAYERS = ALL_CU = (pcbnew.F_Cu, pcbnew.B_Cu)
 VIA_COST = 40
 
 
@@ -171,7 +177,8 @@ def _route(board, net, src, dst, margin=8000000):
     return True
 
 
-def finish(board, skip=('GND',)):
+def finish(board, skip=()):
+    _set_layers(board)
     done = 0
     nets = {}
     for fp in board.GetFootprints():

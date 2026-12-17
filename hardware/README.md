@@ -27,7 +27,7 @@ MIDI IN and MIDI OUT on 3.5 mm TRS Type A, one lit RGB push button.
 | `kicad/bom.csv` | Bill of materials with MPNs and footprints |
 | `widi-module-schematic.pdf` | All five sheets as a PDF |
 | `tools/gen_schematic.py` | Script that generated the schematic. After hand edits in KiCad, the KiCad files win |
-| `kicad/widi-module.kicad_pcb` | Main board, 4 layers, 28 x 98.7 mm |
+| `kicad/widi-module.kicad_pcb` | Main board, 2 layers, 28 x 98.7 mm |
 | `kicad/widi.pretty/` | Thonkiconn PJ398SM / PJ366ST footprints (origin at the socket centre) |
 | `kicad/routing/widi-module.ses` | Freerouting session the board's tracks come from |
 | `panel/widi-panel.kicad_pcb` | 6HP front panel made as a PCB |
@@ -174,11 +174,13 @@ Type B gear (some Novation, Make Noise) needs a swap cable.
 
 **Stack-up.** One main board parallel to the panel. The jacks, button and LED
 sit on the front (panel side). Every SMD part, the ESP32 module and the power
-header are on the back, so the factory assembles one side only. 4 layers:
-F.Cu signals + ground pour, In1 solid ground plane, In2 signals + ground pour,
-B.Cu parts, signals + ground pour. Every SMD ground pad has its own via to In1.
-Tracks 0.15 mm (0.3 mm for power), 0.13 mm clearance, 0.3 mm vias: all inside
-JLCPCB's standard 4-layer rules, no extra-cost options.
+header are on the back, so the factory assembles one side only. 2 layers:
+F.Cu is mostly a ground pour with short signal crossings, B.Cu carries the
+parts, most signals and a second ground pour. Every SMD ground pad has its own
+via to the front pour. Tracks 0.15 mm (0.3 mm for power), 0.13 mm clearance,
+0.3 mm vias: all inside JLCPCB's standard 2-layer rules. A 4-layer version
+(solid inner ground plane, quieter CV outputs) is in git history (commit
+c0aa031) if noise turns out to matter.
 
 **Panel positions** (mm from the panel's top-left corner, shared by both boards):
 
@@ -190,7 +192,7 @@ JLCPCB's standard 4-layer rules, no extra-cost options.
 | CV 3 / CV 4 | 7.75 / 22.25 | 102 |
 
 Panel: 30.0 x 128.5 mm, four 3.2 x 5.2 mm rail slots at x 7.5 and 22.74,
-6.2 mm jack holes, 4.2 mm button hole, 5.2 mm LED hole. Black mask, white
+6.2 mm jack holes, 4.2 mm button hole, 5.2 mm LED hole. White mask, black
 silkscreen, ENIG for the gold rings round the jacks. The panel has no copper
 above the jacks, so it does not shield the antenna.
 
@@ -225,14 +227,14 @@ thermal spoke instead of two.
 ## Ordering (JLCPCB)
 
 JLCPCB is the best fit: it stocks almost every part here at LCSC, does
-4-layer boards cheaply and assembles the back side. PCBWay also does full
+2-layer boards cheaply and assembles the back side. PCBWay also does full
 turnkey (it buys from DigiKey/Mouser etc. and can fit through-hole parts),
 which is the route if you want the jacks fitted too, at a higher price and
 longer lead time.
 
 **Main board** (`fab/main/`):
 
-1. Upload `widi-module-main-gerbers.zip`: 4 layers, 1.6 mm, any colour.
+1. Upload `widi-module-main-gerbers.zip`: 2 layers, 1.6 mm, any colour.
 2. Turn on PCB Assembly, **Standard** PCBA (the ESP32 module needs it),
    assemble **bottom side**.
 3. Upload `widi-module-bom-jlcpcb.csv` and `widi-module-cpl-jlcpcb.csv`.
@@ -258,7 +260,7 @@ $0.016 per joint). Fit the panel over the jacks before soldering them so the
 holes line up, and set the LED height so its dome sits in the panel hole.
 
 **Panel** (`fab/panel/`): upload `widi-module-panel-gerbers.zip`, 2 layers,
-1.6 mm, black mask, white silkscreen, ENIG. Choose "specify a location" or
+1.6 mm, white mask, black silkscreen, ENIG. Choose "specify a location" or
 "remove order number" so no order number is printed on the front.
 
 ## Layout notes from the schematic stage

@@ -3,7 +3,7 @@
 
     python3 tools/export_fab.py
 
-Writes fab/main/ (4-layer main board, assembled) and fab/panel/ (front panel, bare PCB).
+Writes fab/main/ (2-layer main board, assembled) and fab/panel/ (front panel, bare PCB).
 Needs kicad-cli (KiCad 7 or newer) on the PATH.
 """
 import csv
@@ -100,7 +100,7 @@ def main_board():
     out = os.path.join(FAB, 'main')
     os.makedirs(out, exist_ok=True)
     pcb = os.path.join(HW, 'kicad', 'widi-module.kicad_pcb')
-    gerbers(pcb, out, ['F.Cu', 'In1.Cu', 'In2.Cu', 'B.Cu', 'F.Mask', 'B.Mask', 'F.Paste', 'B.Paste',
+    gerbers(pcb, out, ['F.Cu', 'B.Cu', 'F.Mask', 'B.Mask', 'F.Paste', 'B.Paste',
                        'F.Silkscreen', 'B.Silkscreen', 'Edge.Cuts'], 'widi-module-main')
     # parts list from the schematic netlist
     net = os.path.join(out, 'widi.net')

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the 6HP front panel as a PCB (panel/widi-panel.kicad_pcb).
 
-FR4 1.6 mm, black solder mask, white silkscreen, ENIG. Coordinates match
+FR4 1.6 mm, white solder mask, black silkscreen, ENIG. Coordinates match
 gen_pcb.py: x = 0..30 mm from the left edge, y = 0..128.5 mm from the top.
 The only copper is the exposed rings around the jacks, well below the ESP32 antenna,
 so the panel does not shield it.
