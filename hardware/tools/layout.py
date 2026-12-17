@@ -27,8 +27,9 @@ JACKS = {
     'J6': (COL_X[0], ROW_Y[4]), 'J7': (COL_X[1], ROW_Y[4]),    # CV 3 / CV 4
     'J10': (COL_X[0], ROW_Y[5]), 'J11': (COL_X[1], ROW_Y[5]),  # CV 5 / CV 6
 }
-LABELS = {'J8': 'MIDI IN', 'J9': 'MIDI OUT', 'J12': 'IN 1', 'J13': 'IN 2', 'J14': 'IN 3', 'J15': 'IN 4',
-          'J4': 'CV 1', 'J5': 'CV 2', 'J6': 'CV 3', 'J7': 'CV 4', 'J10': 'CV 5', 'J11': 'CV 6'}
+# Panel labels (Nick: IN1, OUT1, ...). IN3/IN4 move to the 2HP expander.
+LABELS = {'J8': 'MIDI IN', 'J9': 'MIDI OUT', 'J12': 'IN1', 'J13': 'IN2',
+          'J4': 'OUT1', 'J5': 'OUT2', 'J6': 'OUT3', 'J7': 'OUT4', 'J10': 'OUT5', 'J11': 'OUT6'}
 
 # Board-to-board headers: one column at x = 10 between the jack columns, pin 1 at the top.
 B2B_X = 10.0
