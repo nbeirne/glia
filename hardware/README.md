@@ -27,7 +27,7 @@ CC3), MIDI IN and MIDI OUT on 3.5 mm TRS Type A, a push button and an RGB LED.
 | `kicad/bom.csv` | Bill of materials with MPNs and footprints |
 | `widi-module-schematic.pdf` | All five sheets as a PDF |
 | `tools/gen_schematic.py` | Script that generated the schematic. After hand edits in KiCad, the KiCad files win |
-| `kicad/widi-module.kicad_pcb` | Main board, 2 layers, 28 x 98.7 mm |
+| `kicad/widi-module.kicad_pcb` | Main board, 2 layers, 28 x 100 mm |
 | `kicad/widi.pretty/` | Thonkiconn PJ398SM / PJ366ST footprints (origin at the socket centre) |
 | `kicad/routing/widi-module.ses` | Freerouting session the board's tracks come from |
 | `panel/widi-panel.kicad_pcb` | 6HP front panel made as a PCB |
@@ -191,15 +191,15 @@ c0aa031) if noise turns out to matter.
 
 | Part | x | y |
 | --- | --- | --- |
-| Button (PAIR) / RGB LED (LINK) | 7.75 / 22.25 | 42 |
-| MIDI IN / MIDI OUT | 7.75 / 22.25 | 54 |
-| CV 1 / CV 2 | 7.75 / 22.25 | 70.25 |
-| CV 3 / CV 4 | 7.75 / 22.25 | 86.5 |
-| CV 5 / CV 6 | 7.75 / 22.25 | 102.75 |
+| Button (PAIR) / RGB LED (LINK) | 7.75 / 22.25 | 41.40 |
+| MIDI IN / MIDI OUT | 7.75 / 22.25 | 57.18 |
+| CV 1 / CV 2 | 7.75 / 22.25 | 72.96 |
+| CV 3 / CV 4 | 7.75 / 22.25 | 88.74 |
+| CV 5 / CV 6 | 7.75 / 22.25 | 104.52 |
 
-The button and LED cannot go higher: the ESP32 module covers the back of the
-board down to y = 38, and their through-hole pins need that space. The bottom
-jack row stops just above the USB-C shell pins.
+All five rows are evenly spaced, 15.78 mm apart. The top row is as high as it can go: the
+ESP32 module covers the back of the board down to y = 37.75 and the button's pins need to
+clear its pads. The bottom row stops just above the USB-C shell pins.
 
 Panel: 30.0 x 128.5 mm, four 3.2 x 5.2 mm rail slots at x 7.5 and 22.74,
 6.2 mm jack holes, 4.2 mm button hole, 3.2 mm LED hole. White mask, black

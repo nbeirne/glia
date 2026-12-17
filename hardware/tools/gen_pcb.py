@@ -24,27 +24,31 @@ KDIR = os.path.join(HERE, '..', 'kicad')
 OUT = os.path.join(KDIR, 'widi-module.kicad_pcb')
 LIBS = {'widi': os.path.join(KDIR, 'widi.pretty')}
 
-# Board outline: 28 x 98.7 mm, fits between the rails behind a 6HP panel.
+# Board outline: 28 x 100 mm, fits between the rails behind a 6HP panel.
 BX0, BX1 = 1.0, 29.0
-BY0, BY1 = 18.3, 117.0
+BY0, BY1 = 18.3, 118.3
 # ESP32-S3-WROOM-1 on the back with its antenna sticking 6.5 mm over the top edge.
 ESP = (15.0, 24.5)
 
 # Panel positions (shared with gen_panel.py)
+# Five evenly spaced rows (pitch 15.78 mm): button/LED, MIDI, CV1/2, CV3/4, CV5/6, on two columns.
+# The top row is as high as the button pins can go without touching the ESP32 module's pads
+# (the module covers the back of the board down to y = 37.75); the bottom row stops just above
+# the USB-C shell pins.
+ROW_Y = [41.4 + 15.78 * k for k in range(5)]
+COL_X = (7.75, 22.25)
 JACKS = {  # ref: (x, y) socket centre
-    'J8': (7.75, 54.0),     # MIDI IN
-    'J9': (22.25, 54.0),    # MIDI OUT
-    'J4': (7.75, 70.25),    # CV1
-    'J5': (22.25, 70.25),   # CV2
-    'J6': (7.75, 86.5),     # CV3
-    'J7': (22.25, 86.5),    # CV4
-    'J10': (7.75, 102.75),  # CV5
-    'J11': (22.25, 102.75),  # CV6
+    'J8': (COL_X[0], ROW_Y[1]),   # MIDI IN
+    'J9': (COL_X[1], ROW_Y[1]),   # MIDI OUT
+    'J4': (COL_X[0], ROW_Y[2]),   # CV1
+    'J5': (COL_X[1], ROW_Y[2]),   # CV2
+    'J6': (COL_X[0], ROW_Y[3]),   # CV3
+    'J7': (COL_X[1], ROW_Y[3]),   # CV4
+    'J10': (COL_X[0], ROW_Y[4]),  # CV5
+    'J11': (COL_X[1], ROW_Y[4]),  # CV6
 }
-# The button and LED sit just below the ESP32 module (it covers the back of the board above
-# y = 38), and the bottom jack row stays clear of the USB-C shell pins.
-BUTTON = (7.75, 42.0)
-LED = (22.25, 42.0)
+BUTTON = (COL_X[0], ROW_Y[0])
+LED = (COL_X[1], ROW_Y[0])
 
 POWER_NETS = ['GND', '+12V', '-12V', '+3V3', '+5VA', 'VBUS', '/Power/BUS_P1', '/Power/BUS_P10',
               '/Power/VIN_BUCK', '/Power/BUCK_SW']
@@ -66,9 +70,9 @@ PLACE = {
     'C16': (25.7, 21.2, 90, B), 'R1': (25.7, 24.4, 90, B), 'C17': (25.7, 27.6, 90, B),
     'C15': (27.8, 24.0, 90, B), 'R54': (3.3, 28.0, 90, B),
     # 3.3 V buck: regulator between the button pins, caps in the left strip
-    'C7': (3.3, 34.0, 90, B), 'C5': (2.3, 41.9, 90, B), 'U1': (7.75, 40.9, 0, B), 'C6': (7.75, 44.3, 0, B),
+    'C7': (3.3, 34.0, 90, B), 'C5': (2.3, 41.3, 90, B), 'U1': (7.75, 40.3, 0, B), 'C6': (7.75, 43.7, 0, B),
     'L1': (3.6, 49.6, 90, B), 'C8': (3.3, 55.0, 90, B),
-    'D5': (13.4, 41.0, 90, B), 'D6': (15.8, 41.0, 90, B),
+    'D5': (13.4, 40.4, 90, B), 'D6': (15.8, 40.4, 90, B),
     # LED drivers, right strip
     'Q1': (26.7, 40.0, 90, B), 'Q2': (26.7, 43.9, 90, B), 'Q3': (26.7, 47.8, 90, B),
     'R55': (26.5, 51.0, 0, B), 'R56': (26.5, 53.0, 0, B), 'R57': (26.5, 55.0, 0, B),
@@ -100,7 +104,7 @@ PLACE = {
     # Analog 5 V, bottom left
     'U3': (3.8, 99.8, 0, B), 'C12': (2.3, 104.2, 90, B), 'C13': (4.9, 104.4, 90, B), 'C14': (2.3, 107.6, 90, B),
     # USB-C on the bottom edge
-    'J3': (15.0, 113.9, 0, B), 'R2': (2.3, 112.8, 90, B), 'R3': (26.0, 115.6, 0, B),
+    'J3': (15.0, 115.2, 0, B), 'R2': (2.3, 114.1, 90, B), 'R3': (26.0, 116.9, 0, B),
 }
 
 
