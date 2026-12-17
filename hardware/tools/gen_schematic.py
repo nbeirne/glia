@@ -212,7 +212,7 @@ def build_library():
                           [("1", "A", "passive")],
                           [("2", "R", "passive"), ("3", "G", "passive"), ("4", "B", "passive")],
                           min_w=10.16, desc="RGB LED, common anode (check pinout of chosen part)")
-    for n in ("GND", "+12V", "-12V", "+5V", "+5VA", "+3V3", "VBUS"):
+    for n in ("GND", "+12V", "-12V", "+5VA", "+3V3", "VBUS"):
         L[n] = power_sym(n, ground=(n == "GND"))
     L["PWR_FLAG"] = Sym("PWR_FLAG", "#FLG",
                         [poly([(0, 0), (0, 1.27), (-1.016, 1.905), (0, 2.54), (1.016, 1.905), (0, 1.27)])],
@@ -225,10 +225,10 @@ def build_library():
                                   [("2", "-12V", "passive"), ("4", "GND", "passive"), ("6", "GND", "passive"),
                                    ("8", "GND", "passive"), ("10", "+12V", "passive")],
                                   desc="Eurorack 10-pin power header, red stripe = pin 1 = -12V")
-    L["AP63205"] = box("AP63205", "U",
+    L["AP6320x"] = box("AP6320x", "U",
                        [("3", "VIN", "power_in"), ("2", "EN", "input"), ("4", "GND", "power_in")],
                        [("6", "BST", "passive"), ("5", "SW", "power_out"), ("1", "FB", "input")],
-                       desc="Diodes AP63205WU 2 A sync buck, fixed 5.0 V, TSOT-26")
+                       desc="Diodes AP6320x 2 A sync buck, fixed output (AP63203 = 3.3 V), TSOT-26")
     L["AP2112K-3.3"] = box("AP2112K-3.3", "U",
                            [("1", "VIN", "power_in"), ("3", "EN", "input"), ("2", "GND", "power_in")],
                            [("5", "VOUT", "power_out"), ("4", "NC", "no_connect"), None],
@@ -322,6 +322,7 @@ LIB = build_library()
 
 FP = {
     "R0603": "Resistor_SMD:R_0603_1608Metric",
+    "R0805": "Resistor_SMD:R_0805_2012Metric",
     "C0603": "Capacitor_SMD:C_0603_1608Metric",
     "C0805": "Capacitor_SMD:C_0805_2012Metric",
     "C1206": "Capacitor_SMD:C_1206_3216Metric",
@@ -332,8 +333,8 @@ def part(ref, sym, value, at, pins, fp="", mpn="", note=""):
     return dict(ref=ref, sym=sym, value=value, at=at, pins=pins, fp=fp, mpn=mpn, note=note)
 
 
-def R(ref, value, at, a, b, note="", tol=""):
-    return part(ref, "R", value, at, {"1": a, "2": b}, FP["R0603"], note=note)
+def R(ref, value, at, a, b, note="", fp="R0603"):
+    return part(ref, "R", value, at, {"1": a, "2": b}, FP[fp], note=note)
 
 
 def C(ref, value, at, a, b, fp="C0603", note=""):
@@ -343,55 +344,54 @@ def C(ref, value, at, a, b, fp="C0603", note=""):
 SHEETS = {}
 
 # ---- Power -----------------------------------------------------------------
-SHEETS["power"] = dict(title="Power: eurorack input, reverse protection, regulators", parts=[
+SHEETS["power"] = dict(title="Power: either-way-round eurorack input, 3.3 V buck, analog 5 V", parts=[
     part("J1", "Eurorack_Power_2x5", "Eurorack 10-pin", (50.8, 76.2),
-         {"1": "-12V_RAW", "2": "-12V_RAW", "3": "GND", "4": "GND", "5": "GND", "6": "GND",
-          "7": "GND", "8": "GND", "9": "+12V_RAW", "10": "+12V_RAW"},
-         "Connector_IDC:IDC-Header_2x05_P2.54mm_Vertical", "Shrouded 2x5 IDC header"),
-    part("D1", "D_Schottky", "B5819W", (106.68, 60.96), {"2": "+12V_RAW", "1": "+12V"},
-         "Diode_SMD:D_SOD-123", "B5819W", "Reverse-polarity protection, +12 V"),
-    part("D2", "D_Schottky", "B5819W", (106.68, 91.44), {"2": "-12V", "1": "-12V_RAW"},
-         "Diode_SMD:D_SOD-123", "B5819W", "Reverse-polarity protection, -12 V"),
-    part("C1", "C_Pol", "22uF 25V", (106.68, 71.12), {"1": "+12V", "2": "GND"},
+         {"1": "BUS_P1", "2": "BUS_P1", "3": "GND", "4": "GND", "5": "GND", "6": "GND",
+          "7": "GND", "8": "GND", "9": "BUS_P10", "10": "BUS_P10"},
+         "Connector_IDC:IDC-Header_2x05_P2.54mm_Vertical", "Shrouded 2x5 IDC header",
+         "Ribbon works either way round: GND pins 3-8 are symmetric, D1/D2 steer the rails"),
+    # Four-diode steering: whichever outer pin is positive feeds +12V, the other feeds -12V.
+    part("D1", "D_Schottky", "B5819W", (106.68, 50.8), {"2": "BUS_P10", "1": "+12V"},
+         "Diode_SMD:D_SOD-123", "B5819W", "Normal orientation +12 V path"),
+    part("D2", "D_Schottky", "B5819W", (106.68, 58.42), {"2": "BUS_P1", "1": "+12V"},
+         "Diode_SMD:D_SOD-123", "B5819W", "Reversed-ribbon +12 V path"),
+    part("D3", "D_Schottky", "B5819W", (106.68, 83.82), {"2": "-12V", "1": "BUS_P1"},
+         "Diode_SMD:D_SOD-123", "B5819W", "Normal orientation -12 V path"),
+    part("D4", "D_Schottky", "B5819W", (106.68, 91.44), {"2": "-12V", "1": "BUS_P10"},
+         "Diode_SMD:D_SOD-123", "B5819W", "Reversed-ribbon -12 V path"),
+    part("C1", "C_Pol", "22uF 25V", (106.68, 68.58), {"1": "+12V", "2": "GND"},
          "Capacitor_SMD:CP_Elec_5x5.4", note="Bulk +12 V"),
     part("C2", "C_Pol", "22uF 25V", (106.68, 101.6), {"1": "GND", "2": "-12V"},
          "Capacitor_SMD:CP_Elec_5x5.4", note="Bulk -12 V"),
-    C("C3", "100nF", (106.68, 81.28), "+12V", "GND"),
+    C("C3", "100nF", (106.68, 76.2), "+12V", "GND"),
     C("C4", "100nF", (106.68, 111.76), "GND", "-12V"),
-    part("FLG1", "PWR_FLAG", "PWR_FLAG", (137.16, 60.96), {"1": "+12V"}),
+    part("FLG1", "PWR_FLAG", "PWR_FLAG", (137.16, 50.8), {"1": "+12V"}),
     part("FLG2", "PWR_FLAG", "PWR_FLAG", (137.16, 91.44), {"1": "-12V"}),
     part("FLG3", "PWR_FLAG", "PWR_FLAG", (25.4, 116.84), {"1": "GND"}),
 
-    # 5 V buck for the digital side
-    part("U1", "AP63205", "AP63205WU", (190.5, 71.12),
-         {"3": "+12V", "2": "+12V", "4": "GND", "6": "BUCK_BST", "5": "BUCK_SW", "1": "+5V_BUCK"},
-         "Package_TO_SOT_SMD:TSOT-23-6", "AP63205WU-7", "12 V -> 5 V, 2 A sync buck"),
-    C("C5", "10uF 25V", (190.5, 99.06), "+12V", "GND", "C1206"),
-    C("C6", "100nF", (238.76, 55.88), "BUCK_BST", "BUCK_SW"),
-    part("L1", "L", "4.7uH", (238.76, 71.12), {"1": "BUCK_SW", "2": "+5V_BUCK"},
-         "Inductor_SMD:L_Bourns_SRN4018", "Bourns SRN4018-4R7M", "Isat > 2 A"),
-    C("C7", "22uF", (238.76, 86.36), "+5V_BUCK", "GND", "C1206"),
-    C("C8", "22uF", (238.76, 96.52), "+5V_BUCK", "GND", "C1206"),
-    part("D3", "D_Schottky", "B5819W", (279.4, 71.12), {"2": "+5V_BUCK", "1": "+5V"},
-         "Diode_SMD:D_SOD-123", "B5819W", "OR-ing with USB VBUS"),
-    part("D4", "D_Schottky", "B5819W", (279.4, 86.36), {"2": "VBUS", "1": "+5V"},
-         "Diode_SMD:D_SOD-123", "B5819W", "USB bench power, blocks back-feed into host"),
-    part("FLG4", "PWR_FLAG", "PWR_FLAG", (309.88, 71.12), {"1": "+5V"}),
-
-    # 3.3 V LDO
-    part("U2", "AP2112K-3.3", "AP2112K-3.3", (190.5, 152.4),
-         {"1": "+5V", "3": "+5V", "2": "GND", "5": "+3V3", "4": None},
-         "Package_TO_SOT_SMD:SOT-23-5", "AP2112K-3.3TRG1", "5 V -> 3.3 V, 600 mA"),
-    C("C9", "10uF", (147.32, 167.64), "+5V", "GND", "C0805"),
-    C("C10", "22uF", (238.76, 152.4), "+3V3", "GND", "C1206"),
-    C("C11", "100nF", (238.76, 162.56), "+3V3", "GND"),
+    # Buck input: rack +12 V or USB VBUS (bench flashing), diode-OR'd
+    part("D5", "D_Schottky", "B5819W", (147.32, 147.32), {"2": "+12V", "1": "VIN_BUCK"},
+         "Diode_SMD:D_SOD-123", "B5819W", "Keeps VBUS off the analog +12 V rail"),
+    part("D6", "D_Schottky", "B5819W", (147.32, 157.48), {"2": "VBUS", "1": "VIN_BUCK"},
+         "Diode_SMD:D_SOD-123", "B5819W", "USB bench power, blocks back-feed into the host"),
+    C("C5", "10uF 25V", (147.32, 175.26), "VIN_BUCK", "GND", "C1206"),
+    part("U1", "AP6320x", "AP63203WU", (205.74, 157.48),
+         {"3": "VIN_BUCK", "2": "VIN_BUCK", "4": "GND", "6": "BUCK_BST", "5": "BUCK_SW", "1": "+3V3"},
+         "Package_TO_SOT_SMD:TSOT-23-6", "AP63203WU-7",
+         "12 V (or USB 4.7 V) -> 3.3 V, 2 A sync buck; same pinout as AP63205"),
+    C("C6", "100nF", (254, 142.24), "BUCK_BST", "BUCK_SW"),
+    part("L1", "L", "3.9uH", (254, 157.48), {"1": "BUCK_SW", "2": "+3V3"},
+         "Inductor_SMD:L_Bourns_SRN4018", "Bourns SRN4018-3R9M", "Isat > 1.5 A"),
+    C("C7", "22uF", (254, 172.72), "+3V3", "GND", "C1206"),
+    C("C8", "22uF", (254, 182.88), "+3V3", "GND", "C1206"),
+    part("FLG4", "PWR_FLAG", "PWR_FLAG", (299.72, 157.48), {"1": "+3V3"}),
 
     # Clean 5 V for the DAC
-    part("U3", "L78L05", "L78L05", (190.5, 213.36), {"3": "+12V", "2": "GND", "1": "+5VA"},
+    part("U3", "L78L05", "L78L05", (205.74, 223.52), {"3": "+12V", "2": "GND", "1": "+5VA"},
          "Package_TO_SOT_SMD:SOT-89-3", "L78L05ACUTR", "Analog 5 V, DAC only"),
-    C("C12", "330nF", (147.32, 223.52), "+12V", "GND"),
-    C("C13", "10uF", (238.76, 213.36), "+5VA", "GND", "C0805"),
-    C("C14", "100nF", (238.76, 223.52), "+5VA", "GND"),
+    C("C12", "330nF", (147.32, 233.68), "+12V", "GND"),
+    C("C13", "10uF", (254, 223.52), "+5VA", "GND", "C0805"),
+    C("C14", "100nF", (254, 233.68), "+5VA", "GND"),
 ])
 
 # ---- MCU + USB -----------------------------------------------------------------
@@ -401,13 +401,12 @@ esp_pins = {
     "17": "DAC_LDAC", "18": "DAC_SYNC", "19": "DAC_DIN", "20": "DAC_SCLK",
     "10": "MIDI_TX", "11": "MIDI_RX",
     "13": "USB_D-", "14": "USB_D+",
-    "36": "DBG_RXD0", "37": "DBG_TXD0",
 }
-for n in ("39", "38", "15", "7", "12", "21", "22", "8", "9", "23", "28", "29", "30", "31", "32",
+for n in ("36", "37", "39", "38", "15", "7", "12", "21", "22", "8", "9", "23", "28", "29", "30", "31", "32",
           "33", "34", "35", "26", "16", "24", "25"):
     esp_pins[n] = None
 
-SHEETS["mcu"] = dict(title="MCU: ESP32-S3 module, reset, debug header, USB-C", parts=[
+SHEETS["mcu"] = dict(title="MCU: ESP32-S3 module and USB-C", parts=[
     part("U4", "ESP32-S3-WROOM-1", "ESP32-S3-WROOM-1-N8", (152.4, 101.6), esp_pins,
          "RF_Module:ESP32-S3-WROOM-1", "ESP32-S3-WROOM-1-N8",
          "Antenna must overhang the PCB edge / keep-out, away from the panel"),
@@ -415,24 +414,15 @@ SHEETS["mcu"] = dict(title="MCU: ESP32-S3 module, reset, debug header, USB-C", p
     C("C16", "100nF", (63.5, 60.96), "+3V3", "GND"),
     R("R1", "10k", (63.5, 76.2), "+3V3", "EN"),
     C("C17", "1uF", (63.5, 86.36), "EN", "GND"),
-    part("SW2", "SW_Push", "RESET", (63.5, 96.52), {"1": "EN", "2": "GND"},
-         "Button_Switch_SMD:SW_SPST_PTS810", "C&K PTS810", "PCB-mounted reset"),
-    part("J2", "Conn_01x06", "Debug/UART", (279.4, 165.1),
-         {"1": "+3V3", "2": "DBG_TXD0", "3": "DBG_RXD0", "4": "EN", "5": "BTN", "6": "GND"},
-         "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical",
-         note="Optional; USB-C is the normal flashing path"),
 
     part("J3", "USB_C_Receptacle_USB2", "USB-C", (68.58, 172.72),
          {"A4": "VBUS", "B4": "VBUS", "A9": "VBUS", "B9": "VBUS",
           "A1": "GND", "B1": "GND", "A12": "GND", "B12": "GND", "S1": "GND",
-          "A5": "USB_CC1", "B5": "USB_CC2", "A6": "USB_CONN_D+", "B6": "USB_CONN_D+",
-          "A7": "USB_CONN_D-", "B7": "USB_CONN_D-", "A8": None, "B8": None},
+          "A5": "USB_CC1", "B5": "USB_CC2", "A6": "USB_D+", "B6": "USB_D+",
+          "A7": "USB_D-", "B7": "USB_D-", "A8": None, "B8": None},
          "Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal", "GCT USB4105-GF-A"),
     R("R2", "5.1k", (124.46, 157.48), "USB_CC1", "GND", note="UFP Rd"),
     R("R3", "5.1k", (124.46, 165.1), "USB_CC2", "GND", note="UFP Rd"),
-    part("U5", "USBLC6-2SC6", "USBLC6-2SC6", (167.64, 182.88),
-         {"1": "USB_CONN_D+", "6": "USB_D+", "3": "USB_CONN_D-", "4": "USB_D-", "2": "GND", "5": "VBUS"},
-         "Package_TO_SOT_SMD:SOT-23-6", "USBLC6-2SC6"),
     part("FLG5", "PWR_FLAG", "PWR_FLAG", (124.46, 205.74), {"1": "VBUS"}),
 ])
 
@@ -497,7 +487,7 @@ SHEETS["midi_ui"] = dict(title="MIDI in/out (TRS Type A), RGB button", parts=[
          "widi:Thonkiconn_PJ366ST", "Thonkiconn PJ366ST",
          "TRS Type A: Tip = MIDI pin 5, Ring = pin 4, Sleeve = shield (not connected on input)"),
     R("R50", "220", (86.36, 45.72), "MIDIIN_4", "OPTO_A"),
-    part("D5", "D", "1N4148W", (86.36, 60.96), {"2": "MIDIIN_5", "1": "OPTO_A"},
+    part("D7", "D", "1N4148W", (86.36, 60.96), {"2": "MIDIIN_5", "1": "OPTO_A"},
          "Diode_SMD:D_SOD-123", "1N4148W", "Reverse protection for opto LED"),
     part("U9", "H11L1", "H11L1M", (152.4, 55.88),
          {"1": "OPTO_A", "2": "MIDIIN_5", "3": None, "6": "+3V3", "4": "MIDI_RX", "5": "GND"},
@@ -506,11 +496,7 @@ SHEETS["midi_ui"] = dict(title="MIDI in/out (TRS Type A), RGB button", parts=[
     C("C40", "100nF", (205.74, 76.2), "+3V3", "GND"),
 
     # MIDI OUT
-    part("U10", "74LVC1G17", "74LVC1G17", (86.36, 127),
-         {"2": "MIDI_TX", "1": None, "3": "GND", "4": "MIDIOUT_BUF", "5": "+3V3"},
-         "Package_TO_SOT_SMD:SOT-23-5", "SN74LVC1G17DBVR", "Protects the ESP32 pin from the cable"),
-    C("C41", "100nF", (38.1, 142.24), "+3V3", "GND"),
-    R("R52", "10", (147.32, 127), "MIDIOUT_BUF", "MIDIOUT_5", note="MIDI 1.0 3.3 V spec: RC"),
+    R("R52", "10", (147.32, 127), "MIDI_TX", "MIDIOUT_5", note="MIDI 1.0 3.3 V spec: RC, driven straight from the UART pin"),
     R("R53", "33", (147.32, 116.84), "+3V3", "MIDIOUT_4", note="MIDI 1.0 3.3 V spec: RA"),
     part("J9", "Jack_TRS", "MIDI OUT", (203.2, 121.92), {"T": "MIDIOUT_5", "R": "MIDIOUT_4", "S": "GND"},
          "widi:Thonkiconn_PJ366ST", "Thonkiconn PJ366ST", "TRS Type A"),
@@ -520,27 +506,24 @@ SHEETS["midi_ui"] = dict(title="MIDI in/out (TRS Type A), RGB button", parts=[
          "widi:Illuminated_Tactile_RGB", "Illuminated tactile switch, RGB",
          "Panel button. Also IO0: hold while powering up for ROM download mode"),
     R("R54", "10k", (86.36, 185.42), "+3V3", "BTN"),
-    C("C42", "100nF", (86.36, 205.74), "BTN", "GND", note="Debounce / EMI"),
 
     # RGB LED (inside the button), common anode on +5V, low-side MOSFETs
-    part("D6", "LED_RGB_CA", "RGB LED (in SW1)", (325.12, 175.26),
-         {"1": "+5V", "2": "LED_RK", "3": "LED_GK", "4": "LED_BK"},
+    part("D8", "LED_RGB_CA", "RGB LED (in SW1)", (325.12, 175.26),
+         {"1": "+12V", "2": "LED_RK", "3": "LED_GK", "4": "LED_BK"},
          note="Part of SW1 if an illuminated switch is used"),
-    R("R55", "150", (279.4, 160.02), "LED_RK", "LED_RD", note="~15 mA red"),
-    R("R56", "100", (279.4, 175.26), "LED_GK", "LED_GD", note="~15 mA green"),
-    R("R57", "100", (279.4, 190.5), "LED_BK", "LED_BD", note="~15 mA blue"),
+    R("R55", "1.2k", (279.4, 160.02), "LED_RK", "LED_RD", note="~8 mA from +12 V, 0805 (80 mW)"),
+    R("R56", "1.2k", (279.4, 175.26), "LED_GK", "LED_GD", note="~7.5 mA from +12 V, 0805 (70 mW)"),
+    R("R57", "1.2k", (279.4, 190.5), "LED_BK", "LED_BD", note="~7.5 mA from +12 V, 0805 (70 mW)"),
 ]
     + [x for k, (col, gpio) in enumerate((("R", "LED_R"), ("G", "LED_G"), ("B", "LED_B"))) for x in (
         part(f"Q{k + 1}", "Q_NMOS_GSD", "2N7002", (218.44, 162.56 + k * 22.86),
-             {"1": f"{gpio}_G", "3": f"LED_{col}D", "2": "GND"},
+             {"1": gpio, "3": f"LED_{col}D", "2": "GND"},
              "Package_TO_SOT_SMD:SOT-23", "2N7002"),
-        R(f"R{58 + k * 2}", "100", (182.88, 162.56 + k * 22.86), gpio, f"{gpio}_G"),
-        R(f"R{59 + k * 2}", "100k", (182.88, 170.18 + k * 22.86), f"{gpio}_G", "GND"),
     )])
 
 ORDER = ["power", "mcu", "dac", "midi_ui"]
 SHEET_NAMES = {"power": "Power", "mcu": "MCU & USB", "dac": "CV outputs", "midi_ui": "MIDI & UI"}
-POWER_NETS = {"GND", "+12V", "-12V", "+5V", "+5VA", "+3V3", "VBUS"}
+POWER_NETS = {"GND", "+12V", "-12V", "+5VA", "+3V3", "VBUS"}
 
 # ---------------------------------------------------------------------------
 # Writer
@@ -663,7 +646,7 @@ def finish(out_dir, fname, file_uuid, title, used_syms, items, page, root_extra=
     txt = (f'(kicad_sch (version 20230121) (generator eeschema)\n'
            f'  (uuid {file_uuid})\n'
            f'  (paper "A3")\n'
-           f'  (title_block (title {q(title)}) (date "2026-12-17") (rev "0.1") (company "widi-module")\n'
+           f'  (title_block (title {q(title)}) (date "2026-12-17") (rev "0.2") (company "widi-module")\n'
            f'    (comment 1 "6HP BLE MIDI to CV eurorack module, pairs with M-VAVE FM-1")\n'
            f'    (comment 2 "Generated draft, not yet built or tested"))\n'
            f'  (lib_symbols\n{lib}\n  )\n{body}\n{root_extra})\n')
@@ -686,9 +669,9 @@ def write_root(out_dir):
             f'  )')
         items.append(f'(text {q(SHEETS[key]["title"])} (at {sx + 2.54} {sy + 15.24} 0) {fnt(justify="left bottom")} '
                      f'(uuid {uid("roottext", key)}))')
-    notes = ["widi-module rev 0.1: BLE MIDI (M-VAVE FM-1, iPhone) -> 4 CV/gate outputs + TRS MIDI in/out",
+    notes = ["widi-module rev 0.2: BLE MIDI (M-VAVE FM-1, iPhone) -> 4 CV/gate outputs + TRS MIDI in/out",
              "See hardware/README.md for the block diagram, part choices and design notes.",
-             "Rails: +12V/-12V from the bus (Schottky protected), +5V buck (or USB VBUS), +3V3 LDO, +5VA analog LDO.",
+             "Rails: +12V/-12V from the bus (4-diode steering, ribbon works either way), +3V3 buck (rack or USB), +5VA analog LDO.",
              "CV outputs: Vout = 6 x Vdac - 5 V  ->  -5 V .. +10 V, 16-bit, ~0.23 mV/LSB (1V/oct ~ 0.28 cent/LSB)."]
     for k, t in enumerate(notes):
         items.append(f'(text {q(t)} (at 30.48 {170 + k * 7.62} 0) {fnt(size=1.778, justify="left bottom")} '
