@@ -22,8 +22,9 @@ HOLE_X = (7.5, 7.5 + 3 * 5.08)  # rail screw positions for 6HP
 HOLE_Y = (3.0, H - 3.0)
 JACK_HOLE = 6.2               # Thonkiconn PJ398SM / PJ366ST bushing is 6 mm
 BUTTON_HOLE = 4.2             # 6 x 6 mm tactile switch, 3.5 mm round plunger
-LED_HOLE = 5.2                # 5 mm LED
-LABELS = {'J8': 'MIDI IN', 'J9': 'MIDI OUT', 'J4': 'CV 1', 'J5': 'CV 2', 'J6': 'CV 3', 'J7': 'CV 4'}
+LED_HOLE = 3.2                # 3 mm LED
+LABELS = {'J8': 'MIDI IN', 'J9': 'MIDI OUT', 'J4': 'CV 1', 'J5': 'CV 2', 'J6': 'CV 3', 'J7': 'CV 4',
+          'J10': 'CV 5', 'J11': 'CV 6'}
 
 
 def npth(board, x, y, d, slot=0.0):
@@ -87,8 +88,8 @@ def build():
         ring(board, x, y, JACK_HOLE + 0.4, JACK_HOLE + 2.4)
         text(board, LABELS[ref], x, y - 6.6, 1.5, thick=0.25)
     text(board, 'TRS type A', W / 2, JACKS['J8'][1] + 6.0, 1.0, thick=0.18)
-    text(board, '-5..+10V', W / 2, JACKS['J6'][1] + 7.6, 1.1, thick=0.2)
-    text(board, 'rev 0.2', W / 2, H - 7.5, 1.0, thick=0.15)
+    text(board, '-5..+10V', W / 2, JACKS['J10'][1] + 7.6, 1.1, thick=0.2)
+    text(board, 'rev 0.3', W / 2, H - 7.5, 1.0, thick=0.15)
     return board
 
 

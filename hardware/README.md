@@ -1,14 +1,14 @@
-# widi-module hardware (rev 0.2 draft)
+# widi-module hardware (rev 0.3 draft)
 
 A 6HP eurorack module that pairs over Bluetooth LE with the M-VAVE FM-1 (the
 ESP32 is the BLE central) and with an iPhone app (the ESP32 is also a BLE
 peripheral), and turns MIDI into control voltages. Configuration is a Wi-Fi
 hotspot web page.
 
-Panel: 4 assignable CV/gate outputs (defaults pitch, gate, velocity, CC1),
-MIDI IN and MIDI OUT on 3.5 mm TRS Type A, one lit RGB push button.
+Panel: 6 assignable CV/gate outputs (defaults pitch, gate, velocity, CC1, CC2,
+CC3), MIDI IN and MIDI OUT on 3.5 mm TRS Type A, a push button and an RGB LED.
 
-> **Status:** schematic, main-board layout and front panel done (rev 0.2).
+> **Status:** schematic, main-board layout and front panel done (rev 0.3).
 > Not built or tested yet. See [PCB and panel](#pcb-and-panel) and
 > [Ordering](#ordering-jlcpcb) below.
 
@@ -56,13 +56,14 @@ flowchart LR
   end
   USB -- native USB D+/D- --> MCU
   LDO --> MCU
-  MCU -- SPI --> DAC[DAC8565<br/>4 x 16-bit, 2.5 V ref]
+  MCU -- SPI 3.3 V --> LS[74HCT125<br/>level shift] -- SPI 5 V --> DAC[DAC8568<br/>8 x 16-bit, 2.5 V ref, 0..5 V]
   ALDO --> DAC
-  DAC -- VREF --> BUF[OPA2172<br/>ref buffer]
-  DAC --> AMP[OPA4172<br/>x6 gain, -5 V offset]
+  ALDO --> LS
+  DAC -- VREF --> BUF[OPA4172 A<br/>ref buffer]
+  DAC --> AMP[OPA4172 + OPA4172 B/C<br/>x3 gain, -5 V offset]
   BUF --> AMP
   RP -- ±12 V --> AMP
-  AMP --> J1[CV1..CV4 jacks<br/>-5 V .. +10 V]
+  AMP --> J1[CV1..CV6 jacks<br/>-5 V .. +10 V]
   MIN[MIDI IN TRS] --> OPTO[H11L1 opto] -- UART RX --> MCU
   MCU -- UART TX --> MOUT[MIDI OUT TRS]
   MCU --> LED[RGB LED via 3x 2N7002]
@@ -74,16 +75,17 @@ flowchart LR
 | Block | Part | Why |
 | --- | --- | --- |
 | MCU | ESP32-S3-WROOM-1-N8 | Wi-Fi (config hotspot) and BLE 5 with central and peripheral roles at once. Native USB, so no USB-UART chip. The H2 has no Wi-Fi, so it is out |
-| DAC | TI DAC8565 | 4 channels, 16-bit, built-in 2.5 V reference, SPI. 16 bits keeps 1V/oct pitch to about 0.3 cent per step. A 12-bit MCP4728 would be cheaper but gives about 3.5 cents per step |
+| DAC | TI DAC8568ICPWR | 8 channels (6 used, 2 spare), 16-bit, built-in 2.5 V reference, C grade has a gain of 2 so it outputs 0 to 5 V, SPI. 16 bits keeps 1V/oct pitch to about 0.3 cent per step. Replaces the 4-channel DAC8565 from rev 0.2 |
+| Logic level shift | Nexperia 74HCT125PW | The DAC8568 has no separate I/O supply and needs 0.625 x AVDD = 3.1 V for a logic high, too close to 3.3 V. The HCT buffer on +5VA takes 3.3 V in and drives 5 V out. Keep SPI at 20 MHz or below |
 | Output op-amp | TI OPA4172 (quad) | 36 V supply, so it runs straight off ±12 V. Rail-to-rail output reaches +10 V, low offset (±0.2 mV typ) |
-| Reference buffer | TI OPA2172 (dual, half spare) | Keeps the offset resistors' load off the DAC's internal reference |
+| Reference buffer + CV5/CV6 | TI OPA4172 (U7) | A: buffers the DAC's 2.5 V reference for the offset resistors. B and C: CV5 and CV6. D: spare |
 | 3.3 V buck | Diodes AP63203WU | 3.8 to 32 V in, 2 A, fixed 3.3 V, SOT-23-6. Runs from the rack or from USB (drops to ~100 % duty like an LDO). ESP32 Wi-Fi bursts would cost about 4 W in a linear regulator from 12 V |
 | Analog 5 V | ST L78L05 | Separate, quiet supply for the DAC, away from the Wi-Fi switching current |
 | Power input | 4 x B5819W Schottky steering | The ribbon works either way round (see Power). Costs 0.3 to 0.4 V, which the design tolerates |
 | MIDI in | H11L1 opto | Works at 3.3 V (VCC 3 to 15 V), Schmitt output, fast enough for 31.25 kbaud |
 | MIDI out | 10 Ω / 33 Ω straight from the UART pin | MIDI 1.0 3.3 V electrical spec. No buffer chip |
 | USB | USB-C (GCT USB4105) + 5.1 kΩ CC pull-downs | Flashing, reset and serial console through the S3's built-in USB-Serial/JTAG, so no reset button or debug header |
-| Button LED | RGB LED from +12 V, 3 x 2N7002 low-side, 1.2 kΩ | Enough voltage for blue; GPIO drives the gates directly |
+| LED | 3 mm RGB LED from +12 V, 3 x 2N7002 low-side, 1.2 kΩ | Enough voltage for blue; GPIO drives the gates directly |
 | Jacks | Thonkiconn PJ398SM (mono) and PJ366ST (stereo) | Eurorack standard |
 
 ## Output stage
@@ -99,12 +101,11 @@ GND and the buffered 2.5 V reference:
                 │    └──────────┘        │             │
                 ├────────[Cf 220p]───────┘             │
                 ├────────[Rf 30k]──────────────────────┘
-                ├──[Rg 10k]── GND
                 └──[Ro 15k]── VREF_BUF (2.5 V)
 ```
 
-* Vout = Vdac × (1 + Rf/Rg + Rf/Ro) − 2.5 V × Rf/Ro = **6 × Vdac − 5 V**
-* DAC 0 to 2.5 V gives **−5 V to +10 V**: 10 octaves of 1V/oct pitch, ±5 V
+* Vout = Vdac × (1 + Rf/Ro) − 2.5 V × Rf/Ro = **3 × Vdac − 5 V**
+* DAC 0 to 5 V gives **−5 V to +10 V**: 10 octaves of 1V/oct pitch, ±5 V
   bipolar modulation, and 5 V or 10 V gates from the same circuit, so every
   jack can be assigned to anything.
 * 15 V over 65,536 codes is 0.23 mV per step, about 0.27 cent at 1V/oct.
@@ -113,10 +114,14 @@ GND and the buffered 2.5 V reference:
   cost about 1 %, roughly 12 cents per octave). Cf closes a fast inner loop at
   the op-amp output so the stage stays stable with cable capacitance. The 1 kΩ
   also limits current if two outputs are patched together.
-* Use 0.1 % resistors for Rg, Ro and Rf. The firmware should still store a
+* The DAC's top code is limited by its 5 V supply: an L78L05 that comes out
+  at 4.9 V caps the jack at about +9.7 V. The firmware calibration sees this.
+* Use 0.1 % resistors for Ro and Rf. The firmware should still store a
   per-channel offset and scale calibration (two points per jack) in NVS.
 * On power-up and reset the DAC sits at zero scale, so all jacks read −5 V
   until the firmware writes 0 V codes. Gates read low; that is harmless.
+* The DAC8568's internal reference is off at power-up: the firmware must send
+  `0x08000001` once before writing any channel.
 
 ## Power
 
@@ -137,7 +142,7 @@ too, but other modules on the same bus will not be so lucky.
 | +12V | Bus through D1/D2 | Op-amps, L78L05, LED, buck (through D5) |
 | −12V | Bus through D3/D4 | Op-amps |
 | +3V3 | AP63203 buck from +12V (D5) or USB VBUS (D6) | ESP32-S3, DAC I/O, MIDI parts |
-| +5VA | L78L05 from +12V | DAC8565 AVDD (internal reference) |
+| +5VA | L78L05 from +12V | DAC8568 AVDD (internal reference), 74HCT125 |
 
 D5/D6 let the digital side run from USB on the bench without rack power while
 keeping VBUS off the analog +12V rail. The analog outputs need the rack.
@@ -164,8 +169,8 @@ Type B gear (some Novation, Make Noise) needs a swap cable.
 | --- | --- | --- |
 | IO0 | Button (active low, 10k pull-up) | Strapping pin. Holding the button at power-up enters ROM download mode, the fallback if USB flashing ever breaks |
 | IO4 / IO5 / IO6 | LED R / G / B (active high to MOSFET gate) | LEDC PWM |
-| IO9 | DAC LDAC | Pulse to update all 4 outputs at once |
-| IO10 / IO11 / IO12 | DAC SYNC / DIN / SCLK | FSPI IO-MUX pins, DAC accepts up to 50 MHz |
+| IO9 | DAC LDAC (through the 74HCT125) | Pulse to update all 6 outputs at once |
+| IO10 / IO11 / IO12 | DAC SYNC / DIN / SCLK (through the 74HCT125) | FSPI IO-MUX pins. Run SPI at 20 MHz or less through the buffer |
 | IO17 / IO18 | MIDI TX / RX | UART1, 31,250 baud |
 | IO19 / IO20 | USB D− / D+ | Native USB |
 | Others | Unused, no-connect | Free for expansion |
@@ -186,13 +191,18 @@ c0aa031) if noise turns out to matter.
 
 | Part | x | y |
 | --- | --- | --- |
-| Button (PAIR) / RGB LED (LINK) | 9.5 / 21.0 | 45 |
-| MIDI IN / MIDI OUT | 7.75 / 22.25 | 64 |
-| CV 1 / CV 2 | 7.75 / 22.25 | 83 |
-| CV 3 / CV 4 | 7.75 / 22.25 | 102 |
+| Button (PAIR) / RGB LED (LINK) | 9.5 / 21.5 | 42 |
+| MIDI IN / MIDI OUT | 7.75 / 22.25 | 54 |
+| CV 1 / CV 2 | 7.75 / 22.25 | 70.25 |
+| CV 3 / CV 4 | 7.75 / 22.25 | 86.5 |
+| CV 5 / CV 6 | 7.75 / 22.25 | 102.75 |
+
+The button and LED cannot go higher: the ESP32 module covers the back of the
+board down to y = 38, and their through-hole pins need that space. The bottom
+jack row stops just above the USB-C shell pins.
 
 Panel: 30.0 x 128.5 mm, four 3.2 x 5.2 mm rail slots at x 7.5 and 22.74,
-6.2 mm jack holes, 4.2 mm button hole, 5.2 mm LED hole. White mask, black
+6.2 mm jack holes, 4.2 mm button hole, 3.2 mm LED hole. White mask, black
 silkscreen, ENIG for the gold rings round the jacks. The panel has no copper
 above the jacks, so it does not shield the antenna.
 
@@ -206,8 +216,8 @@ fallback is the WROOM-1U with a u.FL antenna.
 
 * **Button and LED are separate.** No RGB-lit tactile switch is stocked at
   LCSC, DigiKey or Mouser (E-Switch LP6 RGB: out of stock, 11 weeks, about $9).
-  SW1 is now a plain 6x6 mm, 13 mm tall tactile switch and D8 a 5 mm
-  common-anode RGB LED in its own panel hole labelled LINK. Same circuit.
+  SW1 is now a plain 6x6 mm, 13 mm tall tactile switch and D8 a 3 mm
+  common-anode RGB LED (4 leads, R-A-G-B, 1.27 mm pitch footprint) in its own panel hole labelled LINK. Same circuit.
 * **C1/C2 bulk caps** are 10 uF 25 V 1206 ceramics instead of 5 mm electrolytics,
   to fit the 6HP width.
 * **R55-R57** are 0805, as the schematic note already asked.

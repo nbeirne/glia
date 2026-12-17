@@ -32,15 +32,19 @@ ESP = (15.0, 24.5)
 
 # Panel positions (shared with gen_panel.py)
 JACKS = {  # ref: (x, y) socket centre
-    'J8': (7.75, 64.0),   # MIDI IN
-    'J9': (22.25, 64.0),  # MIDI OUT
-    'J4': (7.75, 83.0),   # CV1
-    'J5': (22.25, 83.0),  # CV2
-    'J6': (7.75, 102.0),  # CV3
-    'J7': (22.25, 102.0),  # CV4
+    'J8': (7.75, 54.0),     # MIDI IN
+    'J9': (22.25, 54.0),    # MIDI OUT
+    'J4': (7.75, 70.25),    # CV1
+    'J5': (22.25, 70.25),   # CV2
+    'J6': (7.75, 86.5),     # CV3
+    'J7': (22.25, 86.5),    # CV4
+    'J10': (7.75, 102.75),  # CV5
+    'J11': (22.25, 102.75),  # CV6
 }
-BUTTON = (9.5, 45.0)
-LED = (21.0, 45.0)
+# The button and LED sit just below the ESP32 module (it covers the back of the board above
+# y = 38), and the bottom jack row stays clear of the USB-C shell pins.
+BUTTON = (9.5, 42.0)
+LED = (21.5, 42.0)
 
 POWER_NETS = ['GND', '+12V', '-12V', '+3V3', '+5VA', 'VBUS', '/Power/BUS_P1', '/Power/BUS_P10',
               '/Power/VIN_BUCK', '/Power/BUCK_SW']
@@ -61,39 +65,40 @@ PLACE = {
     # ESP32 support (right strip next to pins 1-3)
     'C16': (25.7, 21.2, 90, B), 'R1': (25.7, 24.4, 90, B), 'C17': (25.7, 27.6, 90, B),
     'C15': (27.8, 24.0, 90, B), 'R54': (3.3, 34.0, 90, B),
-    # 3.3 V buck, top left
-    'U1': (3.3, 41.0, 0, B), 'C6': (3.3, 38.3, 0, B), 'C5': (3.3, 45.3, 90, B),
-    'L1': (3.6, 52.0, 90, B), 'C7': (9.4, 40.0, 0, B), 'C8': (9.5, 45.0, 0, B),
-    'D5': (14.6, 40.3, 0, B), 'D6': (15.5, 45.5, 0, B),
-    # LED drivers
-    'Q1': (19.2, 40.3, 90, B), 'Q2': (22.9, 40.3, 90, B), 'Q3': (26.6, 40.3, 90, B),
-    'R55': (26.5, 43.6, 0, B), 'R56': (26.5, 45.7, 0, B), 'R57': (26.5, 47.8, 0, B),
+    # 3.3 V buck, left strip under the module
+    'C6': (3.3, 36.9, 0, B), 'U1': (3.1, 40.0, 0, B), 'C5': (3.3, 44.3, 90, B),
+    'L1': (3.6, 49.6, 90, B), 'C8': (3.3, 55.0, 90, B), 'C7': (9.5, 42.0, 0, B),
+    'D5': (15.0, 41.0, 90, B), 'D6': (17.4, 41.0, 90, B),
+    # LED drivers, right strip
+    'Q1': (26.3, 40.0, 90, B), 'Q2': (26.3, 43.9, 90, B), 'Q3': (26.3, 47.8, 90, B),
+    'R55': (26.3, 51.0, 0, B), 'R56': (26.3, 53.0, 0, B), 'R57': (26.3, 55.0, 0, B),
     # MIDI
-    'U9': (15.0, 52.5, 0, B), 'D7': (7.4, 51.5, 90, B), 'R50': (4.5, 59.0, 90, B),
-    'R51': (23.0, 50.0, 90, B), 'C40': (23.0, 53.5, 90, B),
-    'R52': (25.5, 50.7, 90, B), 'R53': (27.8, 50.7, 90, B),
-    # DAC, reference buffer, output op-amp
-    'U6': (15.0, 60.8, 90, B), 'C18': (10.6, 59.0, 90, B), 'C19': (10.6, 62.3, 90, B), 'C20': (19.4, 59.0, 90, B),
-    'U7': (15.0, 68.0, 0, B),
-    'C21': (12.0, 71.9, 0, B), 'C22': (15.1, 71.9, 0, B), 'C23': (18.2, 71.9, 0, B),
-    'U8': (15.0, 77.6, 180, B), 'C24': (10.2, 69.6, 90, B), 'C25': (19.8, 69.6, 90, B),
-    # Analog 5 V
-    'U3': (25.9, 72.5, 0, B), 'C12': (24.5, 67.0, 90, B), 'C13': (27.3, 67.0, 90, B), 'C14': (24.5, 62.5, 90, B),
-    # Output channels, grouped on the side of U8 their op-amp pins face:
-    # left strip CV2 (pins 5-7) and CV1 (pins 1-3), right strip CV3 (pins 8-10) and CV4 (pins 12-14)
-    'R20': (2.3, 64.0, 90, B), 'R21': (4.7, 64.5, 90, B), 'R22': (2.3, 67.2, 90, B),
-    'C31': (4.7, 67.7, 90, B), 'R23': (2.3, 70.4, 90, B),
-    'R10': (2.3, 73.6, 90, B), 'R11': (4.7, 73.6, 90, B), 'R12': (2.3, 76.8, 90, B),
-    'C30': (4.7, 76.8, 90, B), 'R13': (2.3, 80.0, 90, B),
-    'R30': (25.3, 77.0, 90, B), 'R31': (27.7, 77.0, 90, B), 'R32': (25.3, 80.2, 90, B),
-    'C32': (27.7, 80.2, 90, B), 'R33': (25.3, 83.4, 90, B),
-    'R40': (25.3, 88.0, 90, B), 'R41': (27.7, 88.0, 90, B), 'R42': (25.3, 91.2, 90, B),
-    'C33': (27.7, 91.2, 90, B), 'R43': (25.3, 94.4, 90, B),
-    'C26': (4.5, 82.5, 90, B), 'C27': (26.6, 103.2, 0, B),
-    # Power entry: header in the middle, steering diodes either side
+    'U9': (15.0, 50.5, 0, B), 'D7': (2.4, 60.0, 90, B), 'R50': (5.0, 59.8, 90, B),
+    'R51': (25.3, 58.0, 90, B), 'C40': (27.7, 58.0, 90, B),
+    'R52': (25.3, 61.2, 90, B), 'R53': (27.7, 61.2, 90, B),
+    # DAC, level shifter, op-amps down the middle
+    'U6': (11.9, 59.8, 90, B), 'U10': (18.1, 59.8, 90, B),
+    'C18': (10.4, 65.0, 0, B), 'C19': (13.5, 65.0, 0, B), 'C20': (18.1, 65.0, 0, B),
+    'U7': (15.0, 70.4, 90, B), 'C21': (9.6, 70.4, 90, B), 'C22': (20.4, 70.4, 90, B),
+    'C23': (20.4, 74.5, 90, B),
+    'U8': (15.0, 78.6, 90, B), 'C24': (9.6, 78.6, 90, B), 'C25': (20.4, 78.6, 90, B),
+    # Output channels in the side strips: left CV5, CV1, CV3; right CV6, CV2, CV4
+    **{ref: (x, y0 + dy, 90, B)
+       for (xa, xb, y0, (ro, rf, cf, ri)) in (
+           (2.3, 4.7, 64.4, ('R61', 'R62', 'C34', 'R63')),
+           (2.3, 4.7, 70.8, ('R11', 'R12', 'C30', 'R13')),
+           (2.3, 4.7, 77.2, ('R31', 'R32', 'C32', 'R33')),
+           (25.3, 27.7, 64.4, ('R71', 'R72', 'C35', 'R73')),
+           (25.3, 27.7, 70.8, ('R21', 'R22', 'C31', 'R23')),
+           (25.3, 27.7, 77.2, ('R41', 'R42', 'C33', 'R43')))
+       for ref, x, dy in ((ro, xa, 0), (rf, xb, 0), (cf, xa, 3.2), (ri, xb, 3.2))},
+    # Power entry: header in the middle, steering diodes and bulk caps either side
     'J1': (16.27, 88.2, 0, B),
-    'D1': (3.5, 87.5, 90, B), 'D2': (3.5, 98.5, 90, B), 'D3': (26.5, 98.5, 90, B), 'D4': (26.5, 108.0, 90, B),
-    'C1': (3.5, 108.0, 90, B), 'C3': (4.7, 112.8, 90, B), 'C2': (24.0, 112.8, 0, B), 'C4': (27.7, 94.4, 90, B),
+    'D1': (2.4, 85.0, 90, B), 'D2': (4.9, 85.0, 90, B), 'D3': (25.1, 85.0, 90, B), 'D4': (27.6, 85.0, 90, B),
+    'C26': (2.4, 90.3, 90, B), 'C1': (4.9, 90.3, 90, B), 'C2': (25.1, 90.3, 90, B), 'C27': (27.6, 90.3, 90, B),
+    'C3': (2.3, 94.6, 90, B), 'C4': (27.7, 94.6, 90, B),
+    # Analog 5 V, bottom left
+    'U3': (3.8, 99.8, 0, B), 'C12': (2.3, 104.2, 90, B), 'C13': (4.9, 104.4, 90, B), 'C14': (2.3, 107.6, 90, B),
     # USB-C on the bottom edge
     'J3': (15.0, 113.9, 0, B), 'R2': (2.3, 112.8, 90, B), 'R3': (26.0, 115.6, 0, B),
 }
@@ -136,6 +141,8 @@ def fanout_gnd(board, gnd):
     vias = [v for v in board.GetTracks() if v.Type() == pcbnew.PCB_VIA_T]
     holes = [p for p in pads if p.GetAttribute() in (pcbnew.PAD_ATTRIB_PTH, pcbnew.PAD_ATTRIB_NPTH)]
     VR, CL = MM(0.3), MM(0.2)
+    # Footprint keep-outs (the jack footprints forbid vias under the socket body)
+    keepouts = [z for fp in board.GetFootprints() for z in fp.Zones() if z.GetIsRuleArea() and z.GetDoNotAllowVias()]
 
     def ok_point(pt, rad, layers, own):
         for p in pads:
@@ -164,6 +171,8 @@ def fanout_gnd(board, gnd):
                     if not (MM(BX0 + 0.7) < v.x < MM(BX1 - 0.7) and MM(BY0 + 0.9) < v.y < MM(BY1 - 0.7)):
                         continue
                     if not ok_point(v, VR, (pcbnew.F_Cu, pcbnew.B_Cu), pad):
+                        continue
+                    if any(z.Outline().Collide(v, VR + MM(0.1)) for z in keepouts):
                         continue
                     if any((v - o.GetPosition()).EuclideanNorm() < VR * 2 + CL for o in vias):
                         continue
@@ -234,7 +243,7 @@ def build(netfile, ses=None):
                     fp.Remove(pad)
             for z in list(fp.Zones()):
                 fp.Remove(z)
-        if fpid.startswith('LED_THT:'):
+        if fpid.startswith('LED_THT:') or 'LED_D3.0mm' in fpid:
             for pad in fp.Pads():
                 pad.SetDrillSize(pcbnew.VECTOR2I(MM(0.8), MM(0.8)))
         board.Add(fp)
@@ -291,6 +300,12 @@ def add_ground_pours(board):
     for layer in CU_LAYERS:
         if layer != pcbnew.In1_Cu:
             zone(board, gnd, layer, outline, name='GND_' + board.GetLayerName(layer).split('.')[0])
+    # Power header ground pins: solid connection, tracks crowd their thermal spokes.
+    for fp in board.GetFootprints():
+        if fp.GetReference() == 'J1':
+            for pad in fp.Pads():
+                if pad.GetNetname() == 'GND':
+                    pad.SetZoneConnection(pcbnew.ZONE_CONNECTION_FULL)
 
 
 if __name__ == '__main__':

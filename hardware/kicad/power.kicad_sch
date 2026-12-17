@@ -1,7 +1,7 @@
 (kicad_sch (version 20230121) (generator eeschema)
   (uuid 9c82768a-ee33-5629-9746-8c6319b4bde1)
   (paper "A3")
-  (title_block (title "Power: either-way-round eurorack input, 3.3 V buck, analog 5 V") (date "2026-12-17") (rev "0.2") (company "widi-module")
+  (title_block (title "Power: either-way-round eurorack input, 3.3 V buck, analog 5 V") (date "2026-12-17") (rev "0.3") (company "widi-module")
     (comment 1 "6HP BLE MIDI to CV eurorack module, pairs with M-VAVE FM-1")
     (comment 2 "Generated draft, not yet built or tested"))
   (lib_symbols

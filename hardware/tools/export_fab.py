@@ -34,7 +34,6 @@ LCSC = {
     ('33', 'R_0603'): 'C23140',        # basic
     ('10', 'R_0603'): 'C22859',        # basic
     ('1.2k', 'R_0805'): 'C17379',      # basic
-    ('10k 0.1%', 'R_0603'): 'C328421',  # RESI PTFR0603B10K0P9, extended
     ('15k 0.1%', 'R_0603'): '',        # e.g. RESI PTFR0603B15K0P9
     ('30k 0.1%', 'R_0603'): '',        # e.g. RESI PTFR0603B30K0P9
     ('B5819W', 'D_SOD-123'): 'C8598',  # basic
@@ -44,24 +43,25 @@ LCSC = {
     ('AP63203WU', 'TSOT-23-6'): 'C780769',
     ('3.9uH', 'L_Bourns-SRN4018'): '',  # SRN4018-3R9M; SRN4018-4R7M is C780206 if 3.9 uH is short
     ('ESP32-S3-WROOM-1-N8', 'ESP32-S3-WROOM-1'): 'C2913198',
-    ('DAC8565IAPW', 'TSSOP-16'): 'C69596',
-    ('OPA2172', 'SOIC-8'): 'C545167',
+    ('DAC8568ICPW', 'TSSOP-16'): 'C524819',
+    ('74HCT125PW', 'TSSOP-14'): 'C131316',
     ('OPA4172', 'SOIC-14'): 'C2057383',
     ('H11L1M', 'SMDIP-6'): 'C899473',  # onsemi H11L1SM
     ('USB-C', 'USB_C_Receptacle_GCT_USB4105'): 'C3020560',
 }
 MPN = {
-    '10k 0.1%': 'PTFR0603B10K0P9', '15k 0.1%': 'PTFR0603B15K0P9', '30k 0.1%': 'PTFR0603B30K0P9',
+    '15k 0.1%': 'PTFR0603B15K0P9', '30k 0.1%': 'PTFR0603B30K0P9',
     '3.9uH': 'Bourns SRN4018-3R9M', 'H11L1M': 'onsemi H11L1SM', 'L78L05': 'ST L78L05ACUTR',
-    'AP63203WU': 'Diodes AP63203WU-7', 'OPA2172': 'TI OPA2172IDR', 'OPA4172': 'TI OPA4172IDR',
-    'DAC8565IAPW': 'TI DAC8565IAPWR', 'USB-C': 'GCT USB4105-GF-A',
+    'AP63203WU': 'Diodes AP63203WU-7', 'OPA4172': 'TI OPA4172IDR',
+    'DAC8568ICPW': 'TI DAC8568ICPWR', '74HCT125PW': 'Nexperia 74HCT125PW,118', 'USB-C': 'GCT USB4105-GF-A',
 }
 # Soldered by hand after assembly (not stocked at LCSC, or cheaper by hand).
 HAND = {
     'J4': 'Thonkiconn PJ398SM (Thonk, Tayda, Befaco)', 'J5': 'Thonkiconn PJ398SM', 'J6': 'Thonkiconn PJ398SM',
-    'J7': 'Thonkiconn PJ398SM', 'J8': 'Thonkiconn PJ366ST (stereo)', 'J9': 'Thonkiconn PJ366ST (stereo)',
+    'J7': 'Thonkiconn PJ398SM', 'J10': 'Thonkiconn PJ398SM', 'J11': 'Thonkiconn PJ398SM',
+    'J8': 'Thonkiconn PJ366ST (stereo)', 'J9': 'Thonkiconn PJ366ST (stereo)',
     'SW1': '6x6 mm tactile switch, 13 mm tall (e.g. LCSC C2837523 KH-6X6X13H)',
-    'D8': '5 mm diffused RGB LED, common anode, pinout R-A-G-B',
+    'D8': '3 mm diffused RGB LED, 4 leads, common anode, pinout R-A-G-B (anode = long lead)',
     'J1': '2x5 shrouded box header, 2.54 mm (JLCPCB can fit it as a THT part instead)',
 }
 
