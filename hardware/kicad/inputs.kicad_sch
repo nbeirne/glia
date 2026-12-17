@@ -1,8 +1,8 @@
 (kicad_sch (version 20230121) (generator eeschema)
   (uuid 7165acc5-7757-5d24-b909-6fd589f53c0f)
   (paper "A3")
-  (title_block (title "CV inputs: 2 x +-10 V into a 24-bit simultaneous ADC, ch 3/4 + expander header") (date "2026-12-17") (rev "0.3") (company "widi-module")
-    (comment 1 "6HP BLE MIDI to CV eurorack module, pairs with M-VAVE FM-1")
+  (title_block (title "CV inputs: 2 x +-10 V into a 24-bit simultaneous ADC, ch 3/4 + expander header") (date "2026-12-17") (rev "0.4") (company "widi-module")
+    (comment 1 "4HP BLE MIDI to CV eurorack module, pairs with M-VAVE FM-1")
     (comment 2 "Generated draft, not yet built or tested"))
   (lib_symbols
   (symbol "widi:+3V3" (power) (pin_names (offset 0.762)) (in_bom no) (on_board no)

@@ -5,9 +5,8 @@ ESP32 is the BLE central) and with an iPhone app (the ESP32 is also a BLE
 peripheral), turns MIDI into control voltages and CV back into MIDI.
 Configuration is a Wi-Fi hotspot web page or the encoder.
 
-Panel, top to bottom: push encoder with an RGB LED beside it, a USB-C port
-beside MIDI IN (3.5 mm TRS Type A), IN1/IN2 (±10 V CV inputs) and OUT1 to OUT6 (−5 to +10 V CV/gate
-outputs). A 2x6 expander header on the back is ready for a later 2HP expander
+Panel, top to bottom: push encoder with an RGB status LED on each corner, a
+USB-C port beside MIDI IN (3.5 mm TRS Type A), input CV1/CV2 (±10 V) and output CV1 to CV6 (−5 to +10 V CV/gate). A 2x6 expander header on the back is ready for a later 2HP expander
 with more inputs and outputs.
 
 > **Status:** schematic, both boards and the panel done (rev 0.4). Not built
@@ -66,12 +65,12 @@ flowchart LR
   ALDO --> DAC
   DAC --> AMP[2 x OPA4172<br/>x3 gain, -5 V offset]
   RP -- ±12 V --> AMP
-  AMP --> OUTS[OUT1..OUT6<br/>-5 V .. +10 V]
-  INS[IN1, IN2<br/>±10 V] --> DIV[100k/10k] --> ADC[ADS131M04<br/>24-bit] -- SPI --> MCU
+  AMP --> OUTS[OUT CV1..CV6<br/>-5 V .. +10 V]
+  INS[IN CV1, CV2<br/>±10 V] --> DIV[100k/10k] --> ADC[ADS131M04<br/>24-bit] -- SPI --> MCU
   ADCLDO --> ADC
   EXP[Expander header<br/>SPI, I2C, ADC ch 3/4] --- MCU
   MIN[MIDI IN TRS] --> OPTO[H11L1 opto] -- UART RX --> MCU
-  MCU --> LED[RGB LED via 3x 2N7002]
+  MCU --> LED[4 x WS2812B-2020<br/>status LEDs]
   ENC[Push encoder] --> MCU
 ```
 
@@ -89,7 +88,7 @@ flowchart LR
 | Power input | 4 x B5819W Schottky steering | The ribbon works either way round (see Power). Costs 0.3 to 0.4 V, which the design tolerates |
 | MIDI in | H11L1 opto | Works at 3.3 V (VCC 3 to 15 V), Schmitt output, fast enough for 31.25 kbaud |
 | USB | Vertical USB-C on the front panel (SHOU HAN TYPE-C 16PLC-H10.0) + 5.1 kΩ CC pull-downs + USBLC6-2SC6 ESD | Flashing, console, and USB MIDI / audio class device from the S3's native USB. Front-panel port, so it gets ESD protection |
-| LED | 3 mm RGB LED from +12 V, 3 x 2N7002 low-side, 1.2 kΩ | Enough voltage for blue; GPIO drives the gates directly |
+| Status LEDs | 4 x WS2812B-2020 addressable RGB on the encoder's corners, under 3 mm light pipes | One data pin (IO4, 33 Ω). Own L78L05 + 1N4148W (~4.3 V) on the UI board so 3.3 V data is a valid high. 100 mA regulator: firmware caps total brightness |
 | CV inputs | TI ADS131M04 + 100k/10k dividers | 24-bit, 4 simultaneous channels (2 on the panel, 2 for the expander), ±1.2 V range. ±10 V in reads ±0.91 V, 110 kΩ input impedance, 1 nF C0G anti-alias. Clocked by the ESP32 (8.192 MHz, or 6.144 MHz for 48 kSPS) |
 | ADC supply | Torex XC6206P332MR | Quiet 3.3 V for the ADC's analog side, from the analog 5 V |
 | Encoder | Alps EC11E with push switch | Rotate for settings and pairing, push = the old button (also the boot strap) |
@@ -204,7 +203,7 @@ MIDI out can come back on the expander, and BLE and USB MIDI go both ways.
 | IO0 | Encoder push (active low, 10k pull-up) | Strapping pin. Holding it at power-up enters ROM download mode, the fallback if USB flashing ever breaks |
 | IO1 / IO2 | Encoder A / B (10k pull-ups, 10 nF) | PCNT quadrature counter |
 | IO3 | EXP_IRQ | Expander interrupt |
-| IO4 / IO5 / IO6 | LED R / G / B (active high to MOSFET gate) | LEDC PWM |
+| IO4 | Status LED data (WS2812B chain) | RMT peripheral |
 | IO7 / IO8 | I2C SDA / SCL | Expander |
 | IO9 | DAC LDAC (through the 74HCT125) | Pulse to update all outputs at once |
 | IO10 | DAC SYNC (through the 74HCT125) | |
@@ -219,12 +218,12 @@ MIDI out can come back on the expander, and BLE and USB MIDI go both ways.
 ## Boards and panel
 
 **Two boards.** The **UI board** sits right behind the panel and carries the
-jacks, encoder, LED and USB-C on its front, and two 1x14 SMD pin headers, the
-USB CC resistors and the ESD chip on its back. The **logic board** sits behind
+jacks, encoder, four status LEDs and USB-C on its front, and two 1x14 SMD pin
+headers, the USB CC resistors, the ESD chip and the LED regulator on its back. The **logic board** sits behind
 it; two 1x14 sockets on its front take the UI board's headers (about 11 mm
-between the boards). Pin 1 of the upper header is +12 V, then GND, LED
-cathodes, encoder, MIDI IN, USB D−/D+. The lower header carries IN1/IN2, VBUS
-and OUT1 to OUT6, with grounds between the groups (`kicad/b2b.kicad_sch`).
+between the boards). Pin 1 of the upper header is +12 V, then GND,
+LED data, encoder, MIDI IN, USB D−/D+. The lower header carries the two CV inputs, VBUS
+and the six CV outputs, with grounds between the groups (`kicad/b2b.kicad_sch`).
 
 * **UI board:** 2 layers, 18.8 x 101.3 mm. No SMT assembly needed: everything
   is hand-soldered (`fab/ui/widi-module-ui-parts.csv`).
@@ -239,21 +238,23 @@ and OUT1 to OUT6, with grounds between the groups (`kicad/b2b.kicad_sch`).
 
 | Part | x | y |
 | --- | --- | --- |
-| Encoder / RGB LED | 8.0 / 16.8 | 26 |
-| USB-C / MIDI IN | 5.0 / 15.0 | 48 |
-| IN1 / IN2 | 5.0 / 15.0 | 64 |
-| OUT1 / OUT2 | 5.0 / 15.0 | 80 |
-| OUT3 / OUT4 | 5.0 / 15.0 | 96 |
-| OUT5 / OUT6 | 5.0 / 15.0 | 112 |
+| Encoder | 10.0 | 26 |
+| 4 status LEDs | 3.0 / 17.0 | 19 / 33 |
+| USB-C / MIDI IN | 5.0 / 15.0 | 46.8 |
+| IN CV1 / CV2 | 5.0 / 15.0 | 64 |
+| OUT CV1 / CV2 | 5.0 / 15.0 | 80 |
+| OUT CV3 / CV4 | 5.0 / 15.0 | 96 |
+| OUT CV5 / CV6 | 5.0 / 15.0 | 112 |
 
-Jack rows are 16 mm apart. Three sections: USB-C and MIDI IN sit in a band of
-thin diagonal silkscreen stripes (clear around the labels and rings), and a
-thin rule separates the inputs from the outputs.
+Jack rows are 16 mm apart. USB-C and MIDI IN sit in a band of thin diagonal
+silkscreen stripes (clear around the labels and rings), with equal space above
+the labels and below the USB-C slot.
 
 Panel: 20.0 x 128.5 mm, one 3.2 x 5.2 mm rail slot top and bottom at x 7.5,
-7.2 mm encoder hole, 3.2 mm LED hole, 6.2 mm jack holes, a 3.8 x 9.4 mm
+7.2 mm encoder hole, four 3.2 mm LED holes, 6.2 mm jack holes, a 3.8 x 9.4 mm
 rounded slot for the USB-C plug. White mask, black silkscreen, ENIG for the
-gold rings. Labels: USB, MIDI IN, IN1, IN2, OUT1 to OUT6.
+gold rings. Two sections, each with a solid rule on top and its name (IN, OUT) knocked out of a
+black tab: IN holds USB, MIDI and input jacks CV1/CV2, OUT holds output jacks CV1 to CV6.
 
 **Antenna.** The ESP32-S3-MINI sits on the back of the logic board with its
 antenna section hanging 4.5 mm over the board's top edge, under the top rail,

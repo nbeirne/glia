@@ -47,7 +47,6 @@ def anchor_pad_mid(*names):
 
 ANCHORS = {
     'SW1': anchor_pad_mid('MP'),           # encoder shaft
-    'D8': anchor_pad_mid('1', '2', '3', '4'),
     'P1': lambda fp: pcbnew.VECTOR2I(0, anchor_pad_mid('1')(fp).y),   # pin column, pin 1
     'P2': lambda fp: pcbnew.VECTOR2I(0, anchor_pad_mid('1')(fp).y),
 }
@@ -57,11 +56,15 @@ UI_PLACE = {
     **{r: (x, y, 0, F) for r, (x, y) in L.JACKS.items()},
     'J3': (L.USB[0], L.USB[1], 90, F),
     'SW1': (L.ENCODER[0], L.ENCODER[1], 90, F),
-    'D8': (L.LED[0], L.LED[1], 90, F),
+    # addressable LEDs on the encoder corners (front), each with its 100 nF right behind it (back)
+    **{f'D{8 + k}': (x, y, 0, F) for k, (x, y) in enumerate(L.LEDS)},
+    **{f'C{54 + k}': (x, y + (2.5 if y < L.ENCODER[1] else -2.5), 0, B) for k, (x, y) in enumerate(L.LEDS)},
+    # LED supply: L78L05 + diode, back side below the encoder
+    'U14': (4.5, 39.0, 0, B), 'C58': (8.2, 38.6, 90, B), 'D12': (14.6, 38.0, 0, B), 'C59': (17.9, 40.6, 90, B),
     'P1': (L.B2B_X, L.B2B_Y[0], 0, B),
     'P2': (L.B2B_X, L.B2B_Y[1], 0, B),
     # USB-C CC pull-downs next to the receptacle, back side
-    'R2': (2.1, L.USB[1] - 6.0, 90, B), 'R3': (2.1, L.USB[1] + 6.0, 90, B),
+    'R2': (2.1, L.USB[1] + 4.8, 90, B), 'R3': (2.1, L.USB[1] + 7.8, 90, B),
     'U13': (7.6, L.USB[1] + 7.6, 90, B),   # USB ESD, between the header legs
 }
 
@@ -109,8 +112,7 @@ LOGIC_PLACE = {
     # back, right strip: encoder/button pull-ups, LED drivers
     **col_rows(['R58', 'R59', 'C41', 'C42', 'R54'], 13.7, 47.0, side=B),
     **col_rows(['R90', 'R91', 'R92'], 17.6, 47.0, side=B),
-    'Q1': (13.2, 57.0, 0, B), 'Q2': (13.2, 61.0, 0, B), 'Q3': (13.2, 65.0, 0, B),
-    'R55': (17.4, 57.0, 90, B), 'R56': (17.4, 61.0, 90, B), 'R57': (17.4, 65.0, 90, B),
+    'R55': (13.7, 57.0, 0, B),   # LED data series resistor
     # back, left strip: 3.3 V buck and the analog 5 V regulator
     'D5': (4.6, 48.0, 0, B), 'D6': (4.6, 51.0, 0, B), 'C5': (4.6, 54.0, 0, B),
     'U1': (4.6, 57.6, 0, B), 'C6': (4.6, 60.4, 0, B), 'L1': (4.6, 64.4, 0, B),

@@ -293,6 +293,10 @@ def build_library():
         L[f"Conn_01x{n:02d}"] = box(f"Conn_01x{n:02d}", "J",
                                     [(str(i), f"Pin_{i}", "passive") for i in range(1, n + 1)], [], min_w=10.16,
                                     desc=f"1x{n} board-to-board connector, 2.54 mm")
+    L["WS2812B-2020"] = box("WS2812B-2020", "D",
+                            [("3", "DIN", "input"), ("4", "VDD", "power_in"), ("2", "VSS", "power_in")],
+                            [("1", "DOUT", "output")],
+                            desc="Worldsemi WS2812B-2020 addressable RGB LED, 2.0 x 2.0 mm (1 DOUT, 2 VSS, 3 DIN, 4 VDD)")
     L["Conn_02x06"] = box("Conn_02x06", "J",
                           [(str(i), f"Pin_{i}", "passive") for i in range(1, 13, 2)],
                           [(str(i), f"Pin_{i}", "passive") for i in range(2, 13, 2)], min_w=10.16,
@@ -439,7 +443,7 @@ SHEETS["power"] = dict(title="Power: either-way-round eurorack input, 3.3 V buck
 esp_pins = {
     "3": "+3V3", "45": "EN",
     "4": "BTN", "5": "ENC_A", "6": "ENC_B",
-    "8": "LED_R", "9": "LED_G", "10": "LED_B",
+    "8": "LED_DATA", "9": None, "10": None,
     "13": "DAC_LDAC", "14": "DAC_SYNC", "15": "SPI_MOSI", "16": "SPI_SCLK", "17": "SPI_MISO",
     "18": "ADC_CS", "19": "ADC_DRDY", "20": "ADC_SYNC", "25": "ADC_CLKIN",
     "21": "EXP_CS", "22": "MIDI_RX", "7": "EXP_IRQ", "11": "I2C_SDA", "12": "I2C_SCL",
@@ -589,7 +593,7 @@ in_parts += [
 SHEETS["inputs"] = dict(title="CV inputs: 2 x +-10 V into a 24-bit simultaneous ADC, ch 3/4 + expander header", parts=in_parts)
 
 # ---- MIDI + UI -----------------------------------------------------------------
-SHEETS["midi_ui"] = dict(title="MIDI in (TRS Type A), encoder, RGB LED", parts=[
+SHEETS["midi_ui"] = dict(title="MIDI in (TRS Type A), encoder, 4 addressable RGB LEDs", parts=[
     # MIDI IN
     part("J8", "Jack_TRS", "MIDI IN", (38.1, 60.96), {"T": "MIDIIN_5", "R": "MIDIIN_4", "S": None},
          "widi:Thonkiconn_PJ366ST", "Thonkiconn PJ366ST",
@@ -610,25 +614,31 @@ SHEETS["midi_ui"] = dict(title="MIDI in (TRS Type A), encoder, RGB LED", parts=[
          "Panel encoder, push = BTN on IO0: hold while powering up for ROM download mode"),
     R("R54", "10k", (86.36, 185.42), "+3V3", "BTN"),
 
-    # RGB LED (inside the button), common anode on +5V, low-side MOSFETs
-    part("D8", "LED_RGB_CA", "RGB LED 3mm CA", (325.12, 175.26),
-         {"2": "+12V", "1": "LED_RK", "3": "LED_GK", "4": "LED_BK"},
-         "widi:LED_D3.0mm-4_RGB",
-         note="3 mm diffused common-anode RGB LED, 4 leads R-A-G-B (anode longest), next to the button"),
-    R("R55", "1.2k", (279.4, 160.02), "LED_RK", "LED_RD", note="~8 mA from +12 V, 0805 (80 mW)", fp="R0805"),
-    R("R56", "1.2k", (279.4, 175.26), "LED_GK", "LED_GD", note="~7.5 mA from +12 V, 0805 (70 mW)", fp="R0805"),
-    R("R57", "1.2k", (279.4, 190.5), "LED_BK", "LED_BD", note="~7.5 mA from +12 V, 0805 (70 mW)", fp="R0805"),
+    # Four addressable RGB LEDs on the encoder's corners (UI board), one data line from IO4.
+    # They run from their own 5 V regulator minus a diode drop (~4.3 V), which keeps the
+    # 3.3 V data line above VIH = 0.7 x VDD without a level shifter.
+    R("R55", "33", (218.44, 162.56), "LED_DATA", "LED_DIN", note="Logic board, at the ESP32: series termination"),
+    part("U14", "L78L05", "L78L05", (205.74, 220.98), {"3": "+12V", "2": "GND", "1": "LED_5V"},
+         "Package_TO_SOT_SMD:SOT-89-3", "L78L05ACUTR",
+         "UI board. 100 mA max: firmware caps total LED brightness (4 LEDs, ~30 % white)"),
+    C("C58", "330nF", (175.26, 231.14), "+12V", "GND"),
+    part("D12", "D", "1N4148W", (241.3, 220.98), {"2": "LED_5V", "1": "VLED"},
+         "Diode_SMD:D_SOD-123", "1N4148W", "UI board: drops the LED supply to ~4.3 V so 3.3 V data is a valid high"),
+    C("C59", "1uF", (264.16, 231.14), "VLED", "GND"),
 ]
-    + [x for k, (col, gpio) in enumerate((("R", "LED_R"), ("G", "LED_G"), ("B", "LED_B"))) for x in (
-        part(f"Q{k + 1}", "Q_NMOS_GSD", "2N7002", (218.44, 162.56 + k * 22.86),
-             {"1": gpio, "3": f"LED_{col}D", "2": "GND"},
-             "Package_TO_SOT_SMD:SOT-23", "2N7002"),
+    + [x for k in range(4) for x in (
+        part(f"D{8 + k}", "WS2812B-2020", "WS2812B-2020", (304.8, 160.02 + k * 22.86),
+             {"3": "LED_DIN" if k == 0 else f"LED_D{k}", "1": f"LED_D{k + 1}" if k < 3 else None,
+              "4": "VLED", "2": "GND"},
+             "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm", "Worldsemi WS2812B-2020",
+             ["Top left", "Top right", "Bottom left", "Bottom right"][k] + " of the encoder, UI board front, under a 3 mm light pipe"),
+        C(f"C{54 + k}", "100nF", (332.74, 160.02 + k * 22.86), "VLED", "GND"),
     )])
 
 # ---- Board-to-board ------------------------------------------------------------------
 # The UI board (jacks, encoder, LED) plugs into the logic board through two 1x14 headers:
 # SMD pin headers on the back of the UI board, through-hole sockets on the front of the logic board.
-B2B_A = ["+12V", "GND", "LED_RK", "LED_GK", "LED_BK", "ENC_A", "ENC_B", "BTN", "GND",
+B2B_A = ["+12V", "GND", "LED_DIN", "GND", "GND", "ENC_A", "ENC_B", "BTN", "GND",
          "MIDIIN_4", "MIDIIN_5", "USB_D-", "USB_D+", "GND"]
 B2B_B = ["GND", "IN1", "IN2", "GND", "VBUS", "GND", "CV1", "CV2", "CV3", "CV4", "CV5", "CV6", "GND", "GND"]
 b2b_parts = []
@@ -769,8 +779,8 @@ def finish(out_dir, fname, file_uuid, title, used_syms, items, page, root_extra=
     txt = (f'(kicad_sch (version 20230121) (generator eeschema)\n'
            f'  (uuid {file_uuid})\n'
            f'  (paper "A3")\n'
-           f'  (title_block (title {q(title)}) (date "2026-12-17") (rev "0.3") (company "widi-module")\n'
-           f'    (comment 1 "6HP BLE MIDI to CV eurorack module, pairs with M-VAVE FM-1")\n'
+           f'  (title_block (title {q(title)}) (date "2026-12-17") (rev "0.4") (company "widi-module")\n'
+           f'    (comment 1 "4HP BLE MIDI to CV eurorack module, pairs with M-VAVE FM-1")\n'
            f'    (comment 2 "Generated draft, not yet built or tested"))\n'
            f'  (lib_symbols\n{lib}\n  )\n{body}\n{root_extra})\n')
     with open(os.path.join(out_dir, fname), "w") as f:

@@ -108,13 +108,19 @@ R51,1k,,Resistor_SMD:R_0603_1608Metric,MIDI & UI,Opto output pull-up
 C40,100nF,,Capacitor_SMD:C_0603_1608Metric,MIDI & UI,
 SW1,ENCODER,Alps EC11E with push switch,Rotary_Encoder:RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm,MIDI & UI,"Panel encoder, push = BTN on IO0: hold while powering up for ROM download mode"
 R54,10k,,Resistor_SMD:R_0603_1608Metric,MIDI & UI,
-D8,RGB LED 3mm CA,,widi:LED_D3.0mm-4_RGB,MIDI & UI,"3 mm diffused common-anode RGB LED, 4 leads R-A-G-B (anode longest), next to the button"
-R55,1.2k,,Resistor_SMD:R_0805_2012Metric,MIDI & UI,"~8 mA from +12 V, 0805 (80 mW)"
-R56,1.2k,,Resistor_SMD:R_0805_2012Metric,MIDI & UI,"~7.5 mA from +12 V, 0805 (70 mW)"
-R57,1.2k,,Resistor_SMD:R_0805_2012Metric,MIDI & UI,"~7.5 mA from +12 V, 0805 (70 mW)"
-Q1,2N7002,2N7002,Package_TO_SOT_SMD:SOT-23,MIDI & UI,
-Q2,2N7002,2N7002,Package_TO_SOT_SMD:SOT-23,MIDI & UI,
-Q3,2N7002,2N7002,Package_TO_SOT_SMD:SOT-23,MIDI & UI,
+R55,33,,Resistor_SMD:R_0603_1608Metric,MIDI & UI,"Logic board, at the ESP32: series termination"
+U14,L78L05,L78L05ACUTR,Package_TO_SOT_SMD:SOT-89-3,MIDI & UI,"UI board. 100 mA max: firmware caps total LED brightness (4 LEDs, ~30 % white)"
+C58,330nF,,Capacitor_SMD:C_0603_1608Metric,MIDI & UI,
+D12,1N4148W,1N4148W,Diode_SMD:D_SOD-123,MIDI & UI,UI board: drops the LED supply to ~4.3 V so 3.3 V data is a valid high
+C59,1uF,,Capacitor_SMD:C_0603_1608Metric,MIDI & UI,
+D8,WS2812B-2020,Worldsemi WS2812B-2020,LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm,MIDI & UI,"Top left of the encoder, UI board front, under a 3 mm light pipe"
+C54,100nF,,Capacitor_SMD:C_0603_1608Metric,MIDI & UI,
+D9,WS2812B-2020,Worldsemi WS2812B-2020,LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm,MIDI & UI,"Top right of the encoder, UI board front, under a 3 mm light pipe"
+C55,100nF,,Capacitor_SMD:C_0603_1608Metric,MIDI & UI,
+D10,WS2812B-2020,Worldsemi WS2812B-2020,LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm,MIDI & UI,"Bottom left of the encoder, UI board front, under a 3 mm light pipe"
+C56,100nF,,Capacitor_SMD:C_0603_1608Metric,MIDI & UI,
+D11,WS2812B-2020,Worldsemi WS2812B-2020,LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm,MIDI & UI,"Bottom right of the encoder, UI board front, under a 3 mm light pipe"
+C57,100nF,,Capacitor_SMD:C_0603_1608Metric,MIDI & UI,
 P1,UI header,1x14 2.54 mm SMD pin header,Connector_PinHeader_2.54mm:PinHeader_1x14_P2.54mm_Vertical_SMD_Pin1Left,Board to board,"UI board, back side"
 J20,Logic socket,"1x14 2.54 mm socket, 8.5 mm",Connector_PinSocket_2.54mm:PinSocket_1x14_P2.54mm_Vertical,Board to board,"Logic board, front side"
 P2,UI header,1x14 2.54 mm SMD pin header,Connector_PinHeader_2.54mm:PinHeader_1x14_P2.54mm_Vertical_SMD_Pin1Left,Board to board,"UI board, back side"

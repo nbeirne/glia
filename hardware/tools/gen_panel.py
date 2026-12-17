@@ -130,12 +130,13 @@ def build():
         for y in HOLE_Y:
             npth(board, x, y, 3.2, slot=2.0)
 
-    text(board, 'widi', W / 2, 12.5, 3.6, thick=0.7, bold=True)
+    text(board, 'CTRL', W / 2, 12.5, 3.6, thick=0.7, bold=True)
 
-    # Encoder (the knob covers the hole edge) with the LED to its right, gold-ringed like the jacks.
+    # Encoder (the knob covers the hole edge) with a status LED on each corner, gold-ringed like the jacks.
     npth(board, *L.ENCODER, ENC_HOLE)
-    npth(board, *L.LED, LED_HOLE)
-    ring(board, *L.LED, LED_HOLE + 0.4, LED_HOLE + 1.6)
+    for x, y in L.LEDS:
+        npth(board, x, y, LED_HOLE)
+        ring(board, x, y, LED_HOLE + 0.4, LED_HOLE + 1.6)
 
     jack_ring = JACK_HOLE + 2.4
     boxes = []
@@ -148,15 +149,22 @@ def build():
     npth(board, *L.USB, w, slot=h - w, vertical=True)
     boxes.append(label(board, L.LABELS['J3'], L.USB[0], L.USB[1] - 6.2))
 
-    # Sections: the MIDI/USB band is darkened with thin stripes; solid rules separate the sections.
+    # Two sections, IN (USB, MIDI IN, CV1/CV2) and OUT (CV1..CV6): a solid rule on top of each,
+    # with the section name knocked out of a black tab in the middle of the rule.
+    for title, key in L.SECTION_TITLES.items():
+        y = L.SECTIONS[key][0] if key == 'io' else L.SECTIONS['in'][1]
+        t = text(board, title, W / 2, y, 1.5, thick=0.3, bold=True)
+        t.SetIsKnockout(True)
+        half = pcbnew.ToMM(t.GetBoundingBox().GetWidth()) / 2 + 0.4   # rule stops at the tab
+        seg(board, (0.6, y), (W / 2 - half, y), w=0.3)
+        seg(board, (W / 2 + half, y), (W - 0.6, y), w=0.3)
+        boxes.append((W / 2 - half, y - 1.5, W / 2 + half, y + 1.5))   # keep the stripes off the tab
+    # The MIDI/USB band is darkened with thin stripes.
     y0, y1 = L.SECTIONS['io']
     ux, uy = L.USB
     holes = [(x, y, jack_ring / 2 + 0.5) for (x, y) in L.JACKS.values() if y0 < y < y1]
     usb_box = [(ux - w / 2 - 0.9, uy - h / 2 - 0.9, ux + w / 2 + 0.9, uy + h / 2 + 0.9)]
     hatch(board, 0.6, y0, W - 0.6, y1, holes, boxes + usb_box)
-    # Solid rules on the section boundaries: above and below the striped band, and between IN and OUT.
-    for y in (y0, y1, L.SECTIONS['in'][1]):
-        seg(board, (0.6, y), (W - 0.6, y), w=0.3)
     return board
 
 
