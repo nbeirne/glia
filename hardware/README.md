@@ -6,8 +6,8 @@ peripheral), turns MIDI into control voltages and CV back into MIDI.
 Configuration is a Wi-Fi hotspot web page or the encoder.
 
 Panel, top to bottom: push encoder with an RGB status LED on each corner, a
-USB-C port beside MIDI IN (3.5 mm TRS Type A), input CV1/CV2 (±10 V) and output CV1 to CV6 (−5 to +10 V CV/gate). A 2x6 expander header on the back is ready for a later 2HP expander
-with more inputs and outputs.
+USB-C port beside MIDI IN (3.5 mm TRS Type A), input CV1/CV2 (±10 V) and output CV1 to CV6 (−5 to +10 V CV/gate). A 2x9 expander bus on the back takes chained expanders: more inputs and
+outputs, a screen, or UI parts.
 
 > **Status:** schematic, both boards and the panel done (rev 0.4). Not built
 > or tested yet. The 6HP single-board rev 0.3 is in PR 2 as a fallback.
@@ -91,7 +91,7 @@ flowchart LR
 | Status LEDs | 4 x WS2812B-2020 addressable RGB on the encoder's corners, under 3 mm light pipes | One data pin (IO4, 33 Ω). Own L78L05 + 1N4148W (~4.3 V) on the UI board so 3.3 V data is a valid high. 100 mA regulator: firmware caps total brightness |
 | CV inputs | TI ADS131M04 + 100k/10k dividers | 24-bit, 4 simultaneous channels (2 on the panel, 2 for the expander), ±1.2 V range. ±10 V in reads ±0.91 V, 110 kΩ input impedance, 1 nF C0G anti-alias. Clocked by the ESP32 (8.192 MHz, or 6.144 MHz for 48 kSPS) |
 | ADC supply | Torex XC6206P332MR | Quiet 3.3 V for the ADC's analog side, from the analog 5 V |
-| Encoder | Alps EC11E with push switch | Rotate for settings and pairing, push = the old button (also the boot strap) |
+| Encoder | Alps EC11E with push switch, read by a TI TCA9534 I2C GPIO expander on the CTRL board | Rotate for settings and pairing. The CTRL board is an expander like any other: encoder changes pull the shared EXP_IRQ line, the ESP32 reads the TCA9534 (0x20) over I2C |
 | Jacks | Thonkiconn PJ398SM (mono) and PJ366ST (stereo) | Eurorack standard |
 
 ## Output stage
@@ -173,20 +173,40 @@ The ESP32 clocks the ADC on IO21 (LEDC or I2S MCLK): 8.192 MHz gives 32 kSPS
 per channel at the default oversampling, 6.144 MHz with OSR 64 gives 48 kSPS
 for USB audio use. DRDY on IO15 tells the firmware a sample set is ready.
 
-## Expander header
+## Expander bus
 
-J22, a 2x6 2.54 mm header on the back of the logic board, for a 2HP expander
-with more inputs and outputs. The expander takes ±12 V from its own bus
-ribbon; this header carries only logic and the two spare ADC channels.
+J22, a 2x9 2.54 mm header on the back of the logic board. Expanders (more
+inputs or outputs, a screen, knobs, sliders, encoders, LEDs) plug in with a
+short ribbon and **chain**: each expander has a bus-in and a bus-out header
+wired straight through, so every line below reaches every expander. Expanders
+take ±12 V from their own bus ribbon; this header carries 3.3 V for logic only.
 
 | Pin | Signal | Pin | Signal |
 | --- | --- | --- | --- |
 | 1 | +3V3 | 2 | GND |
 | 3 | SPI SCLK | 4 | SPI MOSI |
-| 5 | SPI MISO | 6 | EXP_CS (10k pull-up) |
-| 7 | I2C SDA (4.7k pull-up) | 8 | I2C SCL (4.7k pull-up) |
-| 9 | ADC channel 3 | 10 | ADC channel 4 |
-| 11 | EXP_IRQ | 12 | GND |
+| 5 | SPI MISO | 6 | GND |
+| 7 | EXP_CS (10k pull-up) | 8 | EXP_CS2 (10k pull-up) |
+| 9 | I2C SDA (4.7k pull-up) | 10 | I2C SCL (4.7k pull-up) |
+| 11 | EXP_IRQ (shared open-drain, 10k pull-up) | 12 | EXP_GPIO |
+| 13 | LED chain (after the 4th corner LED) | 14 | DAC G (CV7, 0..5 V, unbuffered) |
+| 15 | DAC H (CV8, 0..5 V, unbuffered) | 16 | GND |
+| 17 | ADC channel 3 (CV3 in) | 18 | ADC channel 4 (CV4 in) |
+
+* **I2C is the main bus.** UI expanders use I2C parts (GPIO expanders for
+  buttons and encoders, an ADC for pots and sliders, LED drivers, small OLEDs)
+  or a small microcontroller acting as an I2C target. Any number can chain as
+  long as their addresses differ. Any expander can pull EXP_IRQ low to ask the
+  ESP32 to poll.
+* **SPI** with two chip selects is for fast parts: a colour screen, an extra
+  DAC or ADC.
+* **Outputs:** DAC channels G and H give CV7/CV8; an outputs expander adds the
+  same ×3, −5 V op-amp stage as the main board (VREF_BUF is not on the header,
+  so it needs its own 2.5 V reference) and two jacks.
+* **Inputs:** ADC channels 3 and 4 already have their 10 kΩ and 1 nF on the
+  logic board; an inputs expander adds the 100 kΩ series resistors and jacks.
+* **LEDs:** the WS2812B chain continues on pin 13 at about 4.3 V logic, so
+  expander LEDs (powered from the expander's own 5 V) just extend it.
 
 ## MIDI
 
@@ -200,9 +220,9 @@ MIDI out can come back on the expander, and BLE and USB MIDI go both ways.
 
 | GPIO | Use | Note |
 | --- | --- | --- |
-| IO0 | Encoder push (active low, 10k pull-up) | Strapping pin. Holding it at power-up enters ROM download mode, the fallback if USB flashing ever breaks |
-| IO1 / IO2 | Encoder A / B (10k pull-ups, 10 nF) | PCNT quadrature counter |
+| IO0 | BOOT button on the logic board (10k pull-up) | Strapping pin. Hold it at power-up for ROM download mode, the fallback if USB flashing ever breaks |
 | IO3 | EXP_IRQ | Expander interrupt |
+| IO5 / IO6 | EXP_CS2 / EXP_GPIO | Expander bus |
 | IO4 | Status LED data (WS2812B chain) | RMT peripheral |
 | IO7 / IO8 | I2C SDA / SCL | Expander |
 | IO9 | DAC LDAC (through the 74HCT125) | Pulse to update all outputs at once |
@@ -217,12 +237,21 @@ MIDI out can come back on the expander, and BLE and USB MIDI go both ways.
 
 ## Boards and panel
 
+**Core and expanders.** The logic board is the core: ESP32-S3, DAC, ADC, MIDI
+input, power, USB and the expander bus. The CTRL board (the panel's UI board)
+is logically the first expander: its encoder sits on an I2C GPIO expander that
+raises the shared EXP_IRQ line, and its four LEDs are the start of the shared
+LED chain. Only the analog and fixed-function lines (CV jacks, MIDI, USB) run
+straight through its board-to-board header. A different front panel, a screen
+or a knob expander uses the same I2C, interrupt and LED-chain lines.
+
 **Two boards.** The **UI board** sits right behind the panel and carries the
 jacks, encoder, four status LEDs and USB-C on its front, and two 1x14 SMD pin
-headers, the USB CC resistors, the ESD chip and the LED regulator on its back. The **logic board** sits behind
+headers, the USB CC resistors, the ESD chip, the LED regulator and the encoder's
+TCA9534 on its back. The **logic board** sits behind
 it; two 1x14 sockets on its front take the UI board's headers (about 11 mm
 between the boards). Pin 1 of the upper header is +12 V, then GND,
-LED data, encoder, MIDI IN, USB D−/D+. The lower header carries the two CV inputs, VBUS
++3V3, I2C SDA/SCL, EXP_IRQ, LED chain in and out, MIDI IN, USB D−/D+. The lower header carries the two CV inputs, VBUS
 and the six CV outputs, with grounds between the groups (`kicad/b2b.kicad_sch`).
 
 * **UI board:** 2 layers, 18.8 x 101.3 mm. No SMT assembly needed: everything
@@ -294,7 +323,7 @@ chip tucked between the UI header's legs.
    * L1 3.9 uH SRN4018-3R9M is not at LCSC; SRN4018-4R7M (C780206) works too.
 5. Hand-solder the through-hole parts afterwards
    (`widi-module-logic-hand-solder.csv`): the two 1x14 sockets, the 2x5 power
-   header and, only if you use the expander, the 2x6 header.
+   header and, only if you use the expander, the 2x9 expander header.
 
 **UI board** (`fab/ui/`): upload `widi-module-ui-gerbers.zip`, 2 layers,
 1.6 mm, bare board. Hand-solder the parts in `widi-module-ui-parts.csv`:

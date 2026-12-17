@@ -51,6 +51,10 @@ ANCHORS = {
     'P2': lambda fp: pcbnew.VECTOR2I(0, anchor_pad_mid('1')(fp).y),
 }
 
+def col_rows(refs, x, y0, pitch=1.6, rot=0, side=F):
+    return {r: (x, y0 + k * pitch, rot, side) for k, r in enumerate(refs)}
+
+
 # ---- UI board ------------------------------------------------------------------------------------
 UI_PLACE = {
     **{r: (x, y, 0, F) for r, (x, y) in L.JACKS.items()},
@@ -60,7 +64,10 @@ UI_PLACE = {
     **{f'D{8 + k}': (x, y, 0, F) for k, (x, y) in enumerate(L.LEDS)},
     **{f'C{54 + k}': (x, y + (2.5 if y < L.ENCODER[1] else -2.5), 0, B) for k, (x, y) in enumerate(L.LEDS)},
     # LED supply: L78L05 + diode, back side below the encoder
-    'U14': (4.5, 39.0, 0, B), 'C58': (8.2, 38.6, 90, B), 'D12': (14.6, 38.0, 0, B), 'C59': (17.9, 40.6, 90, B),
+    'U14': (4.5, 39.0, 0, B), 'C58': (8.2, 38.6, 90, B), 'D12': (15.0, 37.6, 0, B), 'C59': (1.6, 34.0, 90, B),
+    # encoder on an I2C GPIO expander (the CTRL board is an expander on the bus), behind the encoder
+    'U15': (10.0, 26.0, 0, B), 'C60': (10.0, 30.6, 0, B),
+    **col_rows(['R58', 'R59', 'C41', 'C42', 'R54'], 18.2, 44.5, pitch=3.0, rot=90, side=B),
     'P1': (L.B2B_X, L.B2B_Y[0], 0, B),
     'P2': (L.B2B_X, L.B2B_Y[1], 0, B),
     # USB-C CC pull-downs next to the receptacle, back side
@@ -75,10 +82,6 @@ XL, XR = 4.4, 15.6               # strip centres
 C1L, C2L, C1R, C2R = 2.4, 6.3, 13.7, 17.6   # two columns of 0603s per strip
 
 
-def col_rows(refs, x, y0, pitch=1.6, rot=0, side=F):
-    return {r: (x, y0 + k * pitch, rot, side) for k, r in enumerate(refs)}
-
-
 LOGIC_PLACE = {
     'U4': (L.ESP[0], L.ESP[1], 0, B),
     'J20': (L.B2B_X, L.B2B_Y[0], 0, F),
@@ -88,11 +91,12 @@ LOGIC_PLACE = {
     'U6': (4.6, 21.0, 0, F), 'U10': (15.4, 21.0, 0, F),
     'C18': (5.0, 24.6, 0, F), 'C19': (5.0, 16.6, 0, F), 'C20': (15.0, 24.6, 0, F),
     'U11': (5.0, 31.2, 0, F),
-    'C43': (11.3, 27.6, 90, F), 'C44': (9.7, 31.6, 90, F), 'C45': (9.7, 35.6, 90, F), 'C46': (9.7, 27.6, 90, F),
+    'C43': (12.1, 27.6, 90, F), 'C44': (10.5, 31.6, 90, F), 'C45': (10.5, 35.6, 90, F), 'C46': (10.5, 27.6, 90, F),
     'U12': (15.0, 30.0, 0, F), 'C47': (15.0, 26.8, 0, F),
     # input dividers (IN1/IN2) and ch 3/4 terminations
     **col_rows(['R81', 'R82', 'C50', 'R83', 'R84', 'C51'], 13.7, 33.0, pitch=2.0),
     **col_rows(['R86', 'C52', 'R88', 'C53'], 17.6, 33.0, pitch=2.0),
+    'C50': (13.7, 37.0, 180, F), 'C51': (13.7, 43.0, 180, F),   # ground pad on the left, room for its via
     # ---- front, left strip: VREF buffer + CV5/CV6 (U7), right strip: CV1..CV4 (U8)
     'U7': (XL, 70.0, 0, F), 'C21': (C1L, 64.0, 0, F), 'C22': (C1L, 76.0, 0, F), 'C23': (C2L, 64.0, 0, F),
     **col_rows(['R61', 'R62', 'C34', 'R63'], C1L, 79.0),
@@ -110,8 +114,8 @@ LOGIC_PLACE = {
     'R51': (17.8, 39.0, 0, B), 'C40': (17.8, 40.8, 0, B),
     'D7': (3.0, 43.2, 0, B), 'R50': (7.2, 43.4, 0, B),
     # back, right strip: encoder/button pull-ups, LED drivers
-    **col_rows(['R58', 'R59', 'C41', 'C42', 'R54'], 13.7, 47.0, side=B),
-    **col_rows(['R90', 'R91', 'R92'], 17.6, 47.0, side=B),
+    'R95': (13.7, 47.0, 0, B), 'SW2': (15.5, 61.5, 0, B),   # BOOT button (IO0 strap)
+    **col_rows(['R90', 'R91', 'R92', 'R93', 'R94'], 17.6, 47.0, side=B),
     'R55': (13.7, 57.0, 0, B),   # LED data series resistor
     # back, left strip: 3.3 V buck and the analog 5 V regulator
     'D5': (4.6, 48.0, 0, B), 'D6': (4.6, 51.0, 0, B), 'C5': (4.6, 54.0, 0, B),
@@ -122,7 +126,7 @@ LOGIC_PLACE = {
     'J1': (16.6, 101.0, 0, B),
     'D1': (15.2, 87.0, 0, B), 'D2': (15.2, 90.0, 0, B), 'D3': (15.2, 93.0, 0, B), 'D4': (15.2, 96.0, 0, B),
     'C1': (15.2, 73.5, 0, B), 'C2': (15.2, 76.5, 0, B), 'C3': (15.2, 79.2, 0, B), 'C4': (15.2, 81.0, 0, B),
-    'J22': (5.8, 100.0, 0, B),
+    'J22': (5.8, 95.0, 0, B),
 }
 
 BOARDS = {
@@ -146,8 +150,15 @@ def dsn_power_class(path, copper):
     for n in nets:
         names = re.sub(r'(?<=[\s])' + re.escape(q(n)) + r'(?=[\s])', '', names, count=1)
     s = s[:m.start(1)] + names + s[m.end(1):]
-    # 4 layers: ground is not routed (fan-out vias reach the In1 plane), so leave it out.
+    # 4 layers: ground is not routed (fan-out vias reach the In1 plane): keep only one GND pin in
+    # the netlist so Freerouting has nothing to connect, and fix the fan-out wires and vias in place.
     pw = [n for n in nets if not (copper == 4 and n == 'GND')]
+    if copper == 4:
+        m = re.search(r'\(net GND\s*\(pins\s+(\S+)[^)]*\)', s)
+        if m:
+            s = s[:m.start()] + '(net GND\n      (pins ' + m.group(1) + ')' + s[m.end():]
+        s = re.sub(r'(\(net GND\)\s*\(type) route\)', r'\1 fix)', s)
+        s = re.sub(r'(\(via [^()]*\(net GND\)\s*\(type) route\)', r'\1 fix)', s)
     s = s.replace('(class Power\n', '(class Power ' + ' '.join(q(n) for n in pw) + '\n', 1)
     open(path, 'w').write(s)
 
@@ -220,7 +231,7 @@ def fanout_gnd(board, gnd, outline):
                     break
             if not best:
                 # join a neighbouring ground pad of the same part instead
-                mate = min((q for q in fp.Pads() if q is not pad and q.GetNetCode() == gnd.GetNetCode()
+                mate = min((q for q in fp.Pads() if q.GetPosition() != c and q.GetNetCode() == gnd.GetNetCode()
                             and q.IsOnLayer(layer)), key=lambda q: (q.GetPosition() - c).EuclideanNorm(), default=None)
                 if mate is not None and (mate.GetPosition() - c).EuclideanNorm() < MM(1.5):
                     t = pcbnew.PCB_TRACK(board)
@@ -365,6 +376,14 @@ def main(name, netfile, ses=None):
     b.Save(out)
     b = pcbnew.LoadBoard(out)  # the pcbnew API is only reliable on a board loaded from disk
     if ses:
+        # the session repeats fan-out vias that were already in the DSN: drop exact duplicates
+        kept = []
+        for v in [t for t in b.GetTracks() if t.Type() == pcbnew.PCB_VIA_T]:
+            if any(o.GetNetCode() == v.GetNetCode() and (o.GetPosition() - v.GetPosition()).EuclideanNorm() < 10000
+                   for o in kept):
+                b.Remove(v)
+            else:
+                kept.append(v)
         finish(b, skip=('GND',) if cfg['copper'] == 4 else ())
     dsn = os.path.splitext(out)[0] + '.dsn'
     pcbnew.ExportSpecctraDSN(b, dsn)

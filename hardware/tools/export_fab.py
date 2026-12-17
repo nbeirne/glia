@@ -34,6 +34,8 @@ LCSC = {
     ('10k', 'R_0603'): 'C25804',       # basic
     ('100k', 'R_0603'): 'C25803',      # basic
     ('4.7k', 'R_0603'): 'C23162',      # basic
+    ('33', 'R_0603'): 'C23140',        # basic
+    ('BOOT', 'SW_SPST_PTS810'): '',    # source by MPN: C&K PTS810 SJM 250 SMTR LFS
     ('1k', 'R_0603'): 'C21190',        # basic
     ('5.1k', 'R_0603'): 'C23186',      # basic
     ('220', 'R_0603'): 'C22962',       # basic
@@ -61,12 +63,13 @@ MPN = {
     'DAC8568ICPW': 'TI DAC8568ICPWR', '74HCT125PW': 'Nexperia 74HCT125PW,118',
     'ADS131M04IPW': 'TI ADS131M04IPWR', 'ESP32-S3-MINI-1-N8': 'Espressif ESP32-S3-MINI-1-N8',
     '220pF C0G': 'Samsung CL10C221JB8NNNC', '1nF C0G': 'Samsung CL10C102JB8NNNC',
+    'BOOT': 'C&K PTS810 SJM 250 SMTR LFS',
 }
 # Logic board: through-hole parts soldered by hand after assembly.
 HAND_LOGIC = {
     'J1': '2x5 pin header, 2.54 mm, unshrouded (power is reverse-safe)',
     'J20': '1x14 female socket, 2.54 mm, 8.5 mm tall', 'J21': '1x14 female socket, 2.54 mm, 8.5 mm tall',
-    'J22': '2x6 pin header, 2.54 mm (expander; fit only when needed)',
+    'J22': '2x9 pin header, 2.54 mm (expander bus; fit only when needed)',
 }
 # UI board: no assembly service, everything is hand-soldered.
 UI_PARTS = {
@@ -76,7 +79,11 @@ UI_PARTS = {
     'J7': 'Thonkiconn PJ398SM', 'J10': 'Thonkiconn PJ398SM', 'J11': 'Thonkiconn PJ398SM',
     'J3': 'USB-C vertical receptacle, SHOU HAN TYPE-C 16PLC-H10.0 (LCSC C3151747)',
     'SW1': 'Alps EC11E push-switch encoder, 20 mm shaft (EC11E15244G1 or similar)',
-    'D8': '3 mm diffused RGB LED, 4 leads, common anode, pinout R-A-G-B (anode = long lead)',
+    'D8-D11': 'WS2812B-2020 addressable RGB LED (LCSC C965555), plus a 3 mm light pipe to the panel each',
+    'U14': 'L78L05 SOT-89 (LCSC C43116)', 'D12': '1N4148W (LCSC C81598)', 'C54-C57': '100nF 0603', 'C58': '330nF 0603', 'C59': '1uF 0603',
+    'U13': 'USBLC6-2SC6 (LCSC C7519)',
+    'U15': 'TI TCA9534PWR I2C GPIO expander, TSSOP-16 (encoder; address 0x20)', 'C60': '100nF 0603',
+    'R54': '10k 0603', 'R58': '10k 0603', 'R59': '10k 0603', 'C41': '10nF 0603', 'C42': '10nF 0603',
     'P1': '1x14 SMD pin header, 2.54 mm, pin 1 left (back side)',
     'P2': '1x14 SMD pin header, 2.54 mm, pin 1 left (back side)',
     'R2': '5.1k 0603 (LCSC C23186)', 'R3': '5.1k 0603 (LCSC C23186)',
@@ -131,8 +138,10 @@ def logic_board():
             comps.append((m.group(1), m.group(2), fp.group(1)))
     groups = {}
     missing = []
+    import pcbnew
+    on_board = {f.GetReference() for f in pcbnew.LoadBoard(pcb).GetFootprints()}
     for ref, value, fp in comps:
-        if ref in HAND_LOGIC or ref in UI_PARTS:
+        if ref in HAND_LOGIC or ref not in on_board:
             continue
         c = lcsc_for(value, fp)
         if c is None and value not in MPN:

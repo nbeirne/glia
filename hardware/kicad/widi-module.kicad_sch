@@ -50,7 +50,7 @@
   )
   (text "Board-to-board: UI board <-> logic board" (at 153.01999999999998 175.88 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid 1000161f-1031-5428-961e-b138fb5d04c6))
   (text "widi-module rev 0.4 (4HP, UI + logic board): BLE MIDI (M-VAVE FM-1, iPhone) -> 6 CV outs, 2 CV ins, TRS MIDI in, front USB-C" (at 30.48 225.0 0) (effects (font (size 1.778 1.778)) (justify left bottom)) (uuid 8bd71912-5ca5-516f-b51a-8873416399dd))
-  (text "Expander header J22: SPI + I2C + ADC ch 3/4 for a later 2HP expander." (at 30.48 232.62 0) (effects (font (size 1.778 1.778)) (justify left bottom)) (uuid 33a531c2-e10d-5747-b03c-be6e9017a8b7))
+  (text "Expander header J22 (2x9): I2C, SPI + 2 CS, IRQ, GPIO, LED chain, DAC G/H (CV7/8), ADC ch 3/4 for expanders." (at 30.48 232.62 0) (effects (font (size 1.778 1.778)) (justify left bottom)) (uuid 33a531c2-e10d-5747-b03c-be6e9017a8b7))
   (text "See hardware/README.md for the block diagram, part choices and design notes." (at 30.48 240.24 0) (effects (font (size 1.778 1.778)) (justify left bottom)) (uuid 9843dfac-8cd4-5dc3-9396-81ba5029fd26))
   (text "Rails: +12V/-12V from the bus (4-diode steering, ribbon works either way), +3V3 buck (rack or USB), +5VA analog LDO." (at 30.48 247.86 0) (effects (font (size 1.778 1.778)) (justify left bottom)) (uuid df027e53-e8c4-5d79-bdca-952a6df07ed9))
   (text "CV outputs: Vout = 3 x Vdac - 5 V (DAC8568C, 0..5 V)  ->  -5 V .. +10 V, 16-bit, ~0.23 mV/LSB (1V/oct ~ 0.28 cent/LSB)." (at 30.48 255.48 0) (effects (font (size 1.778 1.778)) (justify left bottom)) (uuid e202a477-ef56-50c1-a60a-7c4686d58f7e))

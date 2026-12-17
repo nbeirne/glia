@@ -21,10 +21,8 @@ C12,330nF,,Capacitor_SMD:C_0603_1608Metric,Power,
 C13,10uF,,Capacitor_SMD:C_0805_2012Metric,Power,
 C14,100nF,,Capacitor_SMD:C_0603_1608Metric,Power,
 U4,ESP32-S3-MINI-1-N8,ESP32-S3-MINI-1-N8,RF_Module:ESP32-S2-MINI-1,MCU & USB,"Same land pattern as the S2-MINI-1. Antenna must overhang the PCB edge, away from the panel"
-R58,10k,,Resistor_SMD:R_0603_1608Metric,MCU & USB,
-R59,10k,,Resistor_SMD:R_0603_1608Metric,MCU & USB,
-C41,10nF,,Capacitor_SMD:C_0603_1608Metric,MCU & USB,
-C42,10nF,,Capacitor_SMD:C_0603_1608Metric,MCU & USB,
+R95,10k,,Resistor_SMD:R_0603_1608Metric,MCU & USB,
+SW2,BOOT,C&K PTS810 SJM 250 SMTR LFS,Button_Switch_SMD:SW_SPST_PTS810,MCU & USB,Logic board: hold while powering up for ROM download mode (fallback if USB flashing breaks)
 C15,22uF,,Capacitor_SMD:C_1206_3216Metric,MCU & USB,
 C16,100nF,,Capacitor_SMD:C_0603_1608Metric,MCU & USB,
 R1,10k,,Resistor_SMD:R_0603_1608Metric,MCU & USB,
@@ -33,7 +31,7 @@ J3,USB-C,SHOU HAN TYPE-C 16PLC-H10.0 (C3151747),widi:USB_C_Receptacle_ShouHan_TY
 R2,5.1k,,Resistor_SMD:R_0603_1608Metric,MCU & USB,"UFP Rd, UI board"
 R3,5.1k,,Resistor_SMD:R_0603_1608Metric,MCU & USB,"UFP Rd, UI board"
 U13,USBLC6-2SC6,ST USBLC6-2SC6,Package_TO_SOT_SMD:SOT-23-6,MCU & USB,"UI board, next to J3: the USB-C is on the front panel now, so it gets ESD protection"
-U6,DAC8568ICPW,DAC8568ICPWR,Package_SO:TSSOP-16_4.4x5mm_P0.65mm,CV outputs,"C grade: 0..5 V out (gain 2) from the internal 2.5 V reference, powers up at zero scale. Firmware must switch the internal reference on (0x08000001). CLR tied high. G/H spare"
+U6,DAC8568ICPW,DAC8568ICPWR,Package_SO:TSSOP-16_4.4x5mm_P0.65mm,CV outputs,"C grade: 0..5 V out (gain 2) from the internal 2.5 V reference, powers up at zero scale. Firmware must switch the internal reference on (0x08000001). CLR tied high. G/H (0..5 V, unbuffered) go to the expander header"
 C18,100nF,,Capacitor_SMD:C_0603_1608Metric,CV outputs,
 C19,1uF,,Capacitor_SMD:C_0603_1608Metric,CV outputs,
 U10,74HCT125PW,"74HCT125PW,118",Package_SO:TSSOP-14_4.4x5mm_P0.65mm,CV outputs,"Level shift: the DAC8568 runs its logic from AVDD = 5 V (VIH 0.625 x AVDD), the ESP32 drives 3.3 V"
@@ -96,18 +94,26 @@ R86,10k,,Resistor_SMD:R_0603_1608Metric,CV inputs,Expander header; expander fits
 C52,1nF C0G,,Capacitor_SMD:C_0603_1608Metric,CV inputs,
 R88,10k,,Resistor_SMD:R_0603_1608Metric,CV inputs,Expander header; expander fits the 100k
 C53,1nF C0G,,Capacitor_SMD:C_0603_1608Metric,CV inputs,
-J22,Expander,2x6 2.54 mm pin header,Connector_PinHeader_2.54mm:PinHeader_2x06_P2.54mm_Vertical,CV inputs,"2HP expander: SPI (own CS), I2C, IRQ, ADC channels 3/4. Expander takes +-12 V from its own bus cable"
+J22,Expander,2x9 2.54 mm pin header,Connector_PinHeader_2.54mm:PinHeader_2x09_P2.54mm_Vertical,CV inputs,"Expander bus: I2C (UI expanders: knobs, sliders, encoders, LEDs; many on one bus), SPI with two chip selects (screen, DAC, ADC), IRQ, a spare GPIO, the LED chain continued, DAC channels G/H (CV7/CV8) and ADC channels 3/4 (CV3/CV4 in). Expanders take +-12 V from their own bus cable"
 R90,4.7k,,Resistor_SMD:R_0603_1608Metric,CV inputs,
 R91,4.7k,,Resistor_SMD:R_0603_1608Metric,CV inputs,
 R92,10k,,Resistor_SMD:R_0603_1608Metric,CV inputs,Keeps the expander deselected at boot
+R93,10k,,Resistor_SMD:R_0603_1608Metric,CV inputs,Keeps the expander deselected at boot
+R94,10k,,Resistor_SMD:R_0603_1608Metric,CV inputs,Shared open-drain interrupt: any expander in the chain pulls it low
 J8,MIDI IN,Thonkiconn PJ366ST,widi:Thonkiconn_PJ366ST,MIDI & UI,"TRS Type A: Tip = MIDI pin 5, Ring = pin 4, Sleeve = shield (not connected on input)"
 R50,220,,Resistor_SMD:R_0603_1608Metric,MIDI & UI,
 D7,1N4148W,1N4148W,Diode_SMD:D_SOD-123,MIDI & UI,Reverse protection for opto LED
 U9,H11L1M,H11L1SM,Package_DIP:SMDIP-6_W9.53mm,MIDI & UI,
 R51,1k,,Resistor_SMD:R_0603_1608Metric,MIDI & UI,Opto output pull-up
 C40,100nF,,Capacitor_SMD:C_0603_1608Metric,MIDI & UI,
-SW1,ENCODER,Alps EC11E with push switch,Rotary_Encoder:RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm,MIDI & UI,"Panel encoder, push = BTN on IO0: hold while powering up for ROM download mode"
+SW1,ENCODER,Alps EC11E with push switch,Rotary_Encoder:RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm,MIDI & UI,"Panel encoder, read through U15 on the CTRL board"
+U15,TCA9534PWR,TI TCA9534PWR,Package_SO:TSSOP-16_4.4x5mm_P0.65mm,MIDI & UI,"CTRL board, address 0x20 (A2..A0 = 0). P3..P7 free for more panel controls"
+C60,100nF,,Capacitor_SMD:C_0603_1608Metric,MIDI & UI,
 R54,10k,,Resistor_SMD:R_0603_1608Metric,MIDI & UI,
+R58,10k,,Resistor_SMD:R_0603_1608Metric,MIDI & UI,
+R59,10k,,Resistor_SMD:R_0603_1608Metric,MIDI & UI,
+C41,10nF,,Capacitor_SMD:C_0603_1608Metric,MIDI & UI,
+C42,10nF,,Capacitor_SMD:C_0603_1608Metric,MIDI & UI,
 R55,33,,Resistor_SMD:R_0603_1608Metric,MIDI & UI,"Logic board, at the ESP32: series termination"
 U14,L78L05,L78L05ACUTR,Package_TO_SOT_SMD:SOT-89-3,MIDI & UI,"UI board. 100 mA max: firmware caps total LED brightness (4 LEDs, ~30 % white)"
 C58,330nF,,Capacitor_SMD:C_0603_1608Metric,MIDI & UI,

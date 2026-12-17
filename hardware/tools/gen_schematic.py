@@ -297,10 +297,18 @@ def build_library():
                             [("3", "DIN", "input"), ("4", "VDD", "power_in"), ("2", "VSS", "power_in")],
                             [("1", "DOUT", "output")],
                             desc="Worldsemi WS2812B-2020 addressable RGB LED, 2.0 x 2.0 mm (1 DOUT, 2 VSS, 3 DIN, 4 VDD)")
-    L["Conn_02x06"] = box("Conn_02x06", "J",
-                          [(str(i), f"Pin_{i}", "passive") for i in range(1, 13, 2)],
-                          [(str(i), f"Pin_{i}", "passive") for i in range(2, 13, 2)], min_w=10.16,
-                          desc="2x6 pin header, 2.54 mm")
+    L["TCA9534"] = box("TCA9534", "U",
+                       [("16", "VCC", "power_in"), ("15", "SDA", "bidirectional"), ("14", "SCL", "input"),
+                        ("13", "~{INT}", "open_collector"), None, ("1", "A0", "input"), ("2", "A1", "input"),
+                        ("3", "A2", "input"), ("8", "GND", "power_in")],
+                       [("4", "P0", "bidirectional"), ("5", "P1", "bidirectional"), ("6", "P2", "bidirectional"),
+                        ("7", "P3", "bidirectional"), ("9", "P4", "bidirectional"), ("10", "P5", "bidirectional"),
+                        ("11", "P6", "bidirectional"), ("12", "P7", "bidirectional")],
+                       desc="TI TCA9534 8-bit I2C GPIO expander with interrupt, TSSOP-16 (same pinout as NXP PCA9554)")
+    L["Conn_02x09"] = box("Conn_02x09", "J",
+                          [(str(i), f"Pin_{i}", "passive") for i in range(1, 19, 2)],
+                          [(str(i), f"Pin_{i}", "passive") for i in range(2, 19, 2)], min_w=10.16,
+                          desc="2x9 pin header, 2.54 mm")
     L["USBLC6-2SC6"] = box("USBLC6-2SC6", "U",
                            [("1", "I/O1", "passive"), ("3", "I/O2", "passive"), ("2", "GND", "passive")],
                            [("6", "I/O1", "passive"), ("4", "I/O2", "passive"), ("5", "VBUS", "passive")],
@@ -442,8 +450,8 @@ SHEETS["power"] = dict(title="Power: either-way-round eurorack input, 3.3 V buck
 # ---- MCU + USB -----------------------------------------------------------------
 esp_pins = {
     "3": "+3V3", "45": "EN",
-    "4": "BTN", "5": "ENC_A", "6": "ENC_B",
-    "8": "LED_DATA", "9": None, "10": None,
+    "4": "BOOT", "5": None, "6": None,
+    "8": "LED_DATA", "9": "EXP_CS2", "10": "EXP_GPIO",
     "13": "DAC_LDAC", "14": "DAC_SYNC", "15": "SPI_MOSI", "16": "SPI_SCLK", "17": "SPI_MISO",
     "18": "ADC_CS", "19": "ADC_DRDY", "20": "ADC_SYNC", "25": "ADC_CLKIN",
     "21": "EXP_CS", "22": "MIDI_RX", "7": "EXP_IRQ", "11": "I2C_SDA", "12": "I2C_SCL",
@@ -459,11 +467,11 @@ SHEETS["mcu"] = dict(title="MCU: ESP32-S3 module and USB-C", parts=[
     part("U4", "ESP32-S3-MINI-1", "ESP32-S3-MINI-1-N8", (152.4, 101.6), esp_pins,
          "RF_Module:ESP32-S2-MINI-1", "ESP32-S3-MINI-1-N8",
          "Same land pattern as the S2-MINI-1. Antenna must overhang the PCB edge, away from the panel"),
-    # Encoder A/B pull-ups and debounce (the push switch is BTN, pull-up R54)
-    R("R58", "10k", (63.5, 116.84), "+3V3", "ENC_A"),
-    R("R59", "10k", (63.5, 127), "+3V3", "ENC_B"),
-    C("C41", "10nF", (63.5, 137.16), "ENC_A", "GND"),
-    C("C42", "10nF", (63.5, 147.32), "ENC_B", "GND"),
+    # Boot button: IO0 strap for ROM download mode (the encoder now lives on the CTRL board's I2C expander)
+    R("R95", "10k", (63.5, 116.84), "+3V3", "BOOT"),
+    part("SW2", "SW_Push", "BOOT", (63.5, 127), {"1": "BOOT", "2": "GND"},
+         "Button_Switch_SMD:SW_SPST_PTS810", "C&K PTS810 SJM 250 SMTR LFS",
+         "Logic board: hold while powering up for ROM download mode (fallback if USB flashing breaks)"),
     C("C15", "22uF", (63.5, 50.8), "+3V3", "GND", "C1206"),
     C("C16", "100nF", (63.5, 60.96), "+3V3", "GND"),
     R("R1", "10k", (63.5, 76.2), "+3V3", "EN"),
@@ -491,10 +499,10 @@ dac_parts = [
          {"3": "+5VA", "2": "DAC5_SYNC", "16": "DAC5_SCLK", "15": "DAC5_DIN", "1": "DAC5_LDAC",
           "9": "+5VA", "14": "GND",
           "4": "DAC_A", "13": "DAC_B", "5": "DAC_C", "12": "DAC_D", "6": "DAC_E", "11": "DAC_F",
-          "7": None, "10": None, "8": "VREF"},
+          "7": "DAC_G", "10": "DAC_H", "8": "VREF"},
          "Package_SO:TSSOP-16_4.4x5mm_P0.65mm", "DAC8568ICPWR",
          "C grade: 0..5 V out (gain 2) from the internal 2.5 V reference, powers up at zero scale. "
-         "Firmware must switch the internal reference on (0x08000001). CLR tied high. G/H spare"),
+         "Firmware must switch the internal reference on (0x08000001). CLR tied high. G/H (0..5 V, unbuffered) go to the expander header"),
     C("C18", "100nF", (30.48, 50.8), "+5VA", "GND"),
     C("C19", "1uF", (30.48, 60.96), "+5VA", "GND"),
 
@@ -581,14 +589,19 @@ for k in range(1, 5):
         C(f"C{49 + k}", "1nF C0G", (271.78, y + 20.32), f"AIN_{k}", "GND", note="Anti-alias, about 17 kHz with the divider"),
     ]
 in_parts += [
-    part("J22", "Conn_02x06", "Expander", (152.4, 190.5),
-         {"1": "+3V3", "2": "GND", "3": "SPI_SCLK", "4": "SPI_MOSI", "5": "SPI_MISO", "6": "EXP_CS",
-          "7": "I2C_SDA", "8": "I2C_SCL", "9": "AIN_3", "10": "AIN_4", "11": "EXP_IRQ", "12": "GND"},
-         "Connector_PinHeader_2.54mm:PinHeader_2x06_P2.54mm_Vertical", "2x6 2.54 mm pin header",
-         "2HP expander: SPI (own CS), I2C, IRQ, ADC channels 3/4. Expander takes +-12 V from its own bus cable"),
+    part("J22", "Conn_02x09", "Expander", (152.4, 190.5),
+         {"1": "+3V3", "2": "GND", "3": "SPI_SCLK", "4": "SPI_MOSI", "5": "SPI_MISO", "6": "GND",
+          "7": "EXP_CS", "8": "EXP_CS2", "9": "I2C_SDA", "10": "I2C_SCL", "11": "EXP_IRQ", "12": "EXP_GPIO",
+          "13": "LED_DOUT", "14": "DAC_G", "15": "DAC_H", "16": "GND", "17": "AIN_3", "18": "AIN_4"},
+         "Connector_PinHeader_2.54mm:PinHeader_2x09_P2.54mm_Vertical", "2x9 2.54 mm pin header",
+         "Expander bus: I2C (UI expanders: knobs, sliders, encoders, LEDs; many on one bus), SPI with two "
+         "chip selects (screen, DAC, ADC), IRQ, a spare GPIO, the LED chain continued, DAC channels G/H "
+         "(CV7/CV8) and ADC channels 3/4 (CV3/CV4 in). Expanders take +-12 V from their own bus cable"),
     R("R90", "4.7k", (101.6, 175.26), "+3V3", "I2C_SDA"),
     R("R91", "4.7k", (101.6, 185.42), "+3V3", "I2C_SCL"),
     R("R92", "10k", (101.6, 195.58), "+3V3", "EXP_CS", note="Keeps the expander deselected at boot"),
+    R("R93", "10k", (101.6, 205.74), "+3V3", "EXP_CS2", note="Keeps the expander deselected at boot"),
+    R("R94", "10k", (101.6, 215.9), "+3V3", "EXP_IRQ", note="Shared open-drain interrupt: any expander in the chain pulls it low"),
 ]
 SHEETS["inputs"] = dict(title="CV inputs: 2 x +-10 V into a 24-bit simultaneous ADC, ch 3/4 + expander header", parts=in_parts)
 
@@ -611,8 +624,20 @@ SHEETS["midi_ui"] = dict(title="MIDI in (TRS Type A), encoder, 4 addressable RGB
     part("SW1", "Encoder_SW", "ENCODER", (86.36, 195.58),
          {"A": "ENC_A", "B": "ENC_B", "C": "GND", "S1": "BTN", "S2": "GND", "MP": "GND"},
          "Rotary_Encoder:RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm", "Alps EC11E with push switch",
-         "Panel encoder, push = BTN on IO0: hold while powering up for ROM download mode"),
+         "Panel encoder, read through U15 on the CTRL board"),
+    # The CTRL board is an expander like any other: the encoder sits on an I2C GPIO expander (0x20)
+    # that pulls the shared EXP_IRQ line on every change.
+    part("U15", "TCA9534", "TCA9534PWR", (152.4, 195.58),
+         {"16": "+3V3", "15": "I2C_SDA", "14": "I2C_SCL", "13": "EXP_IRQ", "1": "GND", "2": "GND", "3": "GND",
+          "8": "GND", "4": "ENC_A", "5": "ENC_B", "6": "BTN", "7": None, "9": None, "10": None, "11": None, "12": None},
+         "Package_SO:TSSOP-16_4.4x5mm_P0.65mm", "TI TCA9534PWR",
+         "CTRL board, address 0x20 (A2..A0 = 0). P3..P7 free for more panel controls"),
+    C("C60", "100nF", (190.5, 195.58), "+3V3", "GND"),
     R("R54", "10k", (86.36, 185.42), "+3V3", "BTN"),
+    R("R58", "10k", (63.5, 175.26), "+3V3", "ENC_A"),
+    R("R59", "10k", (63.5, 185.42), "+3V3", "ENC_B"),
+    C("C41", "10nF", (63.5, 195.58), "ENC_A", "GND"),
+    C("C42", "10nF", (63.5, 205.74), "ENC_B", "GND"),
 
     # Four addressable RGB LEDs on the encoder's corners (UI board), one data line from IO4.
     # They run from their own 5 V regulator minus a diode drop (~4.3 V), which keeps the
@@ -629,7 +654,8 @@ SHEETS["midi_ui"] = dict(title="MIDI in (TRS Type A), encoder, 4 addressable RGB
     + [x for k in range(4) for x in (
         part(f"D{8 + k}", "WS2812B-2020", "WS2812B-2020", (304.8, 160.02 + k * 22.86),
              {"3": "LED_DIN" if k == 0 else f"LED_D{k}", "1": f"LED_D{k + 1}" if k < 3 else None,
-              "4": "VLED", "2": "GND"},
+              "4": "VLED", "2": "GND"} if k < 3 else
+             {"3": "LED_D3", "1": "LED_DOUT", "4": "VLED", "2": "GND"},
              "LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm", "Worldsemi WS2812B-2020",
              ["Top left", "Top right", "Bottom left", "Bottom right"][k] + " of the encoder, UI board front, under a 3 mm light pipe"),
         C(f"C{54 + k}", "100nF", (332.74, 160.02 + k * 22.86), "VLED", "GND"),
@@ -638,7 +664,7 @@ SHEETS["midi_ui"] = dict(title="MIDI in (TRS Type A), encoder, 4 addressable RGB
 # ---- Board-to-board ------------------------------------------------------------------
 # The UI board (jacks, encoder, LED) plugs into the logic board through two 1x14 headers:
 # SMD pin headers on the back of the UI board, through-hole sockets on the front of the logic board.
-B2B_A = ["+12V", "GND", "LED_DIN", "GND", "GND", "ENC_A", "ENC_B", "BTN", "GND",
+B2B_A = ["+12V", "GND", "+3V3", "I2C_SDA", "I2C_SCL", "EXP_IRQ", "LED_DIN", "LED_DOUT", "GND",
          "MIDIIN_4", "MIDIIN_5", "USB_D-", "USB_D+", "GND"]
 B2B_B = ["GND", "IN1", "IN2", "GND", "VBUS", "GND", "CV1", "CV2", "CV3", "CV4", "CV5", "CV6", "GND", "GND"]
 b2b_parts = []
@@ -803,7 +829,7 @@ def write_root(out_dir):
         items.append(f'(text {q(SHEETS[key]["title"])} (at {sx + 2.54} {sy + 15.24} 0) {fnt(justify="left bottom")} '
                      f'(uuid {uid("roottext", key)}))')
     notes = ["widi-module rev 0.4 (4HP, UI + logic board): BLE MIDI (M-VAVE FM-1, iPhone) -> 6 CV outs, 2 CV ins, TRS MIDI in, front USB-C",
-             "Expander header J22: SPI + I2C + ADC ch 3/4 for a later 2HP expander.",
+             "Expander header J22 (2x9): I2C, SPI + 2 CS, IRQ, GPIO, LED chain, DAC G/H (CV7/8), ADC ch 3/4 for expanders.",
              "See hardware/README.md for the block diagram, part choices and design notes.",
              "Rails: +12V/-12V from the bus (4-diode steering, ribbon works either way), +3V3 buck (rack or USB), +5VA analog LDO.",
              "CV outputs: Vout = 3 x Vdac - 5 V (DAC8568C, 0..5 V)  ->  -5 V .. +10 V, 16-bit, ~0.23 mV/LSB (1V/oct ~ 0.28 cent/LSB)."]
