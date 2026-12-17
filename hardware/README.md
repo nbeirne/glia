@@ -8,8 +8,11 @@ hotspot web page.
 Panel: 4 assignable CV/gate outputs (defaults pitch, gate, velocity, CC1),
 MIDI IN and MIDI OUT on 3.5 mm TRS Type A, one lit RGB push button.
 
-> **Status:** schematic draft only. Not laid out, built or tested. Footprints
-> are suggestions for layout.
+> **Status:** schematic, main-board layout and front panel done (rev 0.2).
+> Not built or tested yet. See [PCB and panel](#pcb-and-panel) and
+> [Ordering](#ordering-jlcpcb) below.
+
+![Panel, main board front, main board back](preview.png)
 
 ## Files
 
@@ -24,6 +27,13 @@ MIDI IN and MIDI OUT on 3.5 mm TRS Type A, one lit RGB push button.
 | `kicad/bom.csv` | Bill of materials with MPNs and footprints |
 | `widi-module-schematic.pdf` | All five sheets as a PDF |
 | `tools/gen_schematic.py` | Script that generated the schematic. After hand edits in KiCad, the KiCad files win |
+| `kicad/widi-module.kicad_pcb` | Main board, 4 layers, 28 x 98.7 mm |
+| `kicad/widi.pretty/` | Thonkiconn PJ398SM / PJ366ST footprints (origin at the socket centre) |
+| `kicad/routing/widi-module.ses` | Freerouting session the board's tracks come from |
+| `panel/widi-panel.kicad_pcb` | 6HP front panel made as a PCB |
+| `fab/main/` | Main board Gerbers + drills, JLCPCB BOM and CPL, hand-solder list |
+| `fab/panel/` | Panel Gerbers + drills |
+| `tools/build_boards.sh` | Rebuilds both boards and `fab/` (`gen_pcb.py`, `gen_panel.py`, `export_fab.py`) |
 
 Connections are made with net labels on short wire stubs rather than long
 wires, so each sheet reads as a set of blocks. Labels with the arrow outline
@@ -160,7 +170,98 @@ Type B gear (some Novation, Make Noise) needs a swap cable.
 | IO19 / IO20 | USB D− / D+ | Native USB |
 | Others | Unused, no-connect | Free for expansion |
 
-## Things to check during layout
+## PCB and panel
+
+**Stack-up.** One main board parallel to the panel. The jacks, button and LED
+sit on the front (panel side). Every SMD part, the ESP32 module and the power
+header are on the back, so the factory assembles one side only. 4 layers:
+F.Cu signals + ground pour, In1 solid ground plane, In2 signals + ground pour,
+B.Cu parts, signals + ground pour. Every SMD ground pad has its own via to In1.
+Tracks 0.15 mm (0.3 mm for power), 0.13 mm clearance, 0.3 mm vias: all inside
+JLCPCB's standard 4-layer rules, no extra-cost options.
+
+**Panel positions** (mm from the panel's top-left corner, shared by both boards):
+
+| Part | x | y |
+| --- | --- | --- |
+| Button (PAIR) / RGB LED (LINK) | 9.5 / 21.0 | 45 |
+| MIDI IN / MIDI OUT | 7.75 / 22.25 | 64 |
+| CV 1 / CV 2 | 7.75 / 22.25 | 83 |
+| CV 3 / CV 4 | 7.75 / 22.25 | 102 |
+
+Panel: 30.0 x 128.5 mm, four 3.2 x 5.2 mm rail slots at x 7.5 and 22.74,
+6.2 mm jack holes, 4.2 mm button hole, 5.2 mm LED hole. Black mask, white
+silkscreen, ENIG for the gold rings round the jacks. The panel has no copper
+above the jacks, so it does not shield the antenna.
+
+**Antenna.** The ESP32-S3-WROOM-1 hangs 6.5 mm over the top edge of the main
+board (Espressif's preferred placement), with a copper keep-out strip along
+that edge. Its antenna ends up behind the blank top of the panel, just under
+the top rail. Check range to the FM-1 with the module racked up early on; the
+fallback is the WROOM-1U with a u.FL antenna.
+
+**Layout changes from the schematic** (schematic, generator and BOM updated to match):
+
+* **Button and LED are separate.** No RGB-lit tactile switch is stocked at
+  LCSC, DigiKey or Mouser (E-Switch LP6 RGB: out of stock, 11 weeks, about $9).
+  SW1 is now a plain 6x6 mm, 13 mm tall tactile switch and D8 a 5 mm
+  common-anode RGB LED in its own panel hole labelled LINK. Same circuit.
+* **C1/C2 bulk caps** are 10 uF 25 V 1206 ceramics instead of 5 mm electrolytics,
+  to fit the 6HP width.
+* **R55-R57** are 0805, as the schematic note already asked.
+
+**Rebuilding.** `tools/build_boards.sh` regenerates the board from the
+schematic netlist and the committed routing, the panel, and everything in
+`fab/`. `--reroute` runs Freerouting 2.0.1 again (2.1.0 loses vias in its
+output). A small maze router (`tools/finish_routes.py`) joins the one
+connection Freerouting leaves open. After hand edits in KiCad, the KiCad
+files win over the scripts.
+
+**Checks done:** KiCad DRC on both boards: no clearance, short, edge or
+unconnected errors. Remaining warnings are silkscreen cosmetics (reference
+text over pads, which the factory clips) and two ground pads with one
+thermal spoke instead of two.
+
+## Ordering (JLCPCB)
+
+JLCPCB is the best fit: it stocks almost every part here at LCSC, does
+4-layer boards cheaply and assembles the back side. PCBWay also does full
+turnkey (it buys from DigiKey/Mouser etc. and can fit through-hole parts),
+which is the route if you want the jacks fitted too, at a higher price and
+longer lead time.
+
+**Main board** (`fab/main/`):
+
+1. Upload `widi-module-main-gerbers.zip`: 4 layers, 1.6 mm, any colour.
+2. Turn on PCB Assembly, **Standard** PCBA (the ESP32 module needs it),
+   assemble **bottom side**.
+3. Upload `widi-module-bom-jlcpcb.csv` and `widi-module-cpl-jlcpcb.csv`.
+   Check part rotations in the placement preview: KiCad and JLCPCB disagree
+   on some packages (SOT-23, SOIC, TSSOP).
+4. Fill the blanks in the BOM tool before ordering:
+   * R11/R21/R31/R41 15k 0.1 % and R12/R22/R32/R42 30k 0.1 % (0603, 25 ppm):
+     pick any 0.1 % 0603 in stock, e.g. RESI PTFR0603B15K0P9 / B30K0P9.
+   * L1 3.9 uH SRN4018-3R9M is not at LCSC; SRN4018-4R7M (C780206) works with
+     the AP63203 too.
+   * J3 USB4105-GF-A (C3020560) showed out of stock at LCSC; USB4105-GF-A-060
+     (C3025063) has the same footprint.
+5. Stock numbers move daily; the BOM tool shows live stock and flags
+   anything missing.
+
+Fees seen (Dec 2026): Standard PCBA setup $25.56 single side, stencil $8.21,
+$1.53 feeder fee per extended part, SMT $0.0016 per joint.
+
+**Hand-soldered after assembly** (`widi-module-hand-solder.csv`): the six
+Thonkiconn jacks (not sold by LCSC; Thonk, Tayda, Befaco), SW1, D8 and the
+2x5 power header (JLCPCB can fit the header as a through-hole part, about
+$0.016 per joint). Fit the panel over the jacks before soldering them so the
+holes line up, and set the LED height so its dome sits in the panel hole.
+
+**Panel** (`fab/panel/`): upload `widi-module-panel-gerbers.zip`, 2 layers,
+1.6 mm, black mask, white silkscreen, ENIG. Choose "specify a location" or
+"remove order number" so no order number is printed on the front.
+
+## Layout notes from the schematic stage
 
 1. **Antenna.** A BLE module behind an aluminium panel in a metal case loses a
    lot of range. Put the module's antenna end at the top or bottom edge of the

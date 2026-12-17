@@ -359,10 +359,10 @@ SHEETS["power"] = dict(title="Power: either-way-round eurorack input, 3.3 V buck
          "Diode_SMD:D_SOD-123", "B5819W", "Normal orientation -12 V path"),
     part("D4", "D_Schottky", "B5819W", (106.68, 91.44), {"2": "-12V", "1": "BUS_P10"},
          "Diode_SMD:D_SOD-123", "B5819W", "Reversed-ribbon -12 V path"),
-    part("C1", "C_Pol", "22uF 25V", (106.68, 68.58), {"1": "+12V", "2": "GND"},
-         "Capacitor_SMD:CP_Elec_5x5.4", note="Bulk +12 V"),
-    part("C2", "C_Pol", "22uF 25V", (106.68, 101.6), {"1": "GND", "2": "-12V"},
-         "Capacitor_SMD:CP_Elec_5x5.4", note="Bulk -12 V"),
+    part("C1", "C_Pol", "10uF 25V", (106.68, 68.58), {"1": "+12V", "2": "GND"},
+         "Capacitor_SMD:C_1206_3216Metric", note="Bulk +12 V (ceramic, fits the 6HP layout)"),
+    part("C2", "C_Pol", "10uF 25V", (106.68, 101.6), {"1": "GND", "2": "-12V"},
+         "Capacitor_SMD:C_1206_3216Metric", note="Bulk -12 V (ceramic, fits the 6HP layout)"),
     C("C3", "100nF", (106.68, 76.2), "+12V", "GND"),
     C("C4", "100nF", (106.68, 111.76), "GND", "-12V"),
     part("FLG1", "PWR_FLAG", "PWR_FLAG", (137.16, 50.8), {"1": "+12V"}),
@@ -381,7 +381,7 @@ SHEETS["power"] = dict(title="Power: either-way-round eurorack input, 3.3 V buck
          "12 V (or USB 4.7 V) -> 3.3 V, 2 A sync buck; same pinout as AP63205"),
     C("C6", "100nF", (254, 142.24), "BUCK_BST", "BUCK_SW"),
     part("L1", "L", "3.9uH", (254, 157.48), {"1": "BUCK_SW", "2": "+3V3"},
-         "Inductor_SMD:L_Bourns_SRN4018", "Bourns SRN4018-3R9M", "Isat > 1.5 A"),
+         "Inductor_SMD:L_Bourns-SRN4018", "Bourns SRN4018-3R9M", "Isat > 1.5 A"),
     C("C7", "22uF", (254, 172.72), "+3V3", "GND", "C1206"),
     C("C8", "22uF", (254, 182.88), "+3V3", "GND", "C1206"),
     part("FLG4", "PWR_FLAG", "PWR_FLAG", (299.72, 157.48), {"1": "+3V3"}),
@@ -503,17 +503,18 @@ SHEETS["midi_ui"] = dict(title="MIDI in/out (TRS Type A), RGB button", parts=[
 
     # Button
     part("SW1", "SW_Push", "BUTTON", (86.36, 195.58), {"1": "BTN", "2": "GND"},
-         "widi:Illuminated_Tactile_RGB", "Illuminated tactile switch, RGB",
+         "Button_Switch_THT:SW_PUSH_6mm_H13mm", "6x6 mm tactile switch, 13 mm tall",
          "Panel button. Also IO0: hold while powering up for ROM download mode"),
     R("R54", "10k", (86.36, 185.42), "+3V3", "BTN"),
 
     # RGB LED (inside the button), common anode on +5V, low-side MOSFETs
-    part("D8", "LED_RGB_CA", "RGB LED (in SW1)", (325.12, 175.26),
+    part("D8", "LED_RGB_CA", "RGB LED 5mm CA", (325.12, 175.26),
          {"1": "+12V", "2": "LED_RK", "3": "LED_GK", "4": "LED_BK"},
-         note="Part of SW1 if an illuminated switch is used"),
-    R("R55", "1.2k", (279.4, 160.02), "LED_RK", "LED_RD", note="~8 mA from +12 V, 0805 (80 mW)"),
-    R("R56", "1.2k", (279.4, 175.26), "LED_GK", "LED_GD", note="~7.5 mA from +12 V, 0805 (70 mW)"),
-    R("R57", "1.2k", (279.4, 190.5), "LED_BK", "LED_BD", note="~7.5 mA from +12 V, 0805 (70 mW)"),
+         "LED_THT:LED_D5.0mm-4_RGB",
+         note="5 mm diffused common-anode RGB LED next to the button, through a panel hole"),
+    R("R55", "1.2k", (279.4, 160.02), "LED_RK", "LED_RD", note="~8 mA from +12 V, 0805 (80 mW)", fp="R0805"),
+    R("R56", "1.2k", (279.4, 175.26), "LED_GK", "LED_GD", note="~7.5 mA from +12 V, 0805 (70 mW)", fp="R0805"),
+    R("R57", "1.2k", (279.4, 190.5), "LED_BK", "LED_BD", note="~7.5 mA from +12 V, 0805 (70 mW)", fp="R0805"),
 ]
     + [x for k, (col, gpio) in enumerate((("R", "LED_R"), ("G", "LED_G"), ("B", "LED_B"))) for x in (
         part(f"Q{k + 1}", "Q_NMOS_GSD", "2N7002", (218.44, 162.56 + k * 22.86),

@@ -1,0 +1,306 @@
+#!/usr/bin/env python3
+"""Build the widi-module main board (kicad/widi-module.kicad_pcb) from the schematic netlist.
+
+Coordinates are panel coordinates in mm, seen from the front: x = 0..30 from the
+left edge of the 6HP panel, y = 0..128.5 from its top edge. The jacks, button and
+LED sit on the front (F) side facing the panel; every SMD part and the power
+header are on the back (B) side, so assembly is single-sided.
+
+Usage (KiCad 7+ Python):
+    kicad-cli sch export netlist -o /tmp/widi.net kicad/widi-module.kicad_sch
+    python3 tools/gen_pcb.py /tmp/widi.net            # place + export DSN for Freerouting
+    python3 tools/gen_pcb.py /tmp/widi.net routed.ses # place + import the routed session
+"""
+import os
+import sys
+import pcbnew
+
+sys.path.insert(0, os.path.dirname(__file__))
+from pcb_common import MM, vec, parse_netlist, load_fp, rect_outline, zone, fill_zones, text  # noqa: E402
+from ses_import import import_ses  # noqa: E402
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+KDIR = os.path.join(HERE, '..', 'kicad')
+OUT = os.path.join(KDIR, 'widi-module.kicad_pcb')
+LIBS = {'widi': os.path.join(KDIR, 'widi.pretty')}
+
+# Board outline: 28 x 98.7 mm, fits between the rails behind a 6HP panel.
+BX0, BX1 = 1.0, 29.0
+BY0, BY1 = 18.3, 117.0
+# ESP32-S3-WROOM-1 on the back with its antenna sticking 6.5 mm over the top edge.
+ESP = (15.0, 24.5)
+
+# Panel positions (shared with gen_panel.py)
+JACKS = {  # ref: (x, y) socket centre
+    'J8': (7.75, 64.0),   # MIDI IN
+    'J9': (22.25, 64.0),  # MIDI OUT
+    'J4': (7.75, 83.0),   # CV1
+    'J5': (22.25, 83.0),  # CV2
+    'J6': (7.75, 102.0),  # CV3
+    'J7': (22.25, 102.0),  # CV4
+}
+BUTTON = (9.5, 45.0)
+LED = (21.0, 45.0)
+
+POWER_NETS = ['GND', '+12V', '-12V', '+3V3', '+5VA', 'VBUS', '/Power/BUS_P1', '/Power/BUS_P10',
+              '/Power/VIN_BUCK', '/Power/BUCK_SW']
+
+F, B = 'F', 'B'
+# ref: (x, y, rotation_deg, side)
+PLACE = {
+    'U4': (ESP[0], ESP[1], 0, B),
+    'SW1': (BUTTON[0] - 3.25, BUTTON[1] - 2.25, 0, F),
+    'D8': (LED[0] - 1.905, LED[1], 0, F),
+    **{r: (x, y, 0, F) for r, (x, y) in JACKS.items()},
+    # ESP32 support (right strip next to pins 1-3)
+    'C16': (25.7, 21.2, 90, B), 'R1': (25.7, 24.4, 90, B), 'C17': (25.7, 27.6, 90, B),
+    'C15': (27.8, 24.0, 90, B), 'R54': (3.3, 34.0, 90, B),
+    # 3.3 V buck, top left
+    'U1': (3.3, 41.0, 0, B), 'C6': (3.3, 38.3, 0, B), 'C5': (3.3, 45.3, 90, B),
+    'L1': (3.6, 52.0, 90, B), 'C7': (9.4, 40.0, 0, B), 'C8': (9.5, 45.0, 0, B),
+    'D5': (14.6, 40.3, 0, B), 'D6': (15.5, 45.5, 0, B),
+    # LED drivers
+    'Q1': (19.2, 40.3, 90, B), 'Q2': (22.9, 40.3, 90, B), 'Q3': (26.6, 40.3, 90, B),
+    'R55': (26.5, 43.6, 0, B), 'R56': (26.5, 45.7, 0, B), 'R57': (26.5, 47.8, 0, B),
+    # MIDI
+    'U9': (15.0, 52.5, 0, B), 'D7': (7.4, 51.5, 90, B), 'R50': (4.5, 59.0, 90, B),
+    'R51': (23.0, 50.0, 90, B), 'C40': (23.0, 53.5, 90, B),
+    'R52': (25.5, 50.7, 90, B), 'R53': (27.8, 50.7, 90, B),
+    # DAC, reference buffer, output op-amp
+    'U6': (15.0, 60.8, 90, B), 'C18': (10.6, 59.0, 90, B), 'C19': (10.6, 62.3, 90, B), 'C20': (19.4, 59.0, 90, B),
+    'U7': (15.0, 68.0, 0, B),
+    'C21': (12.0, 71.9, 0, B), 'C22': (15.1, 71.9, 0, B), 'C23': (18.2, 71.9, 0, B),
+    'U8': (15.0, 77.6, 180, B), 'C24': (10.2, 69.6, 90, B), 'C25': (19.8, 69.6, 90, B),
+    # Analog 5 V
+    'U3': (25.9, 72.5, 0, B), 'C12': (24.5, 67.0, 90, B), 'C13': (27.3, 67.0, 90, B), 'C14': (24.5, 62.5, 90, B),
+    # Output channels, grouped on the side of U8 their op-amp pins face:
+    # left strip CV2 (pins 5-7) and CV1 (pins 1-3), right strip CV3 (pins 8-10) and CV4 (pins 12-14)
+    'R20': (2.3, 64.0, 90, B), 'R21': (4.7, 64.5, 90, B), 'R22': (2.3, 67.2, 90, B),
+    'C31': (4.7, 67.7, 90, B), 'R23': (2.3, 70.4, 90, B),
+    'R10': (2.3, 73.6, 90, B), 'R11': (4.7, 73.6, 90, B), 'R12': (2.3, 76.8, 90, B),
+    'C30': (4.7, 76.8, 90, B), 'R13': (2.3, 80.0, 90, B),
+    'R30': (25.3, 77.0, 90, B), 'R31': (27.7, 77.0, 90, B), 'R32': (25.3, 80.2, 90, B),
+    'C32': (27.7, 80.2, 90, B), 'R33': (25.3, 83.4, 90, B),
+    'R40': (25.3, 88.0, 90, B), 'R41': (27.7, 88.0, 90, B), 'R42': (25.3, 91.2, 90, B),
+    'C33': (27.7, 91.2, 90, B), 'R43': (25.3, 94.4, 90, B),
+    'C26': (4.5, 82.5, 90, B), 'C27': (26.6, 103.2, 0, B),
+    # Power entry: header in the middle, steering diodes either side
+    'J1': (16.27, 88.2, 0, B),
+    'D1': (3.5, 87.5, 90, B), 'D2': (3.5, 98.5, 90, B), 'D3': (26.5, 98.5, 90, B), 'D4': (26.5, 108.0, 90, B),
+    'C1': (3.5, 108.0, 90, B), 'C3': (4.7, 112.8, 90, B), 'C2': (24.0, 112.8, 0, B), 'C4': (27.7, 94.4, 90, B),
+    # USB-C on the bottom edge
+    'J3': (15.0, 113.9, 0, B), 'R2': (2.3, 112.8, 90, B), 'R3': (26.0, 115.6, 0, B),
+}
+
+
+def dsn_power_class(path):
+    """Move the power nets into the DSN 'Power' class so Freerouting routes them 0.4 mm wide."""
+    import re
+    s = open(path).read()
+    q = lambda n: '"%s"' % n if re.search(r'[\s&()"]', n) or n[0] in '+-/' and ' ' in n else n
+    m = re.search(r'\(class kicad_default ""(.*?)\(circuit', s, re.S)
+    names = m.group(1)
+    for n in POWER_NETS:
+        names = re.sub(r'(?<=[\s])' + re.escape(q(n)) + r'(?=[\s])', '', names, count=1)
+    s = s[:m.start(1)] + names + s[m.end(1):]
+    s = s.replace('(class Power\n', '(class Power ' + ' '.join(q(n) for n in POWER_NETS[1:]) + '\n', 1)
+    # Ground needs no routing: every ground pad already has a fan-out via into the In1 plane.
+    open(path, 'w').write(s)
+
+
+def set_project_netclasses(pro):
+    import json
+    d = json.load(open(pro))
+    d['net_settings']['netclass_patterns'] = [{'netclass': 'Power', 'pattern': n} for n in POWER_NETS]
+    for c in d['net_settings']['classes']:
+        # Freerouting keeps a hair over the class clearance; KiCad checks against 0.13 mm,
+        # still well inside JLCPCB's 4-layer limits (0.09 mm).
+        c['clearance'] = 0.13
+        if c['name'] == 'Power':
+            c['track_width'] = 0.3
+    json.dump(d, open(pro, 'w'), indent=2)
+
+
+def fanout_gnd(board, gnd):
+    """Give every SMD ground pad a short track and a via down to the In1 ground plane.
+
+    Freerouting then only routes signals and power; ground is the plane."""
+    import math
+    pads = [p for fp in board.GetFootprints() for p in fp.Pads()]
+    vias = [v for v in board.GetTracks() if v.Type() == pcbnew.PCB_VIA_T]
+    holes = [p for p in pads if p.GetAttribute() in (pcbnew.PAD_ATTRIB_PTH, pcbnew.PAD_ATTRIB_NPTH)]
+    VR, CL = MM(0.3), MM(0.2)
+
+    def ok_point(pt, rad, layers, own):
+        for p in pads:
+            if p is own or p.GetNetCode() == gnd.GetNetCode() and p.GetAttribute() != pcbnew.PAD_ATTRIB_NPTH:
+                continue
+            for l in layers:
+                if p.IsOnLayer(l) and p.GetEffectiveShape(l).Collide(pt, rad + CL):
+                    return False
+        return True
+
+    added = 0
+    for fp in board.GetFootprints():
+        for pad in fp.Pads():
+            if pad.GetNetCode() != gnd.GetNetCode() or pad.GetAttribute() != pcbnew.PAD_ATTRIB_SMD:
+                continue
+            if fp.GetReference() == 'U4' and pad.GetNumber() == '41':
+                continue
+            layer = pcbnew.B_Cu if pad.IsOnLayer(pcbnew.B_Cu) else pcbnew.F_Cu
+            c = pad.GetPosition()
+            half = max(pad.GetSize().x, pad.GetSize().y) / 2
+            best = None
+            for dist in [half + MM(0.55) + MM(0.2) * k for k in range(8)]:
+                for ang in range(0, 360, 30):
+                    a = math.radians(ang)
+                    v = pcbnew.VECTOR2I(int(c.x + dist * math.cos(a)), int(c.y + dist * math.sin(a)))
+                    if not (MM(BX0 + 0.7) < v.x < MM(BX1 - 0.7) and MM(BY0 + 0.9) < v.y < MM(BY1 - 0.7)):
+                        continue
+                    if not ok_point(v, VR, (pcbnew.F_Cu, pcbnew.B_Cu), pad):
+                        continue
+                    if any((v - o.GetPosition()).EuclideanNorm() < VR * 2 + CL for o in vias):
+                        continue
+                    if any((v - h.GetPosition()).EuclideanNorm() < VR + h.GetDrillSize().x / 2 + MM(0.25) for h in holes):
+                        continue
+                    steps = 6
+                    if not all(ok_point(pcbnew.VECTOR2I(int(c.x + (v.x - c.x) * k / steps), int(c.y + (v.y - c.y) * k / steps)),
+                                        MM(0.2), (layer,), pad) for k in range(1, steps)):
+                        continue
+                    best = v
+                    break
+                if best:
+                    break
+            if not best:
+                print('no fanout for', fp.GetReference(), pad.GetNumber())
+                continue
+            t = pcbnew.PCB_TRACK(board)
+            t.SetStart(c); t.SetEnd(best); t.SetWidth(MM(0.4)); t.SetLayer(layer); t.SetNet(gnd)
+            board.Add(t)
+            v = pcbnew.PCB_VIA(board)
+            v.SetPosition(best); v.SetWidth(MM(0.6)); v.SetDrill(MM(0.3)); v.SetNet(gnd)
+            board.Add(v); vias.append(v); added += 1
+    print('ground fanout vias:', added)
+
+
+def build(netfile, ses=None):
+    comps, nets = parse_netlist(netfile)
+    board = pcbnew.CreateEmptyBoard()
+    board.SetCopperLayerCount(4)
+    ds = board.GetDesignSettings()
+    ds.SetBoardThickness(MM(1.6))
+    ds.m_MinClearance = MM(0.13)
+    ds.m_TrackMinWidth = MM(0.15)
+    ds.m_ViasMinSize = MM(0.6)
+    ds.m_MinThroughDrill = MM(0.3)
+    ds.m_ViasMinAnnularWidth = MM(0.13)
+    ds.m_CopperEdgeClearance = MM(0.25)
+    ds.m_HoleClearance = MM(0.18)
+    ns = ds.m_NetSettings
+    dflt = ns.m_DefaultNetClass
+    dflt.SetClearance(MM(0.15)); dflt.SetTrackWidth(MM(0.15))
+    dflt.SetViaDiameter(MM(0.6)); dflt.SetViaDrill(MM(0.3))
+    pwr = pcbnew.NETCLASS('Power')
+    pwr.SetClearance(MM(0.15)); pwr.SetTrackWidth(MM(0.3))
+    pwr.SetViaDiameter(MM(0.7)); pwr.SetViaDrill(MM(0.35))
+    ns.m_NetClasses['Power'] = pwr
+
+    netinfo = {}
+    for name in nets:
+        ni = pcbnew.NETINFO_ITEM(board, name)
+        board.Add(ni)
+        netinfo[name] = ni
+    pinnet = {(r, p): n for n, nodes in nets.items() for r, p in nodes}
+
+    unplaced = 0
+    for ref in sorted(comps, key=lambda r: (r.rstrip('0123456789'), int(''.join(c for c in r if c.isdigit()) or 0))):
+        value, fpid = comps[ref]
+        if not fpid:
+            continue
+        fp = load_fp(LIBS, fpid)
+        fp.SetReference(ref)
+        fp.SetValue(value)
+        if ref == 'U4':
+            # Drop the module's 0.2 mm thermal vias (stitching vias are added below) and its
+            # library keep-out, which assumes a much wider board. Our own keep-out is added later.
+            for pad in list(fp.Pads()):
+                if pad.GetAttribute() == pcbnew.PAD_ATTRIB_PTH:
+                    fp.Remove(pad)
+            for z in list(fp.Zones()):
+                fp.Remove(z)
+        if fpid.startswith('LED_THT:'):
+            for pad in fp.Pads():
+                pad.SetDrillSize(pcbnew.VECTOR2I(MM(0.8), MM(0.8)))
+        board.Add(fp)
+        if ref in PLACE:
+            x, y, rot, side = PLACE[ref]
+        else:
+            x, y, rot, side = 40 + (unplaced % 6) * 9, 20 + (unplaced // 6) * 8, 0, B
+            unplaced += 1
+        fp.SetPosition(vec(x, y))
+        if side == B:
+            fp.Flip(fp.GetPosition(), True)
+        fp.SetOrientationDegrees(rot if side == F else (rot + 180) % 360)
+        for pad in fp.Pads():
+            n = pinnet.get((ref, pad.GetNumber()))
+            if n:
+                pad.SetNet(netinfo[n])
+    print('unplaced:', unplaced)
+
+    rect_outline(board, BX0, BY0, BX1, BY1, r=1.0)
+
+    gnd = netinfo['GND']
+    # Stitching vias in the ESP32 ground pad
+    for dx in (-0.8, 0.8):
+        for dy in (-0.8, 0.8):
+            v = pcbnew.PCB_VIA(board)
+            v.SetPosition(vec(ESP[0] + 1.5 + dx, ESP[1] + 2.46 + dy))
+            v.SetWidth(MM(0.6)); v.SetDrill(MM(0.3)); v.SetNet(gnd)
+            board.Add(v)
+    fanout_gnd(board, gnd)
+    board.SetLayerType(pcbnew.In1_Cu, pcbnew.LT_POWER)
+    outline = [(BX0, BY0), (BX1, BY0), (BX1, BY1), (BX0, BY1)]
+    # Solid ground plane on In1; the other copper layers get ground pours after routing.
+    zone(board, gnd, pcbnew.In1_Cu, outline, name='GND_In1')
+    # Antenna keep-out: no copper pour, tracks or vias along the top edge next to the antenna
+    zone(board, None, None, [(BX0, BY0), (BX1, BY0), (BX1, BY0 + 0.6), (BX0, BY0 + 0.6)], keepout=True,
+         layers=[pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu])
+    # Thin keep-out ring along the edges so Freerouting keeps tracks 0.35 mm off the edge.
+    k = 0.12
+    for pts in ([(BX0, BY0), (BX1, BY0), (BX1, BY0 + k), (BX0, BY0 + k)],
+                [(BX0, BY1 - k), (BX1, BY1 - k), (BX1, BY1), (BX0, BY1)],
+                [(BX0, BY0), (BX0 + k, BY0), (BX0 + k, BY1), (BX0, BY1)],
+                [(BX1 - k, BY0), (BX1, BY0), (BX1, BY1), (BX1 - k, BY1)]):
+        zone(board, None, None, pts, keepout=True, ko_pour=False,
+             layers=[pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu])
+    if ses:
+        import_ses(board, ses, netinfo)
+    return board
+
+
+def add_ground_pours(board):
+    gnd = board.FindNet('GND')
+    outline = [(BX0, BY0), (BX1, BY0), (BX1, BY1), (BX0, BY1)]
+    for name, layer in (('GND_F', pcbnew.F_Cu), ('GND_In2', pcbnew.In2_Cu), ('GND_B', pcbnew.B_Cu)):
+        zone(board, gnd, layer, outline, name=name)
+
+
+if __name__ == '__main__':
+    from finish_routes import finish
+    ses = sys.argv[2] if len(sys.argv) > 2 else None
+    b = build(sys.argv[1], ses)
+    b.Save(OUT)
+    b = pcbnew.LoadBoard(OUT)  # the pcbnew API is only reliable on a board loaded from disk
+    if ses:
+        finish(b)  # join anything Freerouting left open
+    # DSN for Freerouting (a routed board can be fed back in to finish leftover connections)
+    dsn = os.path.splitext(OUT)[0] + '.dsn'
+    pcbnew.ExportSpecctraDSN(b, dsn)
+    dsn_power_class(dsn)
+    print('exported', dsn)
+    if ses:
+        add_ground_pours(b)
+        fill_zones(b)
+    b.Save(OUT)
+    print('saved', OUT)
+    set_project_netclasses(os.path.splitext(OUT)[0] + '.kicad_pro')
