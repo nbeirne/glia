@@ -42,12 +42,26 @@ the rear box header J22 (2.54 mm, keyed ribbon to chained expanders).
 | 9 | SPI MISO | 10 | GND |
 | 11 | CS1 | 12 | CS2 |
 | 13 | LED chain in | 14 | LED chain out |
-| 15 | VLED (~4.3 V) | 16 | GND |
+| 15 | VLED (5 V, 1 A for the whole chain) | 16 | GND |
 | 17 | +12V (small loads) | 18 | GND |
 | 19 | GND | 20 | +3V3 |
 
-On the rear header, pin 13 carries the UI board's LED return on to the first
-expander. A module can be built with the exp-bus alone.
+A module can be built with the exp-bus alone.
+
+LED chain (WS2812, data at 5 V through a 74AHCT1G125 on the core): core, then the
+UI board (in on pin 13, back on pin 14), then expander 1, 2 and so on. On the rear
+header pin 13 carries the UI board's LED return on to the first expander.
+
+* A UI board with no LEDs links pin 13 to pin 14. If one doesn't, fit R56 (0 Ω)
+  on the core.
+* Expanders can't share one multi-drop ribbon for the LED chain, because pin 13
+  would be one wire for all of them. Each expander has a bus-in and a bus-out
+  header: every pin passes straight through except pin 13, which goes into its
+  first LED and leaves from its last. An expander with no LEDs links pin 13 in
+  to pin 13 out.
+* VLED is a 5 V, 2 A buck on the core (AP63205) fed from +12 V or USB, so LEDs
+  also work on USB power alone (about 4.4 V then). Budget 1 A for all LEDs;
+  firmware caps total brightness to fit.
 
 **exl-conn** (exclusive connector, optional, UI board only): J21, 2x20 1.27 mm
 (HCTL PM127-2-20-S-4.3). Every pin is single-use.
@@ -257,8 +271,8 @@ take ±12 V from their own bus ribbon; this header carries 3.3 V for logic only.
   so it needs its own 2.5 V reference) and two jacks.
 * **Inputs:** ADC channels 3 and 4 already have their 10 kΩ and 1 nF on the
   core board; an inputs expander adds the 100 kΩ series resistors and jacks.
-* **LEDs:** the WS2812B chain continues on pin 13 at about 4.3 V logic, so
-  expander LEDs (powered from the expander's own 5 V) just extend it.
+* **LEDs:** the WS2812B chain continues on pin 13 at 5 V logic; expander LEDs
+  run from VLED and pass the data on through their bus-out header.
 
 ## MIDI
 

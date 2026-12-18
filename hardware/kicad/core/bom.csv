@@ -1,4 +1,13 @@
 Reference,Value,MPN,Footprint,Sheet,Note
+J20,exp-bus UI,HCTL PM127-2-10-S-4.3 (C3975136),Connector_PinSocket_1.27mm:PinSocket_2x10_P1.27mm_Vertical_SMD,exp-bus & exl-conn,"Front of the core. UI board: HCTL PZ127-2-10-S header, 5.8 mm board-to-board"
+J22,exp-bus expanders,2x10 2.54 mm shrouded box header,Connector_IDC:IDC-Header_2x10_P2.54mm_Vertical,exp-bus & exl-conn,"Back of the core, keyed. Same pinout as J20 except the LED chain: pin 13 carries the UI board's LED return on to the first expander. Expanders pass the bus on pin for pin, except pin 13: data goes in on pin 13 of their input header and leaves from their last LED on pin 13 of their output header"
+R90,4.7k,,Resistor_SMD:R_0603_1608Metric,exp-bus & exl-conn,
+R91,4.7k,,Resistor_SMD:R_0603_1608Metric,exp-bus & exl-conn,
+R92,10k,,Resistor_SMD:R_0603_1608Metric,exp-bus & exl-conn,Keeps bus devices deselected at boot
+R93,10k,,Resistor_SMD:R_0603_1608Metric,exp-bus & exl-conn,Keeps bus devices deselected at boot
+R94,10k,,Resistor_SMD:R_0603_1608Metric,exp-bus & exl-conn,Shared open-drain interrupt: any board pulls it low
+J21,exl-conn,HCTL PM127-2-20-S-4.3 (C3975146),Connector_PinSocket_1.27mm:PinSocket_2x20_P1.27mm_Vertical_SMD,exp-bus & exl-conn,"Front of the core, UI board only and optional. Every pin is single-use: jack signals, GP1-4, front USB"
+H1,Standoff,M3 x 6 mm standoff,MountingHole:MountingHole_3.2mm_M3_Pad,exp-bus & exl-conn,Fixed position: every UI board bolts to the core here (connectors alone hold weakly)
 J1,Eurorack 10-pin,2x5 2.54 mm pin header (unshrouded),Connector_PinHeader_2.54mm:PinHeader_2x05_P2.54mm_Vertical,Power,Back of the core. Ribbon works either way round: D1-D4 steer the rails
 D1,B5819W,B5819W,Diode_SMD:D_SOD-123,Power,Normal orientation +12 V path
 D2,B5819W,B5819W,Diode_SMD:D_SOD-123,Power,Reversed-ribbon +12 V path
@@ -21,10 +30,12 @@ U3,L78L05,L78L05ACUTR,Package_TO_SOT_SMD:SOT-89-3,Power,"Analog 5 V, DAC only"
 C12,330nF,,Capacitor_SMD:C_0603_1608Metric,Power,
 C13,10uF,,Capacitor_SMD:C_0805_2012Metric,Power,
 C14,100nF,,Capacitor_SMD:C_0603_1608Metric,Power,
-U14,L78L05,L78L05ACUTR,Package_TO_SOT_SMD:SOT-89-3,Power,100 mA for all LEDs on the bus: firmware caps total brightness
-C58,330nF,,Capacitor_SMD:C_0603_1608Metric,Power,
-D12,1N4148W,1N4148W,Diode_SMD:D_SOD-123,Power,Drops the LED supply to ~4.3 V
-C59,1uF,,Capacitor_SMD:C_0603_1608Metric,Power,
+U14,AP63205WU,AP63205WU-7,Package_TO_SOT_SMD:TSOT-23-6,Power,"12 V (or USB) -> 5 V VLED, 2 A sync buck. 1 A budget for all LEDs on the bus"
+C58,10uF 25V,,Capacitor_SMD:C_1206_3216Metric,Power,
+C60,100nF,,Capacitor_SMD:C_0603_1608Metric,Power,
+L2,4.7uH,Bourns SRN4018-4R7M (C780206),Inductor_SMD:L_Bourns-SRN4018,Power,Isat > 1.5 A
+C59,22uF,,Capacitor_SMD:C_1206_3216Metric,Power,
+C70,22uF,,Capacitor_SMD:C_1206_3216Metric,Power,
 U4,ESP32-S3-MINI-1-N8,ESP32-S3-MINI-1-N8,RF_Module:ESP32-S2-MINI-1,MCU & USB,Same land pattern as the S2-MINI-1. Antenna overhangs the core's top edge. GATEn_N are inverted (low = gate high): enable the internal pull-ups. GP1-4: plain GPIO for the UI board
 R95,10k,,Resistor_SMD:R_0603_1608Metric,MCU & USB,
 SW2,BOOT,C&K PTS810 SJM 250 SMTR LFS,Button_Switch_SMD:SW_SPST_PTS810,MCU & USB,Hold while powering up for ROM download mode (fallback if USB flashing breaks)
@@ -122,13 +133,8 @@ D7,1N4148W,1N4148W,Diode_SMD:D_SOD-123,MIDI & LEDs,Reverse protection for opto L
 U9,H11L1M,H11L1SM,Package_DIP:SMDIP-6_W9.53mm,MIDI & LEDs,
 R51,1k,,Resistor_SMD:R_0603_1608Metric,MIDI & LEDs,Opto output pull-up
 C40,100nF,,Capacitor_SMD:C_0603_1608Metric,MIDI & LEDs,
-R55,33,,Resistor_SMD:R_0603_1608Metric,MIDI & LEDs,At the ESP32: series termination for the LED chain
-J20,exp-bus UI,HCTL PM127-2-10-S-4.3 (C3975136),Connector_PinSocket_1.27mm:PinSocket_2x10_P1.27mm_Vertical_SMD,exp-bus & exl-conn,"Front of the core. UI board: HCTL PZ127-2-10-S header, 5.8 mm board-to-board"
-J22,exp-bus expanders,2x10 2.54 mm shrouded box header,Connector_IDC:IDC-Header_2x10_P2.54mm_Vertical,exp-bus & exl-conn,"Back of the core, keyed. Same pinout as J20 except the LED chain: pin 13 carries the UI board's LED return on to the first expander. Each expander passes the bus on pin for pin"
-R90,4.7k,,Resistor_SMD:R_0603_1608Metric,exp-bus & exl-conn,
-R91,4.7k,,Resistor_SMD:R_0603_1608Metric,exp-bus & exl-conn,
-R92,10k,,Resistor_SMD:R_0603_1608Metric,exp-bus & exl-conn,Keeps bus devices deselected at boot
-R93,10k,,Resistor_SMD:R_0603_1608Metric,exp-bus & exl-conn,Keeps bus devices deselected at boot
-R94,10k,,Resistor_SMD:R_0603_1608Metric,exp-bus & exl-conn,Shared open-drain interrupt: any board pulls it low
-J21,exl-conn,HCTL PM127-2-20-S-4.3 (C3975146),Connector_PinSocket_1.27mm:PinSocket_2x20_P1.27mm_Vertical_SMD,exp-bus & exl-conn,"Front of the core, UI board only and optional. Every pin is single-use: jack signals, GP1-4, front USB"
-H1,Standoff,M3 x 6 mm standoff,MountingHole:MountingHole_3.2mm_M3_Pad,exp-bus & exl-conn,Fixed position: every UI board bolts to the core here (connectors alone hold weakly)
+U19,74AHCT1G125,74AHCT1G125GW (Nexperia),Package_TO_SOT_SMD:SOT-353_SC-70-5,MIDI & LEDs,3.3 V -> VLED level shift for LED_DIN
+C71,100nF,,Capacitor_SMD:C_0603_1608Metric,MIDI & LEDs,
+R55,33,,Resistor_SMD:R_0603_1608Metric,MIDI & LEDs,Series termination for the LED chain
+R56,0R DNP,,Resistor_SMD:R_0603_1608Metric,MIDI & LEDs,DNP. Fit only behind a UI board with no LEDs and no LED_DIN-LED_RET link
+R57,100k,,Resistor_SMD:R_0603_1608Metric,MIDI & LEDs,Holds LED_RET low when nothing drives it

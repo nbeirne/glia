@@ -359,6 +359,10 @@ def build_library():
                          [("2", "A", "input"), ("1", "NC", "no_connect"), ("3", "GND", "power_in")],
                          [("4", "Y", "output"), None, ("5", "VCC", "power_in")],
                          desc="Single Schmitt-trigger buffer, SOT-23-5")
+    L["74AHCT1G125"] = box("74AHCT1G125", "U",
+                           [("2", "A", "input"), ("1", "~{OE}", "input"), ("3", "GND", "power_in")],
+                           [("4", "Y", "output"), None, ("5", "VCC", "power_in")],
+                           desc="Single buffer, TTL inputs, 3-state, SOT-353")
     L["Jack_Mono_Switched"] = box("Jack_Mono_Switched", "J",
                                   [("T", "T", "passive"), ("TN", "TN", "passive"), ("S", "S", "passive")], [],
                                   min_w=10.16, desc="3.5 mm mono jack (Thonkiconn PJ398SM)")
@@ -794,12 +798,13 @@ def write_sheet(key, out_dir, page):
             dx = -round(math.cos(math.radians(a)))
             dy = round(math.sin(math.radians(a)))
             stub = G
-            if net in POWER_NETS and dx != 0 and p["sym"] not in TWO_PIN:
+            as_label = p.get("labels", False)
+            if net in POWER_NETS and dx != 0 and p["sym"] not in TWO_PIN and not as_label:
                 # stagger power symbols on adjacent rows so they do not overlap
                 stub = G if round(pin["y"] / G) % 2 == 0 else 4 * G
             ex, ey = r2(px + dx * stub), r2(py + dy * stub)
             items.append(f"(wire (pts (xy {px} {py}) (xy {ex} {ey})) {THIN} (uuid {uid(key, 'w', p['ref'], num)}))")
-            if net in POWER_NETS:
+            if net in POWER_NETS and not as_label:
                 place_symbol(net, pwr_ref(), net, ex, ey)
                 continue
             if dx < 0:
@@ -811,7 +816,7 @@ def write_sheet(key, out_dir, page):
             else:
                 ang, just = 270, "right"
             lu = uid(key, "lbl", p["ref"], num)
-            if len(nets[net]) > 1:
+            if len(nets[net]) > 1 or net in POWER_NETS:
                 items.append(f"(global_label {q(net)} (shape bidirectional) (at {ex} {ey} {ang}) "
                              f"(fields_autoplaced) {fnt(justify=just)} (uuid {lu})\n"
                              f'  (property "Intersheetrefs" "${{INTERSHEET_REFS}}" (at {ex} {ey} 0) '
@@ -820,6 +825,8 @@ def write_sheet(key, out_dir, page):
                 items.append(f"(label {q(net)} (at {ex} {ey} {ang}) (fields_autoplaced) "
                              f"{fnt(justify=just + ' bottom')} (uuid {lu}))")
 
+    for k, (t, tx, ty, size) in enumerate(d.get("texts", [])):
+        items.append(f'(text {q(t).replace(chr(10), chr(92) + "n")} (at {tx} {ty} 0) {fnt(size=size, justify="left top")} (uuid {uid(key, "txt", k)}))')
     return finish(out_dir, f"{key}.kicad_sch", uid("file", key), d["title"], used_syms, items, page)
 
 
@@ -861,7 +868,7 @@ def write_root(out_dir):
              "Rails: +12V/-12V from the bus (4-diode steering, ribbon works either way), +3V3 buck (rack or USB), +5VA analog LDO.",
              "CV outputs: Vout = 3 x Vdac - 5 V (DAC8568C, 0..5 V)  ->  -5 V .. +10 V, 16-bit, ~0.23 mV/LSB (1V/oct ~ 0.28 cent/LSB)."]
     for k, t in enumerate(notes):
-        items.append(f'(text {q(t)} (at 30.48 {225 + k * 7.62} 0) {fnt(size=1.778, justify="left bottom")} '
+        items.append(f'(text {q(t).replace(chr(10), chr(92) + "n")} (at 30.48 {225 + k * 7.62} 0) {fnt(size=1.778, justify="left bottom")} '
                      f'(uuid {uid("note", k)}))')
     pages = "\n".join(f'    (path {q("/" + uid("sheet", k))} (page {q(str(i + 2))}))' for i, k in enumerate(ORDER))
     extra = f'  (sheet_instances\n    (path "/" (page "1"))\n{pages}\n  )\n'
