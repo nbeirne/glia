@@ -7,7 +7,7 @@ rear on the core itself), the LED supply and the two connectors to the outside w
 
     exp-bus   shared bus, 2x10. Same pinout on the front socket (UI board, 1.27 mm) and on the
               rear box header (expanders, 2.54 mm ribbon, chained).
-    exl-conn  exclusive connector, 2x16 1.27 mm, front, UI board only and optional: every
+    exl-conn  exclusive connector, 2x15 1.27 mm, front, UI board only and optional: every
               single-use pin (jack signals, GP1-10, front USB).
 
 See the "Core (rev 0.5)" section of hardware/README.md for the pinouts and rules.
@@ -55,12 +55,10 @@ S["power"] = dict(title="Power: eurorack in, 3.3 V buck, analog 5 V, LED 5 V", p
     part("FLG2", "PWR_FLAG", "PWR_FLAG", (137.16, 91.44), {"1": "-12V"}),
     part("FLG3", "PWR_FLAG", "PWR_FLAG", (25.4, 116.84), {"1": "GND"}),
 
-    # Buck input: rack +12 V, front USB (via the exl-conn) or rear USB, diode-OR'd. On USB power
+    # Buck input: rack +12 V or rear USB, diode-OR'd. Front USB on a UI board is data only. On USB power
     # alone everything digital runs (BLE, MIDI, bus, UI); the CV outputs need the rack's +-12 V.
     part("D5", "D_Schottky", "B5819W", (147.32, 142.24), {"2": "+12V", "1": "VIN_BUCK"},
          "Diode_SMD:D_SOD-123", "B5819W", "Keeps USB off the analog +12 V rail"),
-    part("D6", "D_Schottky", "B5819W", (147.32, 152.4), {"2": "VBUS", "1": "VIN_BUCK"},
-         "Diode_SMD:D_SOD-123", "B5819W", "Front USB power (UI board), blocks back-feed into the host"),
     part("D13", "D_Schottky", "B5819W", (147.32, 162.56), {"2": "VBUS_R", "1": "VIN_BUCK"},
          "Diode_SMD:D_SOD-123", "B5819W", "Rear USB power, blocks back-feed into the host"),
     C("C5", "10uF 25V", (147.32, 180.34), "VIN_BUCK", "GND", "C1206"),
@@ -73,7 +71,6 @@ S["power"] = dict(title="Power: eurorack in, 3.3 V buck, analog 5 V, LED 5 V", p
     C("C7", "22uF", (254, 172.72), "+3V3", "GND", "C1206"),
     C("C8", "22uF", (254, 182.88), "+3V3", "GND", "C1206"),
     part("FLG4", "PWR_FLAG", "PWR_FLAG", (299.72, 157.48), {"1": "+3V3"}),
-    part("FLG5", "PWR_FLAG", "PWR_FLAG", (119.38, 152.4), {"1": "VBUS"}),
     part("FLG6", "PWR_FLAG", "PWR_FLAG", (119.38, 162.56), {"1": "VBUS_R"}),
 
     # Clean 5 V for the DAC
@@ -102,7 +99,7 @@ S["power"] = dict(title="Power: eurorack in, 3.3 V buck, analog 5 V, LED 5 V", p
 esp_pins = {
     "3": "+3V3", "45": "EN",
     "4": "BOOT", "6": None,
-    "7": "BUS_IRQ", "8": "GP11", "9": "BUS_CS2", "10": "BUS_GPIO", "5": "BUS_CS3",
+    "7": "BUS_IRQ", "8": None, "9": "BUS_CS2", "10": "BUS_GPIO", "5": "BUS_CS3",
     "11": "I2C_SDA", "12": "I2C_SCL",
     "13": "DAC_LDAC", "14": "DAC_SYNC", "15": "SPI_MOSI", "16": "SPI_SCLK", "17": "SPI_MISO",
     "18": "ADC_CS", "19": "ADC_DRDY", "20": "ADC_SYNC", "25": "ADC_CLKIN",
@@ -130,8 +127,8 @@ S["mcu"] = dict(title="MCU: ESP32-S3, BOOT button, front + rear USB-C on one sha
     part("U4", "ESP32-S3-MINI-1", "ESP32-S3-MINI-1-N8", (152.4, 101.6), esp_pins,
          "RF_Module:ESP32-S2-MINI-1", "ESP32-S3-MINI-1-N8",
          "Same land pattern as the S2-MINI-1. Antenna overhangs the core's top edge. "
-         "GP1-11: plain GPIO for the UI board, any function through the GPIO matrix. Suggested: GP1/2 I2C bus 2, "
-         "GP3/4 clock/reset, GP5-9 I2S (BCLK, WS, DOUT, DIN, MCLK), GP10 MIDI UART RX, GP11 LED data. Series resistors and pull-ups go on the UI board"),
+         "GP1-10: plain GPIO for the UI board, any function through the GPIO matrix. Suggested: GP1/2 I2C bus 2, "
+         "GP3/4 clock/reset, GP5-9 I2S (BCLK, WS, DOUT, DIN, MCLK), GP10 MIDI UART RX. Series resistors and pull-ups go on the UI board"),
     R("R95", "10k", (63.5, 116.84), "+3V3", "BOOT"),
     part("SW2", "SW_Push", "BOOT", (63.5, 127), {"1": "BOOT", "2": "GND"},
          "Button_Switch_SMD:SW_SPST_PTS810", "C&K PTS810 SJM 250 SMTR LFS",
@@ -141,10 +138,8 @@ S["mcu"] = dict(title="MCU: ESP32-S3, BOOT button, front + rear USB-C on one sha
     R("R1", "10k", (63.5, 76.2), "+3V3", "EN"),
     C("C17", "1uF", (63.5, 86.36), "EN", "GND"),
 
-    # Front USB-C lives on the UI board; its lines arrive on the exl-conn. Protection and the CC
-    # pull-downs are here so the UI board only carries the socket.
-    R("R2", "5.1k", (254, 25.4), "USBF_CC1", "GND", note="Front port UFP Rd"),
-    R("R3", "5.1k", (254, 33.02), "USBF_CC2", "GND", note="Front port UFP Rd"),
+    # A front USB-C, if a UI board has one, only gets D+/D- from the exl-conn. The UI board fits
+    # its own CC resistors (5.1k Rd) and ESD; its VBUS is not used (the rack powers the module).
     # Rear USB-C on the core itself: flashing, and use outside a eurorack case.
     usb_c("J2", "USBR_", (330.2, 101.6), "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12",
           "Korean Hroparts TYPE-C-31-M-12 (C165948)", "Back of the core, at the board edge"),
@@ -154,8 +149,7 @@ S["mcu"] = dict(title="MCU: ESP32-S3, BOOT button, front + rear USB-C on one sha
          {"1": "USB_D-", "6": "USB_D-", "3": "USB_D+", "4": "USB_D+", "2": "GND", "5": "VBUS_R"},
          "Package_TO_SOT_SMD:SOT-23-6", "ST USBLC6-2SC6", "ESD on the shared USB lines, at the rear port"),
     # One ESP32 USB, two connectors wired in parallel (no switch). Full-speed USB tolerates the
-    # short stub; use one cable at a time. VBUS from each port is diode-OR'd (D6/D13) so they never
-    # back-feed. U16 protects the shared D+/D- lines; the front port's UI board adds its own ESD.
+    # short stub; use one cable at a time. Rear VBUS feeds the buck through D13. U16 protects the shared D+/D- lines; the front port's UI board adds its own ESD.
 ])
 
 # ---- DAC + 8 output stages ------------------------------------------------------------------
@@ -254,9 +248,9 @@ EXP_BUS = {1: "+3V3", 2: "GND", 3: "I2C_SDA", 4: "I2C_SCL", 5: "BUS_IRQ", 6: "GN
 EXP_REAR = dict(EXP_BUS)   # plain multi-drop bus: same pins front and back
 EXL = {1: "GND", 2: "GND", 3: "IN1", 4: "IN2", 5: "IN3", 6: "IN4",
        7: "GP1", 8: "GP2", 9: "GP3", 10: "GP4", 11: "GP5", 12: "GP6", 13: "GP7", 14: "GP8", 15: "GP9", 16: "GP10",
-       17: "GP11", 18: "GND",
+       17: "GND", 18: "GND",
        19: "CV1", 20: "CV2", 21: "CV3", 22: "CV4", 23: "CV5", 24: "CV6", 25: "CV7", 26: "CV8", 27: "GND",
-       28: "VBUS", 29: "USB_D-", 30: "USB_D+", 31: "USBF_CC1", 32: "USBF_CC2"}
+       28: "GND", 29: "USB_D-", 30: "USB_D+"}
 def conn_sym(name, pins, desc):
     """Connector symbol whose pin names are the signals, odd pins left, even pins right."""
     n = max(pins)
@@ -268,7 +262,7 @@ def conn_sym(name, pins, desc):
 
 conn_sym("EXP_BUS_UI", EXP_BUS, "Glia exp-bus, UI side (front of the core), 2x10 1.27 mm")
 conn_sym("EXP_BUS_REAR", EXP_REAR, "Glia exp-bus, expander side (back of the core), 2x10 2.54 mm")
-conn_sym("EXL_CONN", EXL, "Glia exl-conn (exclusive connector), 2x16 1.27 mm")
+conn_sym("EXL_CONN", EXL, "Glia exl-conn (exclusive connector), 2x15 1.27 mm")
 
 
 def table(title, pins, x, y):
@@ -283,11 +277,11 @@ S["conn"] = dict(title="exp-bus (front socket + rear header), exl-conn, standoff
     ("exp-bus: shared lines only, same pinout on J20 (UI board) and J22 (expanders). "
      "A module can use the exp-bus alone.\n"
      "exl-conn: exclusive connector, UI board only, optional. Every pin is single-use.\n"
-     "LEDs: each board drives its own. UI board: any GP pin (GP11 suggested), level-shifted to VLED on the UI board.\n"
+     "LEDs: each board drives its own. UI board: an I2C LED driver on the UI board, or WS2812s from a spare GP pin.\n"
      "Expanders: an I2C LED driver or small MCU on the expander. VLED (5 V, 1 A for all boards) is on the exp-bus.\n"
      "Expanders chain on a plain multi-drop ribbon, one header each.", 25.4, 20.32, 2.0),
     table("exp-bus (J20 front 1.27 mm, J22 rear 2.54 mm)", EXP_BUS, 25.4, 185.42),
-    table("exl-conn (J21, 2x16 1.27 mm)", EXL, 228.6, 185.42),
+    table("exl-conn (J21, 2x15 1.27 mm)", EXL, 228.6, 185.42),
 ], parts=[
     dict(part("J20", "EXP_BUS_UI", "exp-bus UI", (63.5, 88.9), {str(k): v for k, v in EXP_BUS.items()},
          "Connector_PinSocket_1.27mm:PinSocket_2x10_P1.27mm_Vertical_SMD", "HCTL PM127-2-10-S-4.3 (C3975136)",
@@ -302,7 +296,7 @@ S["conn"] = dict(title="exp-bus (front socket + rear header), exl-conn, standoff
     R("R96", "10k", (114.3, 170.18), "+3V3", "BUS_CS3", note="Keeps bus devices deselected at boot"),
     R("R94", "10k", (114.3, 162.56), "+3V3", "BUS_IRQ", note="Shared open-drain interrupt: any board pulls it low"),
     dict(part("J21", "EXL_CONN", "exl-conn", (304.8, 101.6), {str(k): v for k, v in EXL.items()},
-         "Connector_PinSocket_1.27mm:PinSocket_2x16_P1.27mm_Vertical_SMD", "HCTL PM127-2-16-S-4.3 (verify LCSC)",
+         "Connector_PinSocket_1.27mm:PinSocket_2x15_P1.27mm_Vertical_SMD", "HCTL PM127-2-15-S-4.3 (verify LCSC)",
          "Front of the core, UI board only and optional. Every pin is single-use: jack signals, GP1-10, front USB"), labels=True),
     part("H1", "MountingHole_Pad", "Standoff", (63.5, 147.32), {"1": "GND"},
          "MountingHole:MountingHole_3.2mm_M3_Pad", "M3 x 6 mm standoff",
@@ -316,8 +310,8 @@ G.SHEET_NAMES = {"power": "Power", "mcu": "MCU & USB", "dac": "CV outputs", "inp
 G.ROOT_NOTES = [
     "Glia core rev 0.5: the board behind every Glia module. UI boards plug into its front, expanders into its back.",
     "exp-bus (J20 front 1.27 mm / J22 rear 2.54 mm, 2x10, same pinout): shared lines only: power, I2C, IRQ, SPI + 3 CS, a bus GPIO, VLED, +12V.",
-    "exl-conn (J21, 2x16 1.27 mm, front, optional): single-use pins: CV1-8 out, CV/gate 1-4 in, GP1-11 (any function: I2C bus 2, I2S, MIDI UART RX, clock/reset, LED data), front USB. MIDI IN opto lives on the UI board.",
-    "Rails: +12V/-12V from the rack (4-diode steering), +3V3 buck (rack, front USB or rear USB), +5VA for the DAC, VLED 5 V (own buck, 1 A budget).",
+    "exl-conn (J21, 2x15 1.27 mm, front, optional): single-use pins: CV1-8 out, CV/gate 1-4 in, GP1-10 (any function: I2C bus 2, I2S, MIDI UART RX, clock/reset), USB D+/D- (data only). No power pins: UI power comes from the exp-bus. MIDI IN opto lives on the UI board.",
+    "Rails: +12V/-12V from the rack (4-diode steering), +3V3 buck (rack or rear USB), +5VA for the DAC, VLED 5 V (own buck, 1 A budget).",
     "CV outputs: Vout = 3 x Vdac - 5 V -> -5 V .. +10 V, 16-bit. Inputs: +-10 V -> +-0.91 V into the ADS131M04.",
 ]
 

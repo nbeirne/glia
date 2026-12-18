@@ -25,9 +25,10 @@ screen, the USB-C socket and any I2C chips its controls need.
   `tools/gen_core.py`. The core PCB, the CTRL board and the panel below are still
   rev 0.4 and get redone against this.
 * 8 CV outputs (−5..+10 V), 4 CV inputs (±10 V, 24-bit, also read as gates in
-  firmware, about 2.5 V threshold), ten GP pins for the UI board, front USB-C (via the UI board) and rear USB-C
-  (on the core, for flashing and use outside a case). Both ports are wired in parallel to the
-  ESP32's one USB port (no switch): use one cable at a time. Later updates go over Wi-Fi.
+  firmware, about 2.5 V threshold), ten GP pins for the UI board, rear USB-C (on the core,
+  for flashing, power and use outside a case) and USB D+/D− on the exl-conn for an optional
+  front USB-C on the UI board (data only). Both share the ESP32's one USB port (no switch):
+  use one cable at a time. Later updates go over Wi-Fi.
 * An M3 standoff hole at a fixed spot: every UI board bolts to it.
 
 **exp-bus** (shared lines only). Same 2x10 pinout on the front socket J20 (1.27 mm,
@@ -52,29 +53,31 @@ expander has one header and they all hang off one daisy-chain ribbon.
 
 LEDs: each board drives its own, there is no LED chain across boards.
 
-* The UI board drives its LEDs from a GP pin (GP11 suggested, 3.3 V straight from ESP32
-  IO4, fast enough for WS2812 via RMT). The UI board level-shifts it to 5 V
-  (74AHCT1G125 or similar) and powers the LEDs from VLED.
-* Expanders drive LEDs from an I2C chip on the expander: an LED driver
+* UI boards and expanders drive LEDs from an I2C chip on the board: an LED driver
   (IS31FL3236, 12 RGB) or a small MCU (CH32V003) as an I2C-to-WS2812 bridge.
+  A UI board can also run WS2812s from a spare GP pin, level-shifted to 5 V.
 * VLED is a 5 V, 2 A buck on the core (AP63205) fed from +12 V or USB, so LEDs
   also work on USB power alone (about 4.4 V then). Budget 1 A for all LEDs;
   firmware caps total brightness to fit.
 
-**exl-conn** (exclusive connector, optional, UI board only): J21, 2x16 1.27 mm
-(HCTL PM127-2-16-S-4.3). Every pin is single-use.
+**exl-conn** (exclusive connector, optional, UI board only): J21, 2x15 1.27 mm
+(HCTL PM127-2-15-S-4.3). It carries no power: the UI board
+takes +3V3, VLED and +12V from the exp-bus. Every pin is single-use.
 
 | Pins | Signal |
 | --- | --- |
 | 3–6 | CV/GATE IN 1–4 |
 | 7–16 | GP1–GP10 (3.3 V, straight to the ESP32: GP1–4 IO35–IO38, GP5–8 IO39–IO42, GP9 IO2, GP10 IO18) |
 | 19–26 | CV OUT 1–8 |
-| 28–32 | Front USB: VBUS, D−, D+, CC1, CC2 (D± shared with the rear port; the core fits the CC resistors, so the UI board must not) |
-| 17 | GP11 (ESP32 IO4) |
-| 1, 2, 18, 27 | GND |
+| 29, 30 | USB D−, D+ (shared with the rear port) |
+| 1, 2, 17, 18, 27, 28 | GND |
+
+A UI board with a front USB-C fits its own CC resistors (5.1 kΩ to GND on CC1 and
+CC2) and ESD, and leaves the socket's VBUS unconnected: front USB is data only and
+the module runs from the rack.
 
 The GP pins are plain GPIO: the ESP32-S3's GPIO matrix can put I2C, I2S, UART or
-an interrupt on any of them, so each UI board picks. Eleven covers everything at once:
+an interrupt on any of them, so each UI board picks. Ten covers everything at once:
 
 | GP | Suggested use |
 | --- | --- |
@@ -83,7 +86,6 @@ an interrupt on any of them, so each UI board picks. Eleven covers everything at
 | GP5–GP8 | I2S BCLK, WS, DOUT, DIN for an audio codec |
 | GP9 | I2S MCLK (if the codec needs one) |
 | GP10 | MIDI IN UART RX (31,250 baud) |
-| GP11 | LED data (WS2812 via RMT) |
 
 Series resistors (about 33 Ω on fast I2S lines) and pull-ups go on the UI board.
 
@@ -98,7 +100,7 @@ Series resistors (about 33 Ω on fast I2S lines) and pull-ups go on the UI board
 * **Audio:** an audio codec goes on the UI board and uses GP pins for I2S (the core
   has no room for audio output stages). +3V3 for the UI board comes from the exp-bus.
 
-ESP32 pins in rev 0.5: GP1–11 as above, bus CS1/CS2/CS3 on IO17/IO5/IO1, bus GPIO IO6, bus IRQ on IO3.
+ESP32 pins in rev 0.5: GP1–10 as above, bus CS1/CS2/CS3 on IO17/IO5/IO1, bus GPIO IO6, bus IRQ on IO3.
 
 ## Files
 

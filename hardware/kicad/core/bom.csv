@@ -7,7 +7,7 @@ R92,10k,,Resistor_SMD:R_0603_1608Metric,exp-bus & exl-conn,Keeps bus devices des
 R93,10k,,Resistor_SMD:R_0603_1608Metric,exp-bus & exl-conn,Keeps bus devices deselected at boot
 R96,10k,,Resistor_SMD:R_0603_1608Metric,exp-bus & exl-conn,Keeps bus devices deselected at boot
 R94,10k,,Resistor_SMD:R_0603_1608Metric,exp-bus & exl-conn,Shared open-drain interrupt: any board pulls it low
-J21,exl-conn,HCTL PM127-2-16-S-4.3 (verify LCSC),Connector_PinSocket_1.27mm:PinSocket_2x16_P1.27mm_Vertical_SMD,exp-bus & exl-conn,"Front of the core, UI board only and optional. Every pin is single-use: jack signals, GP1-10, front USB"
+J21,exl-conn,HCTL PM127-2-15-S-4.3 (verify LCSC),Connector_PinSocket_1.27mm:PinSocket_2x15_P1.27mm_Vertical_SMD,exp-bus & exl-conn,"Front of the core, UI board only and optional. Every pin is single-use: jack signals, GP1-10, front USB"
 H1,Standoff,M3 x 6 mm standoff,MountingHole:MountingHole_3.2mm_M3_Pad,exp-bus & exl-conn,Fixed position: every UI board bolts to the core here (connectors alone hold weakly)
 J1,Eurorack 10-pin,2x5 2.54 mm pin header (unshrouded),Connector_PinHeader_2.54mm:PinHeader_2x05_P2.54mm_Vertical,Power,Back of the core. Ribbon works either way round: D1-D4 steer the rails
 D1,B5819W,B5819W,Diode_SMD:D_SOD-123,Power,Normal orientation +12 V path
@@ -19,7 +19,6 @@ C2,10uF 25V,,Capacitor_SMD:C_1206_3216Metric,Power,Bulk -12 V
 C3,100nF,,Capacitor_SMD:C_0603_1608Metric,Power,
 C4,100nF,,Capacitor_SMD:C_0603_1608Metric,Power,
 D5,B5819W,B5819W,Diode_SMD:D_SOD-123,Power,Keeps USB off the analog +12 V rail
-D6,B5819W,B5819W,Diode_SMD:D_SOD-123,Power,"Front USB power (UI board), blocks back-feed into the host"
 D13,B5819W,B5819W,Diode_SMD:D_SOD-123,Power,"Rear USB power, blocks back-feed into the host"
 C5,10uF 25V,,Capacitor_SMD:C_1206_3216Metric,Power,
 U1,AP63203WU,AP63203WU-7,Package_TO_SOT_SMD:TSOT-23-6,Power,"12 V (or USB 4.7 V) -> 3.3 V, 2 A sync buck"
@@ -37,15 +36,13 @@ C60,100nF,,Capacitor_SMD:C_0603_1608Metric,Power,
 L2,4.7uH,Bourns SRN4018-4R7M (C780206),Inductor_SMD:L_Bourns-SRN4018,Power,Isat > 1.5 A
 C59,22uF,,Capacitor_SMD:C_1206_3216Metric,Power,
 C70,22uF,,Capacitor_SMD:C_1206_3216Metric,Power,
-U4,ESP32-S3-MINI-1-N8,ESP32-S3-MINI-1-N8,RF_Module:ESP32-S2-MINI-1,MCU & USB,"Same land pattern as the S2-MINI-1. Antenna overhangs the core's top edge. GP1-11: plain GPIO for the UI board, any function through the GPIO matrix. Suggested: GP1/2 I2C bus 2, GP3/4 clock/reset, GP5-9 I2S (BCLK, WS, DOUT, DIN, MCLK), GP10 MIDI UART RX, GP11 LED data. Series resistors and pull-ups go on the UI board"
+U4,ESP32-S3-MINI-1-N8,ESP32-S3-MINI-1-N8,RF_Module:ESP32-S2-MINI-1,MCU & USB,"Same land pattern as the S2-MINI-1. Antenna overhangs the core's top edge. GP1-10: plain GPIO for the UI board, any function through the GPIO matrix. Suggested: GP1/2 I2C bus 2, GP3/4 clock/reset, GP5-9 I2S (BCLK, WS, DOUT, DIN, MCLK), GP10 MIDI UART RX. Series resistors and pull-ups go on the UI board"
 R95,10k,,Resistor_SMD:R_0603_1608Metric,MCU & USB,
 SW2,BOOT,C&K PTS810 SJM 250 SMTR LFS,Button_Switch_SMD:SW_SPST_PTS810,MCU & USB,Hold while powering up for ROM download mode (fallback if USB flashing breaks)
 C15,22uF,,Capacitor_SMD:C_1206_3216Metric,MCU & USB,
 C16,100nF,,Capacitor_SMD:C_0603_1608Metric,MCU & USB,
 R1,10k,,Resistor_SMD:R_0603_1608Metric,MCU & USB,
 C17,1uF,,Capacitor_SMD:C_0603_1608Metric,MCU & USB,
-R2,5.1k,,Resistor_SMD:R_0603_1608Metric,MCU & USB,Front port UFP Rd
-R3,5.1k,,Resistor_SMD:R_0603_1608Metric,MCU & USB,Front port UFP Rd
 J2,USB-C,Korean Hroparts TYPE-C-31-M-12 (C165948),Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12,MCU & USB,"Back of the core, at the board edge"
 R6,5.1k,,Resistor_SMD:R_0603_1608Metric,MCU & USB,Rear port UFP Rd
 R7,5.1k,,Resistor_SMD:R_0603_1608Metric,MCU & USB,Rear port UFP Rd
