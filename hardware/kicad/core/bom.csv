@@ -49,15 +49,10 @@ R1,10k,,Resistor_SMD:R_0603_1608Metric,MCU & USB,
 C17,1uF,,Capacitor_SMD:C_0603_1608Metric,MCU & USB,
 R2,5.1k,,Resistor_SMD:R_0603_1608Metric,MCU & USB,Front port UFP Rd
 R3,5.1k,,Resistor_SMD:R_0603_1608Metric,MCU & USB,Front port UFP Rd
-U13,USBLC6-2SC6,ST USBLC6-2SC6,Package_TO_SOT_SMD:SOT-23-6,MCU & USB,Front port ESD
 J2,USB-C,Korean Hroparts TYPE-C-31-M-12 (C165948),Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12,MCU & USB,"Back of the core, at the board edge"
 R6,5.1k,,Resistor_SMD:R_0603_1608Metric,MCU & USB,Rear port UFP Rd
 R7,5.1k,,Resistor_SMD:R_0603_1608Metric,MCU & USB,Rear port UFP Rd
-U16,USBLC6-2SC6,ST USBLC6-2SC6,Package_TO_SOT_SMD:SOT-23-6,MCU & USB,Rear port ESD
-U18,FSUSB42MUX,onsemi FSUSB42MUX (C11355),Package_SO:MSOP-10_3x3mm_P0.5mm,MCU & USB,"SEL low = rear (HSD1), high = front (HSD2)"
-C61,100nF,,Capacitor_SMD:C_0603_1608Metric,MCU & USB,
-R4,100k,,Resistor_SMD:R_0603_1608Metric,MCU & USB,Front VBUS present -> SEL ~2.5 V = front port
-R5,100k,,Resistor_SMD:R_0603_1608Metric,MCU & USB,No front VBUS -> rear port
+U16,USBLC6-2SC6,ST USBLC6-2SC6,Package_TO_SOT_SMD:SOT-23-6,MCU & USB,"ESD on the shared USB lines, at the rear port"
 U6,DAC8568ICPW,DAC8568ICPWR,Package_SO:TSSOP-16_4.4x5mm_P0.65mm,CV outputs,"C grade: 0..5 V out from the internal 2.5 V reference, powers up at zero scale. Firmware must switch the internal reference on (0x08000001). CLR tied high"
 C18,100nF,,Capacitor_SMD:C_0603_1608Metric,CV outputs,
 C19,1uF,,Capacitor_SMD:C_0603_1608Metric,CV outputs,

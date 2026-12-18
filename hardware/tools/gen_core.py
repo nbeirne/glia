@@ -122,11 +122,11 @@ def usb_c(ref, pref, at, fp, mpn, note):
     return part(ref, "USB_C_Receptacle_USB2", "USB-C", at,
                 {"A4": pref + "VBUS", "B4": pref + "VBUS", "A9": pref + "VBUS", "B9": pref + "VBUS",
                  "A1": "GND", "B1": "GND", "A12": "GND", "B12": "GND", "S1": "GND",
-                 "A5": pref + "CC1", "B5": pref + "CC2", "A6": pref + "D+", "B6": pref + "D+",
-                 "A7": pref + "D-", "B7": pref + "D-", "A8": None, "B8": None}, fp, mpn, note)
+                 "A5": pref + "CC1", "B5": pref + "CC2", "A6": "USB_D+", "B6": "USB_D+",
+                 "A7": "USB_D-", "B7": "USB_D-", "A8": None, "B8": None}, fp, mpn, note)
 
 
-S["mcu"] = dict(title="MCU: ESP32-S3, BOOT button, front + rear USB-C through a 2:1 USB switch", parts=[
+S["mcu"] = dict(title="MCU: ESP32-S3, BOOT button, front + rear USB-C on one shared USB port", parts=[
     part("U4", "ESP32-S3-MINI-1", "ESP32-S3-MINI-1-N8", (152.4, 101.6), esp_pins,
          "RF_Module:ESP32-S2-MINI-1", "ESP32-S3-MINI-1-N8",
          "Same land pattern as the S2-MINI-1. Antenna overhangs the core's top edge. "
@@ -149,26 +149,17 @@ S["mcu"] = dict(title="MCU: ESP32-S3, BOOT button, front + rear USB-C through a 
     # pull-downs are here so the UI board only carries the socket.
     R("R2", "5.1k", (254, 25.4), "USBF_CC1", "GND", note="Front port UFP Rd"),
     R("R3", "5.1k", (254, 33.02), "USBF_CC2", "GND", note="Front port UFP Rd"),
-    part("U13", "USBLC6-2SC6", "USBLC6-2SC6", (254, 50.8),
-         {"1": "USBF_D-", "6": "USBF_D-", "3": "USBF_D+", "4": "USBF_D+", "2": "GND", "5": "VBUS"},
-         "Package_TO_SOT_SMD:SOT-23-6", "ST USBLC6-2SC6", "Front port ESD"),
     # Rear USB-C on the core itself: flashing, and use outside a eurorack case.
     usb_c("J2", "USBR_", (330.2, 101.6), "Connector_USB:USB_C_Receptacle_HRO_TYPE-C-31-M-12",
           "Korean Hroparts TYPE-C-31-M-12 (C165948)", "Back of the core, at the board edge"),
     R("R6", "5.1k", (330.2, 142.24), "USBR_CC1", "GND", note="Rear port UFP Rd"),
     R("R7", "5.1k", (330.2, 149.86), "USBR_CC2", "GND", note="Rear port UFP Rd"),
     part("U16", "USBLC6-2SC6", "USBLC6-2SC6", (330.2, 167.64),
-         {"1": "USBR_D-", "6": "USBR_D-", "3": "USBR_D+", "4": "USBR_D+", "2": "GND", "5": "VBUS_R"},
-         "Package_TO_SOT_SMD:SOT-23-6", "ST USBLC6-2SC6", "Rear port ESD"),
-    # One ESP32 USB, two ports: the front port wins whenever it has VBUS.
-    part("U18", "FSUSB42", "FSUSB42MUX", (254, 101.6),
-         {"7": "USBR_D+", "6": "USBR_D-", "9": "USBF_D+", "8": "USBF_D-", "2": "USB_SEL", "10": "GND",
-          "3": "USB_D+", "4": "USB_D-", "1": "+3V3", "5": "GND"},
-         "Package_SO:MSOP-10_3x3mm_P0.5mm", "onsemi FSUSB42MUX (C11355)",
-         "SEL low = rear (HSD1), high = front (HSD2)"),
-    C("C61", "100nF", (254, 129.54), "+3V3", "GND"),
-    R("R4", "100k", (203.2, 25.4), "VBUS", "USB_SEL", note="Front VBUS present -> SEL ~2.5 V = front port"),
-    R("R5", "100k", (203.2, 33.02), "USB_SEL", "GND", note="No front VBUS -> rear port"),
+         {"1": "USB_D-", "6": "USB_D-", "3": "USB_D+", "4": "USB_D+", "2": "GND", "5": "VBUS_R"},
+         "Package_TO_SOT_SMD:SOT-23-6", "ST USBLC6-2SC6", "ESD on the shared USB lines, at the rear port"),
+    # One ESP32 USB, two connectors wired in parallel (no switch). Full-speed USB tolerates the
+    # short stub; use one cable at a time. VBUS from each port is diode-OR'd (D6/D13) so they never
+    # back-feed. U16 protects the shared D+/D- lines; the front port's UI board adds its own ESD.
 ])
 
 # ---- DAC + 8 output stages ------------------------------------------------------------------
@@ -291,7 +282,7 @@ EXL = {1: "GND", 2: "GND", 3: "CV1", 4: "CV2", 5: "CV3", 6: "CV4", 7: "CV5", 8: 
        11: "IN1", 12: "IN2", 13: "IN3", 14: "IN4", 15: "MIDIIN_4", 16: "MIDIIN_5", 17: "GND",
        18: "GP1", 19: "GP2", 20: "GP3", 21: "GP4",
        22: "I2S_MCLK", 23: "I2S_BCLK", 24: "I2S_WS", 25: "I2S_DOUT", 26: "I2S_DIN", 27: "GND",
-       28: "VBUS", 29: "USBF_D-", 30: "USBF_D+", 31: "USBF_CC1", 32: "USBF_CC2"}
+       28: "VBUS", 29: "USB_D-", 30: "USB_D+", 31: "USBF_CC1", 32: "USBF_CC2"}
 def conn_sym(name, pins, desc):
     """Connector symbol whose pin names are the signals, odd pins left, even pins right."""
     n = max(pins)

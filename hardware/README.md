@@ -26,7 +26,8 @@ screen, the USB-C socket and any I2C chips its controls need.
   rev 0.4 and get redone against this.
 * 8 CV outputs (−5..+10 V), 4 CV inputs (±10 V, 24-bit, also read as gates in
   firmware, about 2.5 V threshold), MIDI IN opto, front USB-C (via the UI board) and rear USB-C
-  (on the core, for flashing and use outside a case) through a USB switch (front wins).
+  (on the core, for flashing and use outside a case). Both ports are wired in parallel to the
+  ESP32's one USB port (no switch): use one cable at a time. Later updates go over Wi-Fi.
 * An M3 standoff hole at a fixed spot: every UI board bolts to it.
 
 **exp-bus** (shared lines only). Same 2x10 pinout on the front socket J20 (1.27 mm,
@@ -73,7 +74,7 @@ header pin 13 carries the UI board's LED return on to the first expander.
 | 15, 16 | MIDI IN ring (4), tip (5) |
 | 18–21 | GP1–GP4 (3.3 V, straight to ESP32 IO35–IO38) |
 | 22–26 | Reserved I2S: MCLK, BCLK, WS, DOUT, DIN (ESP32 IO39–IO42 via 33 Ω, DIN = IO2) |
-| 28–32 | Front USB: VBUS, D−, D+, CC1, CC2 |
+| 28–32 | Front USB: VBUS, D−, D+, CC1, CC2 (D± shared with the rear port; the core fits the CC resistors, so the UI board must not) |
 | 1, 2, 17, 27 | GND |
 
 * **Gates:** there are no dedicated gate inputs. The four CV inputs are read as gates in

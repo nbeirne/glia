@@ -27,7 +27,7 @@
     (property "Sheetfile" "mcu.kicad_sch" (at 30.48 134.25 0) (effects (font (size 1.27 1.27)) (justify left top)))
     (instances (project "core" (path "/4d1f57c9-68b3-5a39-8948-1a5e121aba42" (page "4"))))
   )
-  (text "MCU: ESP32-S3, BOOT button, front + rear USB-C through a 2:1 USB switch" (at 33.02 115.88 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid d9d7a7f0-bfb6-5650-bcf9-4a7b41bda954))
+  (text "MCU: ESP32-S3, BOOT button, front + rear USB-C on one shared USB port" (at 33.02 115.88 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid d9d7a7f0-bfb6-5650-bcf9-4a7b41bda954))
   (sheet (at 150.48 100.64) (size 81.28 33.02) (fields_autoplaced)
     (stroke (width 0.1524) (type solid)) (fill (color 0 0 0 0.0000)) (uuid 41b9654b-5723-5f73-a92b-78ea7e227a35)
     (property "Sheetname" "CV outputs" (at 150.48 99.93 0) (effects (font (size 1.27 1.27)) (justify left bottom)))
