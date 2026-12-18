@@ -58,7 +58,7 @@ B2B_Y = (B2B_P1, B2B_P1 + 2.54 * 14)
 
 # ---- core rev 0.5 (2 layers): connector positions every UI board and expander must match --------
 CORE_J20 = (10.0, 50.0)            # exp-bus socket (front), 2x10 1.27 mm, pin 1 at the top
-CORE_J21 = (10.0, 72.0)            # exl-conn socket (front), 2x20 1.27 mm, pin 1 at the top
+CORE_J21 = (10.0, 69.5)            # exl-conn socket (front), 2x16 1.27 mm, pin 1 at the top
 CORE_J22 = (5.03, 101.2)           # expander box header (back), centre of the pin field
 CORE_USB = (15.75, 92.5, 90)       # rear USB-C (back) on the right edge, mouth facing out
 CORE_H1 = (15.5, 101.8)            # M3 standoff (UI board bolts here)

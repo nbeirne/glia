@@ -2,7 +2,7 @@
   (uuid 19737e3a-41d1-5565-b382-df44a25883fd)
   (paper "A3")
   (title_block (title "CV outputs: 16-bit DAC, reference buffer, 8 x -5..+10 V output stages") (date "2026-12-18") (rev "0.5") (company "Glia")
-    (comment 1 "Glia core: ESP32-S3, 8 CV out, 4 CV in, 4 gate in, MIDI IN, USB, exp-bus + exl-conn")
+    (comment 1 "Glia core: ESP32-S3, 8 CV out, 4 CV/gate in, MIDI IN, USB, exp-bus + exl-conn")
     (comment 2 "Generated draft, not yet built or tested"))
   (lib_symbols
   (symbol "glia:+12V" (power) (pin_names (offset 0.762)) (in_bom no) (on_board no)
