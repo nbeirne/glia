@@ -34,7 +34,7 @@ LIBS = {'glia': os.path.join(KDIR, 'glia.pretty')}
 F, B = 'F', 'B'
 
 POWER_NETS = ['GND', '+12V', '-12V', '+3V3', '+5VA', '+3V3A', 'VBUS', '/Power/BUS_P1', '/Power/BUS_P10',
-              '/Power/VIN_BUCK', '/Power/BUCK_SW']
+              '/Power/VIN_BUCK', '/Power/BUCK_SW', '/Power/LED_SW', 'VLED', 'VBUS_R', 'LED_5V']
 
 
 # ---- anchors: where a footprint's "centre" is, relative to its origin --------------------------
@@ -45,10 +45,18 @@ def anchor_pad_mid(*names):
     return f
 
 
+def anchor_bbox(fp):
+    ps = [p.GetPosition() for p in fp.Pads()]
+    return pcbnew.VECTOR2I((min(p.x for p in ps) + max(p.x for p in ps)) // 2,
+                           (min(p.y for p in ps) + max(p.y for p in ps)) // 2)
+
+
 ANCHORS = {
     'SW1': anchor_pad_mid('MP'),           # encoder shaft
     'P1': lambda fp: pcbnew.VECTOR2I(0, anchor_pad_mid('1')(fp).y),   # pin column, pin 1
     'P2': lambda fp: pcbnew.VECTOR2I(0, anchor_pad_mid('1')(fp).y),
+    'J22': lambda fp: anchor_bbox(fp),     # centre of the pin field
+    'J1': lambda fp: anchor_bbox(fp),
 }
 
 def col_rows(refs, x, y0, pitch=1.6, rot=0, side=F):
@@ -75,59 +83,88 @@ CTRL_PLACE = {
     'U13': (7.6, L.USB[1] + 7.6, 90, B),   # USB ESD, between the header legs
 }
 
-# ---- core board -----------------------------------------------------------------------------------
-# Front side: one 7.6 mm strip either side of the sockets below y = 45, the full width above it.
-# Back side: the ESP32 module at the top, then the full width down to y = 45, then two strips.
-XL, XR = 4.4, 15.6               # strip centres
-C1L, C2L, C1R, C2R = 2.4, 6.3, 13.7, 17.6   # two columns of 0603s per strip
+# ---- core board (rev 0.5, 2 layers) --------------------------------------------------------------
+# Front (F, faces the UI board): DAC/ADC block at the top, exp-bus socket J20 and exl-conn J21 in
+# the centre column with the output stages in the strips either side, power-entry parts at the
+# bottom between the through-hole headers.
+# Back (B): ESP32-S3-MINI at the top (antenna over the top edge), MIDI opto, MCU/USB support, the
+# two bucks and the 5 V analog LDO, then the expander box header J22 (left), rear USB-C J2 on the
+# right edge, the M3 standoff H1 and the eurorack power header J1.
+def vcol(refs, x, y0, pitch=3.0, side=F):
+    """0603s standing vertically (rot 90) in a column."""
+    return {r: (x, y0 + k * pitch, 90, side) for k, r in enumerate(refs)}
 
 
+SL = (1.55, 3.35, 5.15)          # left strip columns (vertical 0603s)
+SR = (14.85, 16.65, 18.45)       # right strip columns
 CORE_PLACE = {
     'U4': (L.ESP[0], L.ESP[1], 0, B),
-    'J20': (L.B2B_X, L.B2B_Y[0], 0, F),
-    'J21': (L.B2B_X, L.B2B_Y[1], 0, F),
+    'J20': (L.CORE_J20[0], L.CORE_J20[1], 0, F),
+    'J21': (L.CORE_J21[0], L.CORE_J21[1], 0, F),
 
-    # ---- front, top: DAC + level shifter, ADC + its LDO
-    'U6': (4.6, 21.0, 0, F), 'U10': (15.4, 21.0, 0, F),
-    'C18': (5.0, 24.6, 0, F), 'C19': (5.0, 16.6, 0, F), 'C20': (15.0, 24.6, 0, F),
-    'U11': (5.0, 31.2, 0, F),
-    'C43': (12.1, 27.6, 90, F), 'C44': (10.5, 31.6, 90, F), 'C45': (10.5, 35.6, 90, F), 'C46': (10.5, 27.6, 90, F),
-    'U12': (15.0, 30.0, 0, F), 'C47': (15.0, 26.8, 0, F),
-    # input dividers (IN1/IN2) and ch 3/4 terminations
-    **col_rows(['R81', 'R82', 'C50', 'R83', 'R84', 'C51'], 13.7, 33.0, pitch=2.0),
-    **col_rows(['R86', 'C52', 'R88', 'C53'], 17.6, 33.0, pitch=2.0),
-    'C50': (13.7, 37.0, 180, F), 'C51': (13.7, 43.0, 180, F),   # ground pad on the left, room for its via
-    # ---- front, left strip: VREF buffer + CV5/CV6 (U7), right strip: CV1..CV4 (U8)
-    'U7': (XL, 70.0, 0, F), 'C21': (C1L, 64.0, 0, F), 'C22': (C1L, 76.0, 0, F), 'C23': (C2L, 64.0, 0, F),
-    **col_rows(['R61', 'R62', 'C34', 'R63'], C1L, 79.0),
-    **col_rows(['R71', 'R72', 'C35', 'R73'], C2L, 79.0),
-    'U8': (XR, 70.0, 0, F), 'C24': (C1R, 64.0, 0, F), 'C25': (C1R, 76.0, 0, F),
-    'C26': (XR, 61.0, 0, F), 'C27': (XR, 79.0, 0, F),
-    **col_rows(['R11', 'R12', 'C30', 'R13'], C1R, 82.0),
-    **col_rows(['R21', 'R22', 'C31', 'R23'], C2R, 82.0),
-    **col_rows(['R31', 'R32', 'C32', 'R33'], C1R, 89.0),
-    **col_rows(['R41', 'R42', 'C33', 'R43'], C2R, 89.0),
-
-    # ---- back, below the module: MIDI opto in the full-width band, ESP32 support either side
-    'U9': (10.0, 37.4, 0, B),
-    'C15': (2.0, 35.0, 90, B), 'C16': (17.8, 32.5, 0, B), 'R1': (17.8, 34.3, 0, B), 'C17': (2.0, 39.6, 90, B),
-    'R51': (17.8, 39.0, 0, B), 'C40': (17.8, 40.8, 0, B),
-    'D7': (3.0, 43.2, 0, B), 'R50': (7.2, 43.4, 0, B),
-    # back, right strip: encoder/button pull-ups, LED drivers
-    'R95': (13.7, 47.0, 0, B), 'SW2': (15.5, 61.5, 0, B),   # BOOT button (IO0 strap)
-    **col_rows(['R90', 'R91', 'R92', 'R93', 'R94'], 17.6, 47.0, side=B),
-    'R55': (13.7, 57.0, 0, B),   # LED data series resistor
-    # back, left strip: 3.3 V buck and the analog 5 V regulator
-    'D5': (4.6, 48.0, 0, B), 'D6': (4.6, 51.0, 0, B), 'C5': (4.6, 54.0, 0, B),
-    'U1': (4.6, 57.6, 0, B), 'C6': (4.6, 60.4, 0, B), 'L1': (4.6, 64.4, 0, B),
-    'C7': (4.6, 68.6, 0, B), 'C8': (4.6, 71.4, 0, B),
-    'U3': (4.6, 76.6, 0, B), 'C12': (4.6, 80.4, 0, B), 'C13': (4.6, 82.4, 0, B), 'C14': (4.6, 84.4, 0, B),
-    # back, bottom: bus power header (right) with its steering diodes and bulk caps, expander header (left)
-    'J1': (16.6, 101.0, 0, B),
-    'D1': (15.2, 87.0, 0, B), 'D2': (15.2, 90.0, 0, B), 'D3': (15.2, 93.0, 0, B), 'D4': (15.2, 96.0, 0, B),
-    'C1': (15.2, 73.5, 0, B), 'C2': (15.2, 76.5, 0, B), 'C3': (15.2, 79.2, 0, B), 'C4': (15.2, 81.0, 0, B),
-    'J22': (5.8, 95.0, 0, B),
+    # ---- front, top block: DAC + level shifter, ADC + LDO, input dividers
+    'U6': (4.9, 19.6, 0, F), 'C19': (4.9, 16.4, 0, F), 'C18': (4.9, 23.2, 0, F),
+    'U10': (15.1, 19.6, 0, F), 'C20': (15.1, 23.2, 0, F),
+    'U11': (4.9, 29.0, 0, F),
+    'C43': (10.4, 26.0, 90, F), 'C44': (10.4, 29.0, 90, F), 'C45': (10.4, 32.0, 90, F),
+    'U12': (14.6, 27.2, 0, F), 'C47': (18.3, 27.2, 90, F), 'C46': (14.6, 31.0, 0, F),
 }
+# input dividers: four channels, 3 vertical 0603s each (100k, 10k, 1 nF)
+INPUT_COLS = {'R81': (1.55, 36.6), 'R82': (3.35, 36.6), 'C50': (5.15, 36.6),
+              'R83': (1.55, 40.2), 'R84': (3.35, 40.2), 'C51': (5.15, 40.2),
+              'R85': (14.85, 36.6), 'R86': (16.65, 36.6), 'C52': (18.45, 36.6),
+              'R87': (14.85, 40.2), 'R88': (16.65, 40.2), 'C53': (18.45, 40.2)}
+CORE_PLACE.update({r: (x, y, 90, F) for r, (x, y) in INPUT_COLS.items()})
+
+CORE_PLACE.update({
+    # ---- front, left strip: U7 (VREF buffer, CV5-7), U17 (CV8) and their resistors
+    'U7': (3.35, 47.6, 90, F), 'C21': (1.55, 53.2, 90, F), 'C22': (3.35, 53.2, 90, F), 'C23': (5.15, 53.2, 90, F),
+    **vcol(['R61', 'R62', 'C34', 'R63'], SL[0], 57.2), **vcol(['R71', 'R72', 'C35', 'R73'], SL[1], 57.2),
+    **vcol(['R101', 'R102', 'C36', 'R103'], SL[2], 57.2),
+    'U17': (3.35, 71.8, 90, F), 'C62': (1.55, 76.4, 90, F), 'C63': (5.15, 76.4, 90, F),
+    **vcol(['R111', 'R112', 'C37'], SL[1], 76.4),
+    'R113': (SL[0], 79.4, 90, F),
+    # ---- front, right strip: U8 (CV1-4) and its resistors, bulk rail caps
+    'U8': (16.65, 47.6, 90, F), 'C24': (SR[0], 53.2, 90, F), 'C25': (SR[1], 53.2, 90, F),
+    **vcol(['R11', 'R12', 'C30', 'R13'], SR[0], 57.2), **vcol(['R21', 'R22', 'C31', 'R23'], SR[1], 57.2),
+    **vcol(['R31', 'R32', 'C32', 'R33'], SR[2], 57.2),
+    **vcol(['R41', 'R42', 'C33', 'R43'], SR[1], 70.4),
+    'C26': (14.9, 72.6, 90, F), 'C27': (18.3, 72.6, 90, F),
+    # ---- front, bottom: rear-USB ESD + CC, rail decoupling and steering diodes between J22's pins and H1/J1
+    'R6': (8.9, 87.6, 90, F), 'R7': (11.1, 87.6, 90, F),
+    'U16': (10.0, 92.0, 90, F),
+    'C3': (8.9, 96.4, 90, F), 'C4': (11.1, 96.4, 90, F),
+    'C1': (8.7, 100.8, 90, F), 'C2': (10.8, 100.8, 90, F),
+    'D1': (8.9, 106.6, 90, F), 'D2': (11.2, 106.6, 90, F), 'D3': (8.9, 112.6, 90, F), 'D4': (11.2, 112.6, 90, F),
+
+    # ---- back, under the module: MIDI opto and ESP32 support
+    'U9': (10.0, 37.6, 0, B),
+    'C15': (2.2, 35.2, 90, B), 'C17': (2.2, 40.2, 90, B),
+    'C16': (17.8, 33.2, 0, B), 'R1': (17.8, 35.0, 0, B), 'R51': (17.8, 38.6, 0, B), 'C40': (17.8, 40.4, 0, B),
+    'D7': (5.0, 43.4, 0, B), 'R50': (10.0, 43.4, 0, B), 'R95': (14.6, 43.4, 0, B),
+    # ---- back, MCU/USB band
+    'U13': (3.4, 47.4, 0, B), 'R2': (2.0, 50.8, 0, B), 'R3': (5.0, 52.6, 0, B),
+    'U18': (10.0, 47.4, 0, B), 'R4': (8.8, 50.8, 0, B), 'R5': (11.8, 50.8, 0, B),
+    **col_rows(['R90', 'R91', 'R92', 'R93', 'R94'], 17.6, 46.0, pitch=1.8, side=B),
+    'Q1': (2.4, 56.0, 90, B), 'Q2': (5.4, 56.0, 90, B),
+    'R96': (8.6, 54.2, 0, B), 'R97': (8.6, 56.0, 0, B), 'R98': (8.6, 57.8, 0, B), 'R99': (8.6, 59.6, 0, B),
+    'R120': (12.4, 54.2, 0, B), 'R121': (12.4, 56.0, 0, B), 'R122': (12.4, 57.8, 0, B), 'R123': (12.4, 59.6, 0, B),
+    'SW2': (16.4, 57.4, 90, B),
+    'U19': (3.0, 61.6, 0, B), 'C71': (6.4, 61.6, 90, B), 'R55': (9.4, 61.6, 0, B), 'R56': (13.0, 61.6, 0, B),
+    'R57': (16.4, 62.4, 0, B),
+    # ---- back, power: 3.3 V buck (left), LED 5 V buck + analog 5 V LDO (right)
+    'D5': (3.4, 65.4, 0, B), 'D6': (3.4, 67.8, 0, B), 'D13': (3.4, 70.2, 0, B),
+    'C5': (3.4, 73.0, 0, B), 'U1': (3.4, 76.0, 0, B), 'C6': (7.2, 76.0, 90, B),
+    'L1': (3.4, 80.2, 0, B), 'C7': (7.9, 80.6, 90, B), 'C8': (7.9, 72.6, 90, B),
+    'C58': (11.8, 65.4, 0, B), 'U14': (11.8, 68.6, 0, B), 'C60': (15.0, 68.6, 90, B),
+    'L2': (11.8, 73.0, 0, B), 'C59': (15.6, 73.4, 90, B), 'C70': (18.2, 73.4, 90, B),
+    'U3': (12.6, 79.4, 0, B), 'C12': (17.0, 66.0, 90, B), 'C13': (16.6, 79.8, 90, B), 'C14': (18.6, 79.8, 90, B),
+    # ---- back, bottom: connectors and the standoff
+    'J22': (L.CORE_J22[0], L.CORE_J22[1], 0, B),
+    'J2': (L.CORE_USB[0], L.CORE_USB[1], L.CORE_USB[2], B),
+    'H1': (L.CORE_H1[0], L.CORE_H1[1], 0, B),
+    'J1': (L.CORE_J1[0], L.CORE_J1[1], 0, B),
+})
 
 BOARDS = {
     'ctrl': dict(out='glia-ctrl', place=CTRL_PLACE, copper=2, outline=(L.BX0, L.CTRL_Y0, L.BX1, L.CTRL_Y1)),
@@ -139,7 +176,7 @@ def cu_layers(n):
     return [pcbnew.F_Cu, pcbnew.B_Cu] if n == 2 else [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu]
 
 
-def dsn_power_class(path, copper):
+def dsn_power_class(path, copper, pour_gnd=False):
     """Move the power nets into the DSN 'Power' class so Freerouting routes them wider."""
     s = open(path).read()
     present = set(re.findall(r'\(net\s+("[^"]*"|\S+)', s))
@@ -152,8 +189,9 @@ def dsn_power_class(path, copper):
     s = s[:m.start(1)] + names + s[m.end(1):]
     # 4 layers: ground is not routed (fan-out vias reach the In1 plane): keep only one GND pin in
     # the netlist so Freerouting has nothing to connect, and fix the fan-out wires and vias in place.
-    pw = [n for n in nets if not (copper == 4 and n == 'GND')]
-    if copper == 4:
+    pour_gnd = pour_gnd or copper == 4
+    pw = [n for n in nets if not (pour_gnd and n == 'GND')]
+    if pour_gnd:
         m = re.search(r'\(net GND\s*\(pins\s+(\S+)[^)]*\)', s)
         if m:
             s = s[:m.start()] + '(net GND\n      (pins ' + m.group(1) + ')' + s[m.end():]
@@ -350,7 +388,7 @@ def build(name, netfile, ses=None):
         zone(board, gnd, pcbnew.In1_Cu, outline, name='GND_In1')
     fanout_gnd(board, gnd, cfg['outline'])
     if ses:
-        import_ses(board, ses, netinfo, skip_nets=('GND',) if copper == 4 else ())
+        import_ses(board, ses, netinfo, skip_nets=('GND',) if copper == 4 or cfg.get('pour_gnd') else ())
     return board
 
 
@@ -384,10 +422,10 @@ def main(name, netfile, ses=None):
                 b.Remove(v)
             else:
                 kept.append(v)
-        finish(b, skip=('GND',) if cfg['copper'] == 4 else ())
+        finish(b, skip=('GND',) if cfg['copper'] == 4 or cfg.get('pour_gnd') else ())
     dsn = os.path.splitext(out)[0] + '.dsn'
     pcbnew.ExportSpecctraDSN(b, dsn)
-    dsn_power_class(dsn, cfg['copper'])
+    dsn_power_class(dsn, cfg['copper'], cfg.get('pour_gnd', False))
     print('exported', dsn)
     if ses:
         add_ground_pours(b, cfg['outline'], cfg['copper'])

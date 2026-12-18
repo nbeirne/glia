@@ -3,7 +3,8 @@
 
     python3 tools/export_fab.py
 
-Writes fab/core/ (4-layer core board, JLCPCB assembly on both sides), fab/ctrl/ (2-layer CTRL
+Writes fab/core/ (2-layer core board rev 0.5, JLCPCB assembly on both sides, two BOM variants:
+'lite' = TL07xH op-amps + 1% resistors, 'hq' = OPA4172/OPA2172 + 0.1% resistors, same PCB), fab/ctrl/ (2-layer CTRL
 board, bare PCB, hand-assembled) and fab/panel/ (front panel, bare PCB).
 Needs kicad-cli (KiCad 7 or newer) on the PATH.
 """
@@ -55,7 +56,28 @@ LCSC = {
     ('74HCT125PW', 'TSSOP-14'): 'C131316',
     ('OPA4172', 'SOIC-14'): 'C2057383',
     ('H11L1M', 'SMDIP-6'): 'C899473',  # onsemi H11L1SM
+    ('15k 1%', 'R_0603'): 'C22809',    # basic
+    ('30k 1%', 'R_0603'): 'C22984',    # basic
+    ('22k', 'R_0603'): 'C31850',       # basic
+    ('22uF', 'C_1206'): 'C12891',      # basic
+    ('4.7uH', 'L_Bourns-SRN4018'): 'C780206',
+    ('MUN5211DW1T1G', 'SOT-363'): 'C152507',
+    ('USBLC6-2SC6', 'SOT-23-6'): 'C7519',
+    ('FSUSB42MUX', 'MSOP-10'): 'C11355',
+    ('USB-C', 'USB_C_Receptacle_HRO_TYPE-C-31-M-12'): 'C165948',
+    ('exp-bus UI', 'PinSocket_2x10_P1.27mm'): 'C3975136',
+    ('exl-conn', 'PinSocket_2x20_P1.27mm'): 'C3975146',
+    ('AP63205WU', 'TSOT-23-6'): '',
+    ('74AHCT1G125', 'SOT-353'): '',
+    ('TL074H', 'TSSOP-14'): '', ('TL072H', 'VSSOP-8'): '',
+    ('OPA4172', 'TSSOP-14'): '', ('OPA2172', 'VSSOP-8'): '',
 }
+# Same PCB, two parts lists. 'lite' is what the schematic says; 'hq' swaps these values.
+VARIANTS = {
+    'lite': {},
+    'hq': {'15k 1%': '15k 0.1%', '30k 1%': '30k 0.1%', 'TL074H': 'OPA4172', 'TL072H': 'OPA2172'},
+}
+DNP = {'R56', 'H1'}
 MPN = {
     '15k 0.1%': 'PTFR0603B15K0P9', '30k 0.1%': 'PTFR0603B30K0P9',
     '3.9uH': 'Bourns SRN4018-3R9M', 'H11L1M': 'onsemi H11L1SM', 'L78L05': 'ST L78L05ACUTR',
@@ -64,12 +86,15 @@ MPN = {
     'ADS131M04IPW': 'TI ADS131M04IPWR', 'ESP32-S3-MINI-1-N8': 'Espressif ESP32-S3-MINI-1-N8',
     '220pF C0G': 'Samsung CL10C221JB8NNNC', '1nF C0G': 'Samsung CL10C102JB8NNNC',
     'BOOT': 'C&K PTS810 SJM 250 SMTR LFS',
+    'AP63205WU': 'Diodes AP63205WU-7', '74AHCT1G125': 'Nexperia 74AHCT1G125GW',
+    'TL074H': 'TI TL074HIPWR', 'TL072H': 'TI TL072HIDGKR',
+    'OPA2172': 'TI OPA2172IDGKR',
 }
+MPN_HQ = {'OPA4172': 'TI OPA4172IPWR'}
 # Core board: through-hole parts soldered by hand after assembly.
 HAND_CORE = {
     'J1': '2x5 pin header, 2.54 mm, unshrouded (power is reverse-safe)',
-    'J20': '1x14 female socket, 2.54 mm, 8.5 mm tall', 'J21': '1x14 female socket, 2.54 mm, 8.5 mm tall',
-    'J22': '2x9 pin header, 2.54 mm (expander bus; fit only when needed)',
+    'J22': '2x10 IDC box header, 2.54 mm, keyed (exp-bus to expanders; fit only when needed)',
 }
 # UI board: no assembly service, everything is hand-soldered.
 CTRL_PARTS = {
@@ -122,13 +147,14 @@ def lcsc_for(value, fp):
 
 def core_board():
     out = os.path.join(FAB, 'core')
-    os.makedirs(out, exist_ok=True)
+    shutil.rmtree(out, ignore_errors=True)
+    os.makedirs(out)
     pcb = os.path.join(HW, 'kicad', 'glia-core.kicad_pcb')
-    gerbers(pcb, out, ['F.Cu', 'In1.Cu', 'In2.Cu', 'B.Cu', 'F.Mask', 'B.Mask', 'F.Paste', 'B.Paste',
+    gerbers(pcb, out, ['F.Cu', 'B.Cu', 'F.Mask', 'B.Mask', 'F.Paste', 'B.Paste',
                        'F.Silkscreen', 'B.Silkscreen', 'Edge.Cuts'], 'glia-core')
-    # parts list from the schematic netlist
-    net = os.path.join(out, 'glia.net')
-    run('kicad-cli', 'sch', 'export', 'netlist', '-o', net, os.path.join(HW, 'kicad', 'glia-r04.kicad_sch'))
+    # parts list from the core schematic netlist
+    net = os.path.join(out, 'core.net')
+    run('kicad-cli', 'sch', 'export', 'netlist', '-o', net, os.path.join(HW, 'kicad', 'core', 'core.kicad_sch'))
     s = open(net).read()
     os.remove(net)
     comps = []
@@ -136,30 +162,33 @@ def core_board():
         fp = re.search(r'\(footprint "([^"]*)"', m.group(3))
         if fp:
             comps.append((m.group(1), m.group(2), fp.group(1)))
-    groups = {}
-    missing = []
     import pcbnew
     on_board = {f.GetReference() for f in pcbnew.LoadBoard(pcb).GetFootprints()}
-    for ref, value, fp in comps:
-        if ref in HAND_CORE or ref not in on_board:
-            continue
-        c = lcsc_for(value, fp)
-        if c is None and value not in MPN:
-            missing.append(ref)
-        groups.setdefault((value, fpkey(fp), c or ''), []).append(ref)
-    if missing:
-        raise SystemExit('no LCSC mapping for ' + ', '.join(missing))
     nat = lambda r: (re.sub(r'\d', '', r), int(re.sub(r'\D', '', r) or 0))
-    with open(os.path.join(out, 'glia-core-bom-jlcpcb.csv'), 'w', newline='') as f:
-        w = csv.writer(f)
-        w.writerow(['Comment', 'Designator', 'Footprint', 'LCSC Part #', 'MPN'])
-        for (value, fp, c), refs in sorted(groups.items(), key=lambda kv: nat(sorted(kv[1], key=nat)[0])):
-            w.writerow([value, ','.join(sorted(refs, key=nat)), fp, c, MPN.get(value, '')])
+    for variant, swap in VARIANTS.items():
+        groups, missing = {}, []
+        for ref, value, fp in comps:
+            if ref in HAND_CORE or ref in DNP or ref not in on_board:
+                continue
+            value = swap.get(value, value)
+            c = lcsc_for(value, fp)
+            if c is None and value not in MPN and value not in MPN_HQ:
+                missing.append(ref)
+            groups.setdefault((value, fpkey(fp), c or ''), []).append(ref)
+        if missing:
+            raise SystemExit('no LCSC mapping for ' + ', '.join(missing))
+        with open(os.path.join(out, f'glia-core-bom-jlcpcb-{variant}.csv'), 'w', newline='') as f:
+            w = csv.writer(f)
+            w.writerow(['Comment', 'Designator', 'Footprint', 'LCSC Part #', 'MPN'])
+            for (value, fp, c), refs in sorted(groups.items(), key=lambda kv: nat(sorted(kv[1], key=nat)[0])):
+                mpn = MPN_HQ.get(value) if variant == 'hq' and value in MPN_HQ else MPN.get(value, '')
+                w.writerow([value, ','.join(sorted(refs, key=nat)), fp, c, mpn])
     with open(os.path.join(out, 'glia-core-hand-solder.csv'), 'w', newline='') as f:
         w = csv.writer(f)
         w.writerow(['Designator', 'Part'])
         for ref in sorted(HAND_CORE, key=nat):
             w.writerow([ref, HAND_CORE[ref]])
+        w.writerow(['R56', '0R 0603, do not fit (only behind a UI board with no LEDs and no LED link)'])
     # placement (CPL) in JLCPCB's column format
     pos = os.path.join(out, 'pos.csv')
     run('kicad-cli', 'pcb', 'export', 'pos', '--format', 'csv', '--units', 'mm', '--side', 'both', '-o', pos, pcb)
@@ -169,7 +198,7 @@ def core_board():
         w = csv.writer(f)
         w.writerow(['Designator', 'Mid X', 'Mid Y', 'Layer', 'Rotation'])
         for r in sorted(rows, key=lambda r: nat(r['Ref'])):
-            if r['Ref'] in HAND_CORE:
+            if r['Ref'] in HAND_CORE or r['Ref'] in DNP:
                 continue
             w.writerow([r['Ref'], r['PosX'] + 'mm', r['PosY'] + 'mm',
                         'Top' if r['Side'] == 'top' else 'Bottom', r['Rot']])

@@ -9,9 +9,11 @@
 # in two passes: the second pass starts from the first one's result.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-NET=$(mktemp --suffix .net)
-kicad-cli sch export netlist -o "$NET" kicad/glia-r04.kicad_sch >/dev/null
+NET_R04=$(mktemp --suffix .net); NET_CORE=$(mktemp --suffix .net)
+kicad-cli sch export netlist -o "$NET_R04" kicad/glia-r04.kicad_sch >/dev/null      # CTRL (rev 0.4)
+kicad-cli sch export netlist -o "$NET_CORE" kicad/core/core.kicad_sch >/dev/null    # core (rev 0.5)
 for B in ctrl core; do
+  if [[ $B == core ]]; then NET=$NET_CORE; else NET=$NET_R04; fi
   SES=kicad/routing/glia-$B.ses
   if [[ "${1:-}" == "--reroute" ]]; then
     JAR=${FREEROUTING_JAR:?set FREEROUTING_JAR to freerouting-2.0.1.jar}
@@ -25,4 +27,4 @@ for B in ctrl core; do
 done
 python3 tools/gen_panel.py
 python3 tools/export_fab.py
-rm -f "$NET"
+rm -f "$NET_R04" "$NET_CORE"

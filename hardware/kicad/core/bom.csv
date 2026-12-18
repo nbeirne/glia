@@ -63,48 +63,48 @@ C18,100nF,,Capacitor_SMD:C_0603_1608Metric,CV outputs,
 C19,1uF,,Capacitor_SMD:C_0603_1608Metric,CV outputs,
 U10,74HCT125PW,"74HCT125PW,118",Package_SO:TSSOP-14_4.4x5mm_P0.65mm,CV outputs,"Level shift: the DAC8568 logic runs from AVDD = 5 V, the ESP32 drives 3.3 V"
 C20,100nF,,Capacitor_SMD:C_0603_1608Metric,CV outputs,
-U7,OPA4172,OPA4172IDR,Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,CV outputs,A: 2.5 V reference buffer for the output offset. B/C/D: CV5/CV6/CV7
+U7,TL074H,"TL074HIPWR (TI, verify LCSC stock)",Package_SO:TSSOP-14_4.4x5mm_P0.65mm,CV outputs,A: 2.5 V reference buffer for the output offset. B/C/D: CV5/CV6/CV7
 C21,100nF,,Capacitor_SMD:C_0603_1608Metric,CV outputs,
 C22,100nF,,Capacitor_SMD:C_0603_1608Metric,CV outputs,
 C23,1uF,,Capacitor_SMD:C_0603_1608Metric,CV outputs,"Optional, check stability; fit 0R+1uF"
-U8,OPA4172,OPA4172IDR,Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,CV outputs,CV1..CV4
+U8,TL074H,"TL074HIPWR (TI, verify LCSC stock)",Package_SO:TSSOP-14_4.4x5mm_P0.65mm,CV outputs,CV1..CV4
 C24,100nF,,Capacitor_SMD:C_0603_1608Metric,CV outputs,
 C25,100nF,,Capacitor_SMD:C_0603_1608Metric,CV outputs,
 C26,10uF 25V,,Capacitor_SMD:C_1206_3216Metric,CV outputs,
 C27,10uF 25V,,Capacitor_SMD:C_1206_3216Metric,CV outputs,
-U17,OPA2172,OPA2172IDR (C545167),Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,CV outputs,"A: CV8. B: spare, grounded follower"
+U17,TL072H,"TL072HIDGKR (TI, verify LCSC stock)",Package_SO:VSSOP-8_3.0x3.0mm_P0.65mm,CV outputs,"A: CV8. B: spare, grounded follower"
 C62,100nF,,Capacitor_SMD:C_0603_1608Metric,CV outputs,
 C63,100nF,,Capacitor_SMD:C_0603_1608Metric,CV outputs,
-R11,15k 0.1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Ro, sets -5 V offset"
-R12,30k 0.1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rf, sensed after Riso so the jack voltage is load independent"
+R11,15k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Ro, sets -5 V offset"
+R12,30k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rf, sensed after Riso so the jack voltage is load independent"
 C30,220pF C0G,,Capacitor_SMD:C_0603_1608Metric,CV outputs,"Cf, inner feedback for stability with Riso"
 R13,1k,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Riso, short-circuit / cable capacitance isolation. CVn goes to the exl-conn"
-R21,15k 0.1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Ro, sets -5 V offset"
-R22,30k 0.1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rf, sensed after Riso so the jack voltage is load independent"
+R21,15k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Ro, sets -5 V offset"
+R22,30k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rf, sensed after Riso so the jack voltage is load independent"
 C31,220pF C0G,,Capacitor_SMD:C_0603_1608Metric,CV outputs,"Cf, inner feedback for stability with Riso"
 R23,1k,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Riso, short-circuit / cable capacitance isolation. CVn goes to the exl-conn"
-R31,15k 0.1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Ro, sets -5 V offset"
-R32,30k 0.1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rf, sensed after Riso so the jack voltage is load independent"
+R31,15k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Ro, sets -5 V offset"
+R32,30k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rf, sensed after Riso so the jack voltage is load independent"
 C32,220pF C0G,,Capacitor_SMD:C_0603_1608Metric,CV outputs,"Cf, inner feedback for stability with Riso"
 R33,1k,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Riso, short-circuit / cable capacitance isolation. CVn goes to the exl-conn"
-R41,15k 0.1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Ro, sets -5 V offset"
-R42,30k 0.1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rf, sensed after Riso so the jack voltage is load independent"
+R41,15k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Ro, sets -5 V offset"
+R42,30k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rf, sensed after Riso so the jack voltage is load independent"
 C33,220pF C0G,,Capacitor_SMD:C_0603_1608Metric,CV outputs,"Cf, inner feedback for stability with Riso"
 R43,1k,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Riso, short-circuit / cable capacitance isolation. CVn goes to the exl-conn"
-R61,15k 0.1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Ro, sets -5 V offset"
-R62,30k 0.1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rf, sensed after Riso so the jack voltage is load independent"
+R61,15k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Ro, sets -5 V offset"
+R62,30k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rf, sensed after Riso so the jack voltage is load independent"
 C34,220pF C0G,,Capacitor_SMD:C_0603_1608Metric,CV outputs,"Cf, inner feedback for stability with Riso"
 R63,1k,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Riso, short-circuit / cable capacitance isolation. CVn goes to the exl-conn"
-R71,15k 0.1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Ro, sets -5 V offset"
-R72,30k 0.1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rf, sensed after Riso so the jack voltage is load independent"
+R71,15k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Ro, sets -5 V offset"
+R72,30k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rf, sensed after Riso so the jack voltage is load independent"
 C35,220pF C0G,,Capacitor_SMD:C_0603_1608Metric,CV outputs,"Cf, inner feedback for stability with Riso"
 R73,1k,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Riso, short-circuit / cable capacitance isolation. CVn goes to the exl-conn"
-R101,15k 0.1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Ro, sets -5 V offset"
-R102,30k 0.1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rf, sensed after Riso so the jack voltage is load independent"
+R101,15k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Ro, sets -5 V offset"
+R102,30k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rf, sensed after Riso so the jack voltage is load independent"
 C36,220pF C0G,,Capacitor_SMD:C_0603_1608Metric,CV outputs,"Cf, inner feedback for stability with Riso"
 R103,1k,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Riso, short-circuit / cable capacitance isolation. CVn goes to the exl-conn"
-R111,15k 0.1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Ro, sets -5 V offset"
-R112,30k 0.1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rf, sensed after Riso so the jack voltage is load independent"
+R111,15k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Ro, sets -5 V offset"
+R112,30k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rf, sensed after Riso so the jack voltage is load independent"
 C37,220pF C0G,,Capacitor_SMD:C_0603_1608Metric,CV outputs,"Cf, inner feedback for stability with Riso"
 R113,1k,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Riso, short-circuit / cable capacitance isolation. CVn goes to the exl-conn"
 U11,ADS131M04IPW,ADS131M04IPWR,Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm,CV + gate inputs,"4 simultaneous channels, +-1.2 V input range. CLKIN 8.192 MHz from the ESP32"
