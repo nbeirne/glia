@@ -103,7 +103,7 @@ CORE_PLACE = {
     'J21': (L.CORE_J21[0], L.CORE_J21[1], 0, F),
 
     # ---- front, top block: DAC + level shifter, ADC + LDO, input dividers
-    'U6': (4.9, 19.6, 0, F), 'C19': (4.9, 16.4, 0, F), 'C18': (4.9, 23.2, 0, F),
+    'U6': (4.9, 19.6, 0, F), 'C19': (10.0, 18.0, 90, F), 'C18': (4.9, 23.2, 0, F),
     'U10': (15.1, 19.6, 0, F), 'C20': (15.1, 23.2, 0, F),
     'U11': (4.9, 29.0, 0, F),
     'C43': (10.4, 26.0, 90, F), 'C44': (10.4, 29.0, 90, F), 'C45': (10.4, 32.0, 90, F),
@@ -121,20 +121,20 @@ CORE_PLACE.update({
     'U7': (3.35, 47.6, 90, F), 'C21': (1.55, 53.2, 90, F), 'C22': (3.35, 53.2, 90, F), 'C23': (5.15, 53.2, 90, F),
     **vcol(['R61', 'R62', 'C34', 'R63'], SL[0], 57.2), **vcol(['R71', 'R72', 'C35', 'R73'], SL[1], 57.2),
     **vcol(['R101', 'R102', 'C36', 'R103'], SL[2], 57.2),
-    'U17': (3.35, 71.8, 90, F), 'C62': (1.55, 76.4, 90, F), 'C63': (5.15, 76.4, 90, F),
-    **vcol(['R111', 'R112', 'C37'], SL[1], 76.4),
-    'R113': (SL[0], 79.4, 90, F),
+    'U17': (3.35, 71.8, 90, F), 'C62': (1.55, 77.2, 90, F), 'C63': (5.15, 77.2, 90, F),
+    **vcol(['R111', 'R112', 'C37'], SL[1], 77.2),
+    'R113': (SL[0], 80.2, 90, F),
     # ---- front, right strip: U8 (CV1-4) and its resistors, bulk rail caps
     'U8': (16.65, 47.6, 90, F), 'C24': (SR[0], 53.2, 90, F), 'C25': (SR[1], 53.2, 90, F),
     **vcol(['R11', 'R12', 'C30', 'R13'], SR[0], 57.2), **vcol(['R21', 'R22', 'C31', 'R23'], SR[1], 57.2),
     **vcol(['R31', 'R32', 'C32', 'R33'], SR[2], 57.2),
     **vcol(['R41', 'R42', 'C33', 'R43'], SR[1], 70.4),
-    'C26': (14.9, 72.6, 90, F), 'C27': (18.3, 72.6, 90, F),
+    'C26': (16.3, 82.4, 0, F), 'C27': (16.3, 85.0, 0, F),
     # ---- front, bottom: rear-USB ESD + CC, rail decoupling and steering diodes between J22's pins and H1/J1
-    'R6': (8.9, 87.6, 90, F), 'R7': (11.1, 87.6, 90, F),
+    'R6': (8.9, 86.6, 90, F), 'R7': (10.7, 86.6, 90, F),
     'U16': (10.0, 92.0, 90, F),
     'C3': (8.9, 96.4, 90, F), 'C4': (11.1, 96.4, 90, F),
-    'C1': (8.7, 100.8, 90, F), 'C2': (10.8, 100.8, 90, F),
+    'C1': (8.4, 100.8, 90, F), 'C2': (10.75, 100.8, 90, F),
     'D1': (8.9, 106.6, 90, F), 'D2': (11.2, 106.6, 90, F), 'D3': (8.9, 112.6, 90, F), 'D4': (11.2, 112.6, 90, F),
 
     # ---- back, under the module: MIDI opto and ESP32 support
@@ -143,7 +143,7 @@ CORE_PLACE.update({
     'C16': (17.8, 33.2, 0, B), 'R1': (17.8, 35.0, 0, B), 'R51': (17.8, 38.6, 0, B), 'C40': (17.8, 40.4, 0, B),
     'D7': (5.0, 43.4, 0, B), 'R50': (10.0, 43.4, 0, B), 'R95': (14.6, 43.4, 0, B),
     # ---- back, MCU/USB band
-    'U13': (3.4, 47.4, 0, B), 'R2': (2.0, 50.8, 0, B), 'R3': (5.0, 52.6, 0, B),
+    'U13': (3.4, 47.4, 0, B), 'R2': (2.3, 50.8, 0, B), 'R3': (5.0, 52.6, 0, B),
     'U18': (10.0, 47.4, 0, B), 'R4': (8.8, 50.8, 0, B), 'R5': (11.8, 50.8, 0, B),
     **col_rows(['R90', 'R91', 'R92', 'R93', 'R94'], 17.6, 46.0, pitch=1.8, side=B),
     'Q1': (2.4, 56.0, 90, B), 'Q2': (5.4, 56.0, 90, B),
@@ -155,7 +155,7 @@ CORE_PLACE.update({
     # ---- back, power: 3.3 V buck (left), LED 5 V buck + analog 5 V LDO (right)
     'D5': (3.4, 65.4, 0, B), 'D6': (3.4, 67.8, 0, B), 'D13': (3.4, 70.2, 0, B),
     'C5': (3.4, 73.0, 0, B), 'U1': (3.4, 76.0, 0, B), 'C6': (7.2, 76.0, 90, B),
-    'L1': (3.4, 80.2, 0, B), 'C7': (7.9, 80.6, 90, B), 'C8': (7.9, 72.6, 90, B),
+    'L1': (3.4, 80.2, 0, B), 'C7': (7.9, 80.6, 90, B), 'C8': (7.9, 69.6, 90, B),
     'C58': (11.8, 65.4, 0, B), 'U14': (11.8, 68.6, 0, B), 'C60': (15.0, 68.6, 90, B),
     'L2': (11.8, 73.0, 0, B), 'C59': (15.6, 73.4, 90, B), 'C70': (18.2, 73.4, 90, B),
     'U3': (12.6, 79.4, 0, B), 'C12': (17.0, 66.0, 90, B), 'C13': (16.6, 79.8, 90, B), 'C14': (18.6, 79.8, 90, B),
@@ -168,7 +168,7 @@ CORE_PLACE.update({
 
 BOARDS = {
     'ctrl': dict(out='glia-ctrl', place=CTRL_PLACE, copper=2, outline=(L.BX0, L.CTRL_Y0, L.BX1, L.CTRL_Y1)),
-    'core': dict(out='glia-core', place=CORE_PLACE, copper=4, outline=(L.BX0, L.CORE_Y0, L.BX1, L.CORE_Y1)),
+    'core': dict(out='glia-core', place=CORE_PLACE, copper=4, pour_gnd=True, in1_signal=True, outline=(L.BX0, L.CORE_Y0, L.BX1, L.CORE_Y1)),
 }
 
 
@@ -383,7 +383,7 @@ def build(name, netfile, ses=None):
                 [(bx0, by0), (bx0 + k, by0), (bx0 + k, by1), (bx0, by1)],
                 [(bx1 - k, by0), (bx1, by0), (bx1, by1), (bx1 - k, by1)]):
         zone(board, None, None, pts, keepout=True, ko_pour=False, layers=CU)
-    if copper == 4:
+    if copper == 4 and not cfg.get('in1_signal'):
         board.SetLayerType(pcbnew.In1_Cu, pcbnew.LT_POWER)
         zone(board, gnd, pcbnew.In1_Cu, outline, name='GND_In1')
     fanout_gnd(board, gnd, cfg['outline'])
@@ -392,12 +392,12 @@ def build(name, netfile, ses=None):
     return board
 
 
-def add_ground_pours(board, outline, copper):
+def add_ground_pours(board, outline, copper, in1_signal=False):
     gnd = board.FindNet('GND')
     bx0, by0, bx1, by1 = outline
     pts = [(bx0, by0), (bx1, by0), (bx1, by1), (bx0, by1)]
     for layer in cu_layers(copper):
-        if layer != pcbnew.In1_Cu:
+        if layer != pcbnew.In1_Cu or in1_signal:
             zone(board, gnd, layer, pts, name='GND_' + board.GetLayerName(layer).split('.')[0])
     for fp in board.GetFootprints():
         if fp.GetReference() in ('J1', 'J22', 'SW1', 'J20', 'J21', 'J3'):
@@ -428,7 +428,7 @@ def main(name, netfile, ses=None):
     dsn_power_class(dsn, cfg['copper'], cfg.get('pour_gnd', False))
     print('exported', dsn)
     if ses:
-        add_ground_pours(b, cfg['outline'], cfg['copper'])
+        add_ground_pours(b, cfg['outline'], cfg['copper'], cfg.get('in1_signal', False))
         fill_zones(b)
     b.Save(out)
     print('saved', out)
