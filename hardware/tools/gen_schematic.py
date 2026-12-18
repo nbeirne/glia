@@ -14,6 +14,10 @@ import sys
 import uuid
 
 PROJECT = "widi-module"
+DATE, REV = "2026-12-17", "0.4"
+COMMENT1 = "4HP BLE MIDI to CV eurorack module, pairs with M-VAVE FM-1"
+ROOT_TITLE = "widi-module: BLE MIDI to CV"
+ROOT_NOTES = None
 NS = uuid.UUID("6f1c2b0e-8a52-4c1e-9d0a-7e7a1c0e2b11")
 G = 2.54
 
@@ -364,6 +368,29 @@ def build_library():
     L["Conn_01x06"] = box("Conn_01x06", "J",
                           [(str(i), f"Pin_{i}", "passive") for i in range(1, 7)], [], min_w=10.16,
                           desc="1x6 pin header")
+    for n in (10, 20):
+        L[f"Conn_02x{n:02d}"] = box(f"Conn_02x{n:02d}", "J",
+                                    [(str(i), f"Pin_{i}", "passive") for i in range(1, 2 * n + 1, 2)],
+                                    [(str(i), f"Pin_{i}", "passive") for i in range(2, 2 * n + 1, 2)], min_w=10.16,
+                                    desc=f"2x{n} connector")
+    L["MUN5211DW1"] = box("MUN5211DW1", "Q",
+                          [("5", "IN1", "input"), ("4", "E1", "passive"), None, ("2", "IN2", "input"), ("1", "E2", "passive")],
+                          [("3", "C1", "open_collector"), None, None, ("6", "C2", "open_collector")],
+                          desc="onsemi MUN5211DW1 dual NPN with 10k/10k bias resistors, SOT-363 (Q1: IN 5, E 4, C 3; Q2: IN 2, E 1, C 6)")
+    L["FSUSB42"] = box("FSUSB42", "U",
+                       [("7", "HSD1+", "passive"), ("6", "HSD1-", "passive"), ("9", "HSD2+", "passive"),
+                        ("8", "HSD2-", "passive"), None, ("2", "SEL", "input"), ("10", "~{OE}", "input")],
+                       [("3", "D+", "passive"), ("4", "D-", "passive"), None, ("1", "VCC", "power_in"),
+                        ("5", "GND", "power_in")],
+                       desc="onsemi FSUSB42MUX USB 2.0 2:1 switch, MSOP-10 (SEL low = HSD1, high = HSD2)")
+    L["OPA2172"] = box("OPA2172", "U",
+                       [("3", "+INA", "input"), ("2", "-INA", "input"), ("5", "+INB", "input"),
+                        ("6", "-INB", "input"), None, ("8", "V+", "power_in"), ("4", "V-", "power_in")],
+                       [("1", "OUTA", "output"), None, ("7", "OUTB", "output")],
+                       desc="TI OPA2172 dual 36 V rail-to-rail-output op-amp, SOIC-8")
+    L["MountingHole_Pad"] = box("MountingHole_Pad", "H", [("1", "1", "passive")], [], min_w=5.08,
+                                desc="Mounting hole with plated pad")
+    L["VBUS_R"] = power_sym("VBUS_R")
     return L
 
 
@@ -805,8 +832,8 @@ def finish(out_dir, fname, file_uuid, title, used_syms, items, page, root_extra=
     txt = (f'(kicad_sch (version 20230121) (generator eeschema)\n'
            f'  (uuid {file_uuid})\n'
            f'  (paper "A3")\n'
-           f'  (title_block (title {q(title)}) (date "2026-12-17") (rev "0.4") (company "widi-module")\n'
-           f'    (comment 1 "4HP BLE MIDI to CV eurorack module, pairs with M-VAVE FM-1")\n'
+           f'  (title_block (title {q(title)}) (date {q(DATE)}) (rev {q(REV)}) (company "widi-module")\n'
+           f'    (comment 1 {q(COMMENT1)})\n'
            f'    (comment 2 "Generated draft, not yet built or tested"))\n'
            f'  (lib_symbols\n{lib}\n  )\n{body}\n{root_extra})\n')
     with open(os.path.join(out_dir, fname), "w") as f:
@@ -828,7 +855,7 @@ def write_root(out_dir):
             f'  )')
         items.append(f'(text {q(SHEETS[key]["title"])} (at {sx + 2.54} {sy + 15.24} 0) {fnt(justify="left bottom")} '
                      f'(uuid {uid("roottext", key)}))')
-    notes = ["widi-module rev 0.4 (4HP, UI + logic board): BLE MIDI (M-VAVE FM-1, iPhone) -> 6 CV outs, 2 CV ins, TRS MIDI in, front USB-C",
+    notes = ROOT_NOTES or ["widi-module rev 0.4 (4HP, UI + logic board): BLE MIDI (M-VAVE FM-1, iPhone) -> 6 CV outs, 2 CV ins, TRS MIDI in, front USB-C",
              "Expander header J22 (2x9): I2C, SPI + 2 CS, IRQ, GPIO, LED chain, DAC G/H (CV7/8), ADC ch 3/4 for expanders.",
              "See hardware/README.md for the block diagram, part choices and design notes.",
              "Rails: +12V/-12V from the bus (4-diode steering, ribbon works either way), +3V3 buck (rack or USB), +5VA analog LDO.",
@@ -838,10 +865,11 @@ def write_root(out_dir):
                      f'(uuid {uid("note", k)}))')
     pages = "\n".join(f'    (path {q("/" + uid("sheet", k))} (page {q(str(i + 2))}))' for i, k in enumerate(ORDER))
     extra = f'  (sheet_instances\n    (path "/" (page "1"))\n{pages}\n  )\n'
-    finish(out_dir, f"{PROJECT}.kicad_sch", ROOT_UUID, "widi-module: BLE MIDI to CV", set(), items, 1, extra)
+    finish(out_dir, f"{PROJECT}.kicad_sch", ROOT_UUID, ROOT_TITLE, set(), items, 1, extra)
 
 
 def write_library(out_dir):
+    """Every symbol of the shared library (used by both projects)."""
     with open(os.path.join(out_dir, "widi.kicad_sym"), "w") as f:
         f.write("(kicad_symbol_lib (version 20220914) (generator gen_schematic)\n")
         for s in sorted(LIB):
