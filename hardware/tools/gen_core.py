@@ -8,7 +8,7 @@ rear on the core itself), the LED supply and the two connectors to the outside w
     exp-bus   shared bus, 2x10. Same pinout on the front socket (UI board, 1.27 mm) and on the
               rear box header (expanders, 2.54 mm ribbon, chained).
     exl-conn  exclusive connector, 2x20 1.27 mm, front, UI board only and optional: every
-              single-use pin (jack signals, GP1-4, front USB).
+              single-use pin (jack signals, GP1-4, I2S, front USB).
 
 See the "Core (rev 0.5)" section of hardware/README.md for the pinouts and rules.
 
@@ -113,7 +113,9 @@ esp_pins = {
 }
 for n in [1, 2, 42, 43] + list(range(46, 66)):
     esp_pins[str(n)] = "GND"
-for n in ("26", "35", "36", "37", "38", "39", "40", "41", "44"):
+# Reserved I2S for an audio codec on the UI board (IO39-42 lose JTAG; USB-JTAG still works). IO2 = data in.
+esp_pins.update({"35": "I2S_MCLK_R", "36": "I2S_BCLK_R", "37": "I2S_WS_R", "38": "I2S_DOUT_R", "6": "I2S_DIN"})
+for n in ("26", "39", "40", "41", "44"):
     esp_pins[n] = None
 
 
@@ -131,6 +133,11 @@ S["mcu"] = dict(title="MCU: ESP32-S3, BOOT button, front + rear USB-C through a 
          "Same land pattern as the S2-MINI-1. Antenna overhangs the core's top edge. "
          "GATEn_N are inverted (low = gate high): enable the internal pull-ups. GP1-4: plain GPIO for the UI board"),
     R("R95", "10k", (63.5, 116.84), "+3V3", "BOOT"),
+    # I2S series terminations at the ESP32 (reserved audio link to the UI board over the exl-conn)
+    R("R120", "33", (254, 205.74), "I2S_MCLK_R", "I2S_MCLK", note="Reserved I2S: MCLK (IO39)"),
+    R("R121", "33", (254, 215.9), "I2S_BCLK_R", "I2S_BCLK", note="Reserved I2S: BCLK (IO40)"),
+    R("R122", "33", (254, 226.06), "I2S_WS_R", "I2S_WS", note="Reserved I2S: WS / LRCK (IO41)"),
+    R("R123", "33", (254, 236.22), "I2S_DOUT_R", "I2S_DOUT", note="Reserved I2S: data out (IO42). Data in = IO2"),
     part("SW2", "SW_Push", "BOOT", (63.5, 127), {"1": "BOOT", "2": "GND"},
          "Button_Switch_SMD:SW_SPST_PTS810", "C&K PTS810 SJM 250 SMTR LFS",
          "Hold while powering up for ROM download mode (fallback if USB flashing breaks)"),
@@ -295,9 +302,10 @@ EXP_BUS = {1: "+3V3", 2: "GND", 3: "I2C_SDA", 4: "I2C_SCL", 5: "BUS_IRQ", 6: "GN
 EXP_REAR = {**EXP_BUS, 13: "LED_RET", 14: None}   # the LED chain hops on: UI board first, then expanders
 EXL = {1: "GND", 2: "GND", 3: "CV1", 4: "CV2", 5: "CV3", 6: "CV4", 7: "CV5", 8: "CV6", 9: "CV7", 10: "CV8",
        11: "GND", 12: "GND", 13: "IN1", 14: "IN2", 15: "IN3", 16: "IN4", 17: "GND", 18: "GND",
-       19: "GATE1", 20: "GATE2", 21: "GATE3", 22: "GATE4", 23: "GND", 24: "GND", 25: "MIDIIN_4", 26: "MIDIIN_5",
-       27: "GP1", 28: "GP2", 29: "GP3", 30: "GP4", 31: "GND", 32: "VBUS", 33: "USBF_D-", 34: "USBF_D+",
-       35: "USBF_CC1", 36: "USBF_CC2", 37: "GND", 38: "GND", 39: "+3V3", 40: "GND"}
+       19: "GATE1", 20: "GATE2", 21: "GATE3", 22: "GATE4", 23: "MIDIIN_4", 24: "MIDIIN_5",
+       25: "GP1", 26: "GP2", 27: "GP3", 28: "GP4", 29: "GND", 30: "I2S_MCLK",
+       31: "I2S_BCLK", 32: "I2S_WS", 33: "I2S_DOUT", 34: "I2S_DIN", 35: "GND", 36: "VBUS",
+       37: "USBF_D-", 38: "USBF_D+", 39: "USBF_CC1", 40: "USBF_CC2"}
 def conn_sym(name, pins, desc):
     """Connector symbol whose pin names are the signals, odd pins left, even pins right."""
     n = max(pins)
@@ -343,7 +351,7 @@ S["conn"] = dict(title="exp-bus (front socket + rear header), exl-conn, standoff
     R("R94", "10k", (114.3, 162.56), "+3V3", "BUS_IRQ", note="Shared open-drain interrupt: any board pulls it low"),
     dict(part("J21", "EXL_CONN", "exl-conn", (304.8, 101.6), {str(k): v for k, v in EXL.items()},
          "Connector_PinSocket_1.27mm:PinSocket_2x20_P1.27mm_Vertical_SMD", "HCTL PM127-2-20-S-4.3 (C3975146)",
-         "Front of the core, UI board only and optional. Every pin is single-use: jack signals, GP1-4, front USB"), labels=True),
+         "Front of the core, UI board only and optional. Every pin is single-use: jack signals, GP1-4, reserved I2S, front USB"), labels=True),
     part("H1", "MountingHole_Pad", "Standoff", (63.5, 147.32), {"1": "GND"},
          "MountingHole:MountingHole_3.2mm_M3_Pad", "M3 x 6 mm standoff",
          "Fixed position: every UI board bolts to the core here (connectors alone hold weakly)"),
@@ -356,7 +364,7 @@ G.SHEET_NAMES = {"power": "Power", "mcu": "MCU & USB", "dac": "CV outputs", "inp
 G.ROOT_NOTES = [
     "Glia core rev 0.5: the board behind every Glia module. UI boards plug into its front, expanders into its back.",
     "exp-bus (J20 front 1.27 mm / J22 rear 2.54 mm, 2x10, same pinout): shared lines only: power, I2C, IRQ, SPI + 2 CS, LED chain, VLED, +12V.",
-    "exl-conn (J21, 2x20 1.27 mm, front, optional): single-use pins: CV1-8 out, CV1-4 in, gate 1-4 in, MIDI IN, GP1-4, front USB.",
+    "exl-conn (J21, 2x20 1.27 mm, front, optional): single-use pins: CV1-8 out, CV1-4 in, gate 1-4 in, MIDI IN, GP1-4, reserved I2S (MCLK, BCLK, WS, DOUT, DIN), front USB.",
     "Rails: +12V/-12V from the rack (4-diode steering), +3V3 buck (rack, front USB or rear USB), +5VA for the DAC, VLED 5 V (own buck, 1 A budget).",
     "CV outputs: Vout = 3 x Vdac - 5 V -> -5 V .. +10 V, 16-bit. Inputs: +-10 V -> +-0.91 V into the ADS131M04.",
 ]

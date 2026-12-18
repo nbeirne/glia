@@ -6,7 +6,7 @@ R91,4.7k,,Resistor_SMD:R_0603_1608Metric,exp-bus & exl-conn,
 R92,10k,,Resistor_SMD:R_0603_1608Metric,exp-bus & exl-conn,Keeps bus devices deselected at boot
 R93,10k,,Resistor_SMD:R_0603_1608Metric,exp-bus & exl-conn,Keeps bus devices deselected at boot
 R94,10k,,Resistor_SMD:R_0603_1608Metric,exp-bus & exl-conn,Shared open-drain interrupt: any board pulls it low
-J21,exl-conn,HCTL PM127-2-20-S-4.3 (C3975146),Connector_PinSocket_1.27mm:PinSocket_2x20_P1.27mm_Vertical_SMD,exp-bus & exl-conn,"Front of the core, UI board only and optional. Every pin is single-use: jack signals, GP1-4, front USB"
+J21,exl-conn,HCTL PM127-2-20-S-4.3 (C3975146),Connector_PinSocket_1.27mm:PinSocket_2x20_P1.27mm_Vertical_SMD,exp-bus & exl-conn,"Front of the core, UI board only and optional. Every pin is single-use: jack signals, GP1-4, reserved I2S, front USB"
 H1,Standoff,M3 x 6 mm standoff,MountingHole:MountingHole_3.2mm_M3_Pad,exp-bus & exl-conn,Fixed position: every UI board bolts to the core here (connectors alone hold weakly)
 J1,Eurorack 10-pin,2x5 2.54 mm pin header (unshrouded),Connector_PinHeader_2.54mm:PinHeader_2x05_P2.54mm_Vertical,Power,Back of the core. Ribbon works either way round: D1-D4 steer the rails
 D1,B5819W,B5819W,Diode_SMD:D_SOD-123,Power,Normal orientation +12 V path
@@ -38,6 +38,10 @@ C59,22uF,,Capacitor_SMD:C_1206_3216Metric,Power,
 C70,22uF,,Capacitor_SMD:C_1206_3216Metric,Power,
 U4,ESP32-S3-MINI-1-N8,ESP32-S3-MINI-1-N8,RF_Module:ESP32-S2-MINI-1,MCU & USB,Same land pattern as the S2-MINI-1. Antenna overhangs the core's top edge. GATEn_N are inverted (low = gate high): enable the internal pull-ups. GP1-4: plain GPIO for the UI board
 R95,10k,,Resistor_SMD:R_0603_1608Metric,MCU & USB,
+R120,33,,Resistor_SMD:R_0603_1608Metric,MCU & USB,Reserved I2S: MCLK (IO39)
+R121,33,,Resistor_SMD:R_0603_1608Metric,MCU & USB,Reserved I2S: BCLK (IO40)
+R122,33,,Resistor_SMD:R_0603_1608Metric,MCU & USB,Reserved I2S: WS / LRCK (IO41)
+R123,33,,Resistor_SMD:R_0603_1608Metric,MCU & USB,Reserved I2S: data out (IO42). Data in = IO2
 SW2,BOOT,C&K PTS810 SJM 250 SMTR LFS,Button_Switch_SMD:SW_SPST_PTS810,MCU & USB,Hold while powering up for ROM download mode (fallback if USB flashing breaks)
 C15,22uF,,Capacitor_SMD:C_1206_3216Metric,MCU & USB,
 C16,100nF,,Capacitor_SMD:C_0603_1608Metric,MCU & USB,

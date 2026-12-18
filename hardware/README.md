@@ -71,11 +71,14 @@ header pin 13 carries the UI board's LED return on to the first expander.
 | 3–10 | CV OUT 1–8 |
 | 13–16 | CV IN 1–4 |
 | 19–22 | GATE IN 1–4 |
-| 25, 26 | MIDI IN ring (4), tip (5) |
-| 27–30 | GP1–GP4 (3.3 V, straight to ESP32 IO35–IO38) |
-| 32–36 | Front USB: VBUS, D−, D+, CC1, CC2 |
-| 39 | +3V3 |
-| 1, 2, 11, 12, 17, 18, 23, 24, 31, 37, 38, 40 | GND |
+| 23, 24 | MIDI IN ring (4), tip (5) |
+| 25–28 | GP1–GP4 (3.3 V, straight to ESP32 IO35–IO38) |
+| 30–34 | Reserved I2S: MCLK, BCLK, WS, DOUT, DIN (ESP32 IO39–IO42 via 33 Ω, DIN = IO2) |
+| 36–40 | Front USB: VBUS, D−, D+, CC1, CC2 |
+| 1, 2, 11, 12, 17, 18, 29, 35 | GND |
+
+The I2S pins are for an audio codec on the UI board (the core has no room for
+audio output stages). +3V3 for the UI board comes from the exp-bus.
 
 ESP32 pins added in rev 0.5: gates 1–4 on IO47/IO33/IO34/IO48 (inverted, use the
 internal pull-ups), GP1–4 on IO35–IO38, bus CS1/CS2 on IO17/IO5, bus IRQ on IO3.
