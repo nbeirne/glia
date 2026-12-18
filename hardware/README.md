@@ -69,11 +69,11 @@ header pin 13 carries the UI board's LED return on to the first expander.
 
 | Pins | Signal |
 | --- | --- |
-| 3–10 | CV OUT 1–8 |
-| 11–14 | CV/GATE IN 1–4 |
-| 17–26 | GP1–GP10 (3.3 V, straight to the ESP32: GP1–4 IO35–IO38, GP5–8 IO39–IO42, GP9 IO2, GP10 IO18) |
+| 3–6 | CV/GATE IN 1–4 |
+| 7–16 | GP1–GP10 (3.3 V, straight to the ESP32: GP1–4 IO35–IO38, GP5–8 IO39–IO42, GP9 IO2, GP10 IO18) |
+| 19–26 | CV OUT 1–8 |
 | 28–32 | Front USB: VBUS, D−, D+, CC1, CC2 (D± shared with the rear port; the core fits the CC resistors, so the UI board must not) |
-| 1, 2, 15, 16, 27 | GND |
+| 1, 2, 17, 18, 27 | GND |
 
 The GP pins are plain GPIO: the ESP32-S3's GPIO matrix can put I2C, I2S, UART or
 an interrupt on any of them, so each UI board picks. Ten covers everything at once:

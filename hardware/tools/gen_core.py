@@ -266,10 +266,10 @@ EXP_BUS = {1: "+3V3", 2: "GND", 3: "I2C_SDA", 4: "I2C_SCL", 5: "BUS_IRQ", 6: "GN
            9: "SPI_MISO", 10: "GND", 11: "BUS_CS1", 12: "BUS_CS2", 13: "LED_DIN", 14: "LED_RET", 15: "VLED",
            16: "GND", 17: "+12V", 18: "GND", 19: "GND", 20: "+3V3"}
 EXP_REAR = {**EXP_BUS, 13: "LED_RET", 14: None}   # the LED chain hops on: UI board first, then expanders
-EXL = {1: "GND", 2: "GND", 3: "CV1", 4: "CV2", 5: "CV3", 6: "CV4", 7: "CV5", 8: "CV6", 9: "CV7", 10: "CV8",
-       11: "IN1", 12: "IN2", 13: "IN3", 14: "IN4", 15: "GND", 16: "GND",
-       17: "GP1", 18: "GP2", 19: "GP3", 20: "GP4", 21: "GP5", 22: "GP6", 23: "GP7", 24: "GP8",
-       25: "GP9", 26: "GP10", 27: "GND",
+EXL = {1: "GND", 2: "GND", 3: "IN1", 4: "IN2", 5: "IN3", 6: "IN4",
+       7: "GP1", 8: "GP2", 9: "GP3", 10: "GP4", 11: "GP5", 12: "GP6", 13: "GP7", 14: "GP8", 15: "GP9", 16: "GP10",
+       17: "GND", 18: "GND",
+       19: "CV1", 20: "CV2", 21: "CV3", 22: "CV4", 23: "CV5", 24: "CV6", 25: "CV7", 26: "CV8", 27: "GND",
        28: "VBUS", 29: "USB_D-", 30: "USB_D+", 31: "USBF_CC1", 32: "USBF_CC2"}
 def conn_sym(name, pins, desc):
     """Connector symbol whose pin names are the signals, odd pins left, even pins right."""
