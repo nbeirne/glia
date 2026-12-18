@@ -2,7 +2,7 @@
   (uuid 99efa201-1505-5052-838e-dacc8d990790)
   (paper "A3")
   (title_block (title "Inputs: 4 x +-10 V CV/gate into a 24-bit simultaneous ADC (gates detected in firmware)") (date "2026-12-18") (rev "0.5") (company "Glia")
-    (comment 1 "Glia core: ESP32-S3, 8 CV out, 4 CV/gate in, MIDI IN, USB, exp-bus + exl-conn")
+    (comment 1 "Glia core: ESP32-S3, 8 CV out, 4 CV/gate in, USB, exp-bus + exl-conn")
     (comment 2 "Generated draft, not yet built or tested"))
   (lib_symbols
   (symbol "glia:+3V3" (power) (pin_names (offset 0.762)) (in_bom no) (on_board no)

@@ -25,7 +25,7 @@ screen, the USB-C socket and any I2C chips its controls need.
   `tools/gen_core.py`. The core PCB, the CTRL board and the panel below are still
   rev 0.4 and get redone against this.
 * 8 CV outputs (−5..+10 V), 4 CV inputs (±10 V, 24-bit, also read as gates in
-  firmware, about 2.5 V threshold), MIDI IN opto, front USB-C (via the UI board) and rear USB-C
+  firmware, about 2.5 V threshold), ten GP pins for the UI board, front USB-C (via the UI board) and rear USB-C
   (on the core, for flashing and use outside a case). Both ports are wired in parallel to the
   ESP32's one USB port (no switch): use one cable at a time. Later updates go over Wi-Fi.
 * An M3 standoff hole at a fixed spot: every UI board bolts to it.
@@ -71,22 +71,35 @@ header pin 13 carries the UI board's LED return on to the first expander.
 | --- | --- |
 | 3–10 | CV OUT 1–8 |
 | 11–14 | CV/GATE IN 1–4 |
-| 15, 16 | MIDI IN ring (4), tip (5) |
-| 18–21 | GP1–GP4 (3.3 V, straight to ESP32 IO35–IO38) |
-| 22–26 | Reserved I2S: MCLK, BCLK, WS, DOUT, DIN (ESP32 IO39–IO42 via 33 Ω, DIN = IO2) |
+| 17–26 | GP1–GP10 (3.3 V, straight to the ESP32: GP1–4 IO35–IO38, GP5–8 IO39–IO42, GP9 IO2, GP10 IO18) |
 | 28–32 | Front USB: VBUS, D−, D+, CC1, CC2 (D± shared with the rear port; the core fits the CC resistors, so the UI board must not) |
-| 1, 2, 17, 27 | GND |
+| 1, 2, 15, 16, 27 | GND |
+
+The GP pins are plain GPIO: the ESP32-S3's GPIO matrix can put I2C, I2S, UART or
+an interrupt on any of them, so each UI board picks. Ten covers everything at once:
+
+| GP | Suggested use |
+| --- | --- |
+| GP1, GP2 | I2C bus 2 (SDA, SCL), private to the UI board |
+| GP3, GP4 | Clock and reset gate inputs (interrupts) |
+| GP5–GP8 | I2S BCLK, WS, DOUT, DIN for an audio codec |
+| GP9 | I2S MCLK (if the codec needs one) |
+| GP10 | MIDI IN UART RX (31,250 baud) |
+
+Series resistors (about 33 Ω on fast I2S lines) and pull-ups go on the UI board.
 
 * **Gates:** there are no dedicated gate inputs. The four CV inputs are read as gates in
-  firmware. A UI board that wants more gate jacks puts them on GP3/GP4 (true
+  firmware. A UI board that wants more gate jacks puts them on spare GP pins (true
   interrupts, for clock and reset) or on an I2C GPIO chip that raises BUS_IRQ.
 * **GP1/GP2** can run the ESP32's second I2C controller as a bus private to the UI
   board (encoder chip, gate expander, buttons), so it never waits behind screens or
   expanders on the exp-bus. The UI board fits the pull-ups.
-* The I2S pins are for an audio codec on the UI board (the core has no room for
-  audio output stages). +3V3 for the UI board comes from the exp-bus.
+* **MIDI IN** lives on the UI board: TRS jack, H11L1 opto (220 Ω, 1N4148, 1 kΩ
+  pull-up to +3V3), output to a GP pin. A UI board without MIDI leaves it off.
+* **Audio:** an audio codec goes on the UI board and uses GP pins for I2S (the core
+  has no room for audio output stages). +3V3 for the UI board comes from the exp-bus.
 
-ESP32 pins added in rev 0.5: GP1–4 on IO35–IO38, bus CS1/CS2 on IO17/IO5, bus IRQ on IO3.
+ESP32 pins in rev 0.5: GP1–10 as above, bus CS1/CS2 on IO17/IO5, bus IRQ on IO3.
 
 ## Files
 

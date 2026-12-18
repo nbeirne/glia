@@ -150,7 +150,7 @@ def core_board():
     shutil.rmtree(out, ignore_errors=True)
     os.makedirs(out)
     pcb = os.path.join(HW, 'kicad', 'glia-core.kicad_pcb')
-    gerbers(pcb, out, ['F.Cu', 'B.Cu', 'F.Mask', 'B.Mask', 'F.Paste', 'B.Paste',
+    gerbers(pcb, out, ['F.Cu', 'In1.Cu', 'In2.Cu', 'B.Cu', 'F.Mask', 'B.Mask', 'F.Paste', 'B.Paste',
                        'F.Silkscreen', 'B.Silkscreen', 'Edge.Cuts'], 'glia-core')
     # parts list from the core schematic netlist
     net = os.path.join(out, 'core.net')

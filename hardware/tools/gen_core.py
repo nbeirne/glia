@@ -2,13 +2,13 @@
 """Generate the core board schematic (rev 0.5) into kicad/core/.
 
 The core is the board behind every Glia module: ESP32-S3, power, the DAC with eight output
-stages, the ADC with four +-10 V inputs (also read as gates), MIDI IN, USB (front via the UI board,
+stages, the ADC with four +-10 V inputs (also read as gates), USB (front via the UI board,
 rear on the core itself), the LED supply and the two connectors to the outside world:
 
     exp-bus   shared bus, 2x10. Same pinout on the front socket (UI board, 1.27 mm) and on the
               rear box header (expanders, 2.54 mm ribbon, chained).
     exl-conn  exclusive connector, 2x16 1.27 mm, front, UI board only and optional: every
-              single-use pin (jack signals, GP1-4, I2S, front USB).
+              single-use pin (jack signals, GP1-10, front USB).
 
 See the "Core (rev 0.5)" section of hardware/README.md for the pinouts and rules.
 
@@ -26,7 +26,7 @@ G.PROJECT = "core"
 G.NS = uuid.UUID("0b7d6a8e-3f0c-4a47-9a4f-5c2b8f1d2e33")
 G.ROOT_UUID = G.uid("root")
 G.DATE, G.REV = "2026-12-18", "0.5"
-G.COMMENT1 = "Glia core: ESP32-S3, 8 CV out, 4 CV/gate in, MIDI IN, USB, exp-bus + exl-conn"
+G.COMMENT1 = "Glia core: ESP32-S3, 8 CV out, 4 CV/gate in, USB, exp-bus + exl-conn"
 G.ROOT_TITLE = "Glia core"
 G.POWER_NETS = G.POWER_NETS | {"VBUS_R"}
 
@@ -106,14 +106,14 @@ esp_pins = {
     "11": "I2C_SDA", "12": "I2C_SCL",
     "13": "DAC_LDAC", "14": "DAC_SYNC", "15": "SPI_MOSI", "16": "SPI_SCLK", "17": "SPI_MISO",
     "18": "ADC_CS", "19": "ADC_DRDY", "20": "ADC_SYNC", "25": "ADC_CLKIN",
-    "21": "BUS_CS1", "22": "MIDI_RX",
+    "21": "BUS_CS1", "22": "GP10",                                    # IO18
     "23": "USB_D-", "24": "USB_D+",
     "31": "GP1", "32": "GP2", "33": "GP3", "34": "GP4",                   # IO35..IO38
+    "35": "GP5", "36": "GP6", "37": "GP7", "38": "GP8",                   # IO39..IO42 (lose JTAG; USB-JTAG still works)
+    "6": "GP9",                                                           # IO2
 }
 for n in [1, 2, 42, 43] + list(range(46, 66)):
     esp_pins[str(n)] = "GND"
-# Reserved I2S for an audio codec on the UI board (IO39-42 lose JTAG; USB-JTAG still works). IO2 = data in.
-esp_pins.update({"35": "I2S_MCLK_R", "36": "I2S_BCLK_R", "37": "I2S_WS_R", "38": "I2S_DOUT_R", "6": "I2S_DIN"})
 for n in ("26", "27", "28", "29", "30", "39", "40", "41", "44"):
     esp_pins[n] = None
 
@@ -130,13 +130,9 @@ S["mcu"] = dict(title="MCU: ESP32-S3, BOOT button, front + rear USB-C on one sha
     part("U4", "ESP32-S3-MINI-1", "ESP32-S3-MINI-1-N8", (152.4, 101.6), esp_pins,
          "RF_Module:ESP32-S2-MINI-1", "ESP32-S3-MINI-1-N8",
          "Same land pattern as the S2-MINI-1. Antenna overhangs the core's top edge. "
-         "GP1-4: plain GPIO for the UI board. GP1/GP2 can run the second I2C controller (UI-private bus, pull-ups on the UI board); GP3/GP4: fast interrupt pins (clock, reset)"),
+         "GP1-10: plain GPIO for the UI board, any function through the GPIO matrix. Suggested: GP1/2 I2C bus 2, "
+         "GP3/4 clock/reset, GP5-9 I2S (BCLK, WS, DOUT, DIN, MCLK), GP10 MIDI UART RX. Series resistors and pull-ups go on the UI board"),
     R("R95", "10k", (63.5, 116.84), "+3V3", "BOOT"),
-    # I2S series terminations at the ESP32 (reserved audio link to the UI board over the exl-conn)
-    R("R120", "33", (254, 205.74), "I2S_MCLK_R", "I2S_MCLK", note="Reserved I2S: MCLK (IO39)"),
-    R("R121", "33", (254, 215.9), "I2S_BCLK_R", "I2S_BCLK", note="Reserved I2S: BCLK (IO40)"),
-    R("R122", "33", (254, 226.06), "I2S_WS_R", "I2S_WS", note="Reserved I2S: WS / LRCK (IO41)"),
-    R("R123", "33", (254, 236.22), "I2S_DOUT_R", "I2S_DOUT", note="Reserved I2S: data out (IO42). Data in = IO2"),
     part("SW2", "SW_Push", "BOOT", (63.5, 127), {"1": "BOOT", "2": "GND"},
          "Button_Switch_SMD:SW_SPST_PTS810", "C&K PTS810 SJM 250 SMTR LFS",
          "Hold while powering up for ROM download mode (fallback if USB flashing breaks)"),
@@ -251,16 +247,8 @@ for k in range(1, 5):
     ]
 S["inputs"] = dict(title="Inputs: 4 x +-10 V CV/gate into a 24-bit simultaneous ADC (gates detected in firmware)", parts=in_parts)
 
-# ---- MIDI IN + LED data --------------------------------------------------------------------
-S["midi_led"] = dict(title="MIDI IN opto, LED chain data", parts=[
-    R("R50", "220", (86.36, 45.72), "MIDIIN_4", "OPTO_A", note="MIDIIN_4/5 from the exl-conn (ring/tip)"),
-    part("D7", "D", "1N4148W", (86.36, 60.96), {"2": "MIDIIN_5", "1": "OPTO_A"},
-         "Diode_SMD:D_SOD-123", "1N4148W", "Reverse protection for opto LED"),
-    part("U9", "H11L1", "H11L1M", (152.4, 55.88),
-         {"1": "OPTO_A", "2": "MIDIIN_5", "3": None, "6": "+3V3", "4": "MIDI_RX", "5": "GND"},
-         "Package_DIP:SMDIP-6_W9.53mm", "H11L1SM"),
-    R("R51", "1k", (205.74, 45.72), "+3V3", "MIDI_RX", note="Opto output pull-up"),
-    C("C40", "100nF", (205.74, 76.2), "+3V3", "GND"),
+# ---- LED data (MIDI IN moved to the UI board: opto there, UART RX on a GP pin) --------------------------------------------------------------------
+S["midi_led"] = dict(title="LED chain data", parts=[
     # LED chain data: ESP32 3.3 V -> 5 V level (VIH of a WS2812 at 5 V is 3.5 V).
     part("U19", "74AHCT1G125", "74AHCT1G125", (86.36, 132.08),
          {"1": "GND", "2": "LED_DATA", "3": "GND", "4": "LED_DRV", "5": "VLED"},
@@ -279,9 +267,9 @@ EXP_BUS = {1: "+3V3", 2: "GND", 3: "I2C_SDA", 4: "I2C_SCL", 5: "BUS_IRQ", 6: "GN
            16: "GND", 17: "+12V", 18: "GND", 19: "GND", 20: "+3V3"}
 EXP_REAR = {**EXP_BUS, 13: "LED_RET", 14: None}   # the LED chain hops on: UI board first, then expanders
 EXL = {1: "GND", 2: "GND", 3: "CV1", 4: "CV2", 5: "CV3", 6: "CV4", 7: "CV5", 8: "CV6", 9: "CV7", 10: "CV8",
-       11: "IN1", 12: "IN2", 13: "IN3", 14: "IN4", 15: "MIDIIN_4", 16: "MIDIIN_5", 17: "GND",
-       18: "GP1", 19: "GP2", 20: "GP3", 21: "GP4",
-       22: "I2S_MCLK", 23: "I2S_BCLK", 24: "I2S_WS", 25: "I2S_DOUT", 26: "I2S_DIN", 27: "GND",
+       11: "IN1", 12: "IN2", 13: "IN3", 14: "IN4", 15: "GND", 16: "GND",
+       17: "GP1", 18: "GP2", 19: "GP3", 20: "GP4", 21: "GP5", 22: "GP6", 23: "GP7", 24: "GP8",
+       25: "GP9", 26: "GP10", 27: "GND",
        28: "VBUS", 29: "USB_D-", 30: "USB_D+", 31: "USBF_CC1", 32: "USBF_CC2"}
 def conn_sym(name, pins, desc):
     """Connector symbol whose pin names are the signals, odd pins left, even pins right."""
@@ -328,7 +316,7 @@ S["conn"] = dict(title="exp-bus (front socket + rear header), exl-conn, standoff
     R("R94", "10k", (114.3, 162.56), "+3V3", "BUS_IRQ", note="Shared open-drain interrupt: any board pulls it low"),
     dict(part("J21", "EXL_CONN", "exl-conn", (304.8, 101.6), {str(k): v for k, v in EXL.items()},
          "Connector_PinSocket_1.27mm:PinSocket_2x16_P1.27mm_Vertical_SMD", "HCTL PM127-2-16-S-4.3 (verify LCSC)",
-         "Front of the core, UI board only and optional. Every pin is single-use: jack signals, GP1-4, reserved I2S, front USB"), labels=True),
+         "Front of the core, UI board only and optional. Every pin is single-use: jack signals, GP1-10, front USB"), labels=True),
     part("H1", "MountingHole_Pad", "Standoff", (63.5, 147.32), {"1": "GND"},
          "MountingHole:MountingHole_3.2mm_M3_Pad", "M3 x 6 mm standoff",
          "Fixed position: every UI board bolts to the core here (connectors alone hold weakly)"),
@@ -337,11 +325,11 @@ S["conn"] = dict(title="exp-bus (front socket + rear header), exl-conn, standoff
 G.SHEETS = S
 G.ORDER = ["conn", "power", "mcu", "dac", "inputs", "midi_led"]
 G.SHEET_NAMES = {"power": "Power", "mcu": "MCU & USB", "dac": "CV outputs", "inputs": "CV inputs",
-                 "midi_led": "MIDI & LEDs", "conn": "exp-bus & exl-conn"}
+                 "midi_led": "LED data", "conn": "exp-bus & exl-conn"}
 G.ROOT_NOTES = [
     "Glia core rev 0.5: the board behind every Glia module. UI boards plug into its front, expanders into its back.",
     "exp-bus (J20 front 1.27 mm / J22 rear 2.54 mm, 2x10, same pinout): shared lines only: power, I2C, IRQ, SPI + 2 CS, LED chain, VLED, +12V.",
-    "exl-conn (J21, 2x16 1.27 mm, front, optional): single-use pins: CV1-8 out, CV/gate 1-4 in, MIDI IN, GP1-4 (GP1/2 = optional I2C bus 2), reserved I2S (MCLK, BCLK, WS, DOUT, DIN), front USB.",
+    "exl-conn (J21, 2x16 1.27 mm, front, optional): single-use pins: CV1-8 out, CV/gate 1-4 in, GP1-10 (any function: I2C bus 2, I2S, MIDI UART RX, clock/reset), front USB. MIDI IN opto lives on the UI board.",
     "Rails: +12V/-12V from the rack (4-diode steering), +3V3 buck (rack, front USB or rear USB), +5VA for the DAC, VLED 5 V (own buck, 1 A budget).",
     "CV outputs: Vout = 3 x Vdac - 5 V -> -5 V .. +10 V, 16-bit. Inputs: +-10 V -> +-0.91 V into the ADS131M04.",
 ]
