@@ -4859,7 +4859,7 @@
           )
         )
       )
-      (net LED_DATA
+      (net GP11
         (wire
           (path In2.Cu 1500
             133048 -543256

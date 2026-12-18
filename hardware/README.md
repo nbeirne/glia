@@ -52,7 +52,7 @@ expander has one header and they all hang off one daisy-chain ribbon.
 
 LEDs: each board drives its own, there is no LED chain across boards.
 
-* The UI board gets LED_DATA on the exl-conn (pin 17, 3.3 V straight from ESP32
+* The UI board drives its LEDs from a GP pin (GP11 suggested, 3.3 V straight from ESP32
   IO4, fast enough for WS2812 via RMT). The UI board level-shifts it to 5 V
   (74AHCT1G125 or similar) and powers the LEDs from VLED.
 * Expanders drive LEDs from an I2C chip on the expander: an LED driver
@@ -70,11 +70,11 @@ LEDs: each board drives its own, there is no LED chain across boards.
 | 7–16 | GP1–GP10 (3.3 V, straight to the ESP32: GP1–4 IO35–IO38, GP5–8 IO39–IO42, GP9 IO2, GP10 IO18) |
 | 19–26 | CV OUT 1–8 |
 | 28–32 | Front USB: VBUS, D−, D+, CC1, CC2 (D± shared with the rear port; the core fits the CC resistors, so the UI board must not) |
-| 17 | LED_DATA (3.3 V, ESP32 IO4, for the UI board's LEDs) |
+| 17 | GP11 (ESP32 IO4) |
 | 1, 2, 18, 27 | GND |
 
 The GP pins are plain GPIO: the ESP32-S3's GPIO matrix can put I2C, I2S, UART or
-an interrupt on any of them, so each UI board picks. Ten covers everything at once:
+an interrupt on any of them, so each UI board picks. Eleven covers everything at once:
 
 | GP | Suggested use |
 | --- | --- |
@@ -83,6 +83,7 @@ an interrupt on any of them, so each UI board picks. Ten covers everything at on
 | GP5–GP8 | I2S BCLK, WS, DOUT, DIN for an audio codec |
 | GP9 | I2S MCLK (if the codec needs one) |
 | GP10 | MIDI IN UART RX (31,250 baud) |
+| GP11 | LED data (WS2812 via RMT) |
 
 Series resistors (about 33 Ω on fast I2S lines) and pull-ups go on the UI board.
 
@@ -97,7 +98,7 @@ Series resistors (about 33 Ω on fast I2S lines) and pull-ups go on the UI board
 * **Audio:** an audio codec goes on the UI board and uses GP pins for I2S (the core
   has no room for audio output stages). +3V3 for the UI board comes from the exp-bus.
 
-ESP32 pins in rev 0.5: GP1–10 as above, LED_DATA IO4, bus CS1/CS2/CS3 on IO17/IO5/IO1, bus GPIO IO6, bus IRQ on IO3.
+ESP32 pins in rev 0.5: GP1–11 as above, bus CS1/CS2/CS3 on IO17/IO5/IO1, bus GPIO IO6, bus IRQ on IO3.
 
 ## Files
 

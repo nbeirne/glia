@@ -37,7 +37,7 @@ C60,100nF,,Capacitor_SMD:C_0603_1608Metric,Power,
 L2,4.7uH,Bourns SRN4018-4R7M (C780206),Inductor_SMD:L_Bourns-SRN4018,Power,Isat > 1.5 A
 C59,22uF,,Capacitor_SMD:C_1206_3216Metric,Power,
 C70,22uF,,Capacitor_SMD:C_1206_3216Metric,Power,
-U4,ESP32-S3-MINI-1-N8,ESP32-S3-MINI-1-N8,RF_Module:ESP32-S2-MINI-1,MCU & USB,"Same land pattern as the S2-MINI-1. Antenna overhangs the core's top edge. GP1-10: plain GPIO for the UI board, any function through the GPIO matrix. Suggested: GP1/2 I2C bus 2, GP3/4 clock/reset, GP5-9 I2S (BCLK, WS, DOUT, DIN, MCLK), GP10 MIDI UART RX. Series resistors and pull-ups go on the UI board"
+U4,ESP32-S3-MINI-1-N8,ESP32-S3-MINI-1-N8,RF_Module:ESP32-S2-MINI-1,MCU & USB,"Same land pattern as the S2-MINI-1. Antenna overhangs the core's top edge. GP1-11: plain GPIO for the UI board, any function through the GPIO matrix. Suggested: GP1/2 I2C bus 2, GP3/4 clock/reset, GP5-9 I2S (BCLK, WS, DOUT, DIN, MCLK), GP10 MIDI UART RX, GP11 LED data. Series resistors and pull-ups go on the UI board"
 R95,10k,,Resistor_SMD:R_0603_1608Metric,MCU & USB,
 SW2,BOOT,C&K PTS810 SJM 250 SMTR LFS,Button_Switch_SMD:SW_SPST_PTS810,MCU & USB,Hold while powering up for ROM download mode (fallback if USB flashing breaks)
 C15,22uF,,Capacitor_SMD:C_1206_3216Metric,MCU & USB,
