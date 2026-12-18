@@ -77,7 +77,7 @@ VARIANTS = {
     'lite': {},
     'hq': {'15k 1%': '15k 0.1%', '30k 1%': '30k 0.1%', 'TL074H': 'OPA4172', 'TL072H': 'OPA2172'},
 }
-DNP = {'R56', 'H1'}
+DNP = {'H1'}
 MPN = {
     '15k 0.1%': 'PTFR0603B15K0P9', '30k 0.1%': 'PTFR0603B30K0P9',
     '3.9uH': 'Bourns SRN4018-3R9M', 'H11L1M': 'onsemi H11L1SM', 'L78L05': 'ST L78L05ACUTR',
@@ -188,7 +188,6 @@ def core_board():
         w.writerow(['Designator', 'Part'])
         for ref in sorted(HAND_CORE, key=nat):
             w.writerow([ref, HAND_CORE[ref]])
-        w.writerow(['R56', '0R 0603, do not fit (only behind a UI board with no LEDs and no LED link)'])
     # placement (CPL) in JLCPCB's column format
     pos = os.path.join(out, 'pos.csv')
     run('kicad-cli', 'pcb', 'export', 'pos', '--format', 'csv', '--units', 'mm', '--side', 'both', '-o', pos, pcb)

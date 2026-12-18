@@ -1,10 +1,11 @@
 Reference,Value,MPN,Footprint,Sheet,Note
 J20,exp-bus UI,HCTL PM127-2-10-S-4.3 (C3975136),Connector_PinSocket_1.27mm:PinSocket_2x10_P1.27mm_Vertical_SMD,exp-bus & exl-conn,"Front of the core. UI board: HCTL PZ127-2-10-S header, 5.8 mm board-to-board"
-J22,exp-bus expanders,2x10 2.54 mm shrouded box header,Connector_IDC:IDC-Header_2x10_P2.54mm_Vertical,exp-bus & exl-conn,"Back of the core, keyed. Same pinout as J20 except the LED chain: pin 13 carries the UI board's LED return on to the first expander. Expanders pass the bus on pin for pin, except pin 13: data goes in on pin 13 of their input header and leaves from their last LED on pin 13 of their output header"
+J22,exp-bus expanders,2x10 2.54 mm shrouded box header,Connector_IDC:IDC-Header_2x10_P2.54mm_Vertical,exp-bus & exl-conn,"Back of the core, keyed. Same pinout as J20. Expanders hang off one multi-drop ribbon (one header each)"
 R90,4.7k,,Resistor_SMD:R_0603_1608Metric,exp-bus & exl-conn,
 R91,4.7k,,Resistor_SMD:R_0603_1608Metric,exp-bus & exl-conn,
 R92,10k,,Resistor_SMD:R_0603_1608Metric,exp-bus & exl-conn,Keeps bus devices deselected at boot
 R93,10k,,Resistor_SMD:R_0603_1608Metric,exp-bus & exl-conn,Keeps bus devices deselected at boot
+R96,10k,,Resistor_SMD:R_0603_1608Metric,exp-bus & exl-conn,Keeps bus devices deselected at boot
 R94,10k,,Resistor_SMD:R_0603_1608Metric,exp-bus & exl-conn,Shared open-drain interrupt: any board pulls it low
 J21,exl-conn,HCTL PM127-2-16-S-4.3 (verify LCSC),Connector_PinSocket_1.27mm:PinSocket_2x16_P1.27mm_Vertical_SMD,exp-bus & exl-conn,"Front of the core, UI board only and optional. Every pin is single-use: jack signals, GP1-10, front USB"
 H1,Standoff,M3 x 6 mm standoff,MountingHole:MountingHole_3.2mm_M3_Pad,exp-bus & exl-conn,Fixed position: every UI board bolts to the core here (connectors alone hold weakly)
@@ -117,8 +118,3 @@ C52,1nF C0G,,Capacitor_SMD:C_0603_1608Metric,CV inputs,"Anti-alias, about 17 kHz
 R87,100k,,Resistor_SMD:R_0603_1608Metric,CV inputs,+-10 V at the jack -> +-0.91 V at the ADC; 110k input impedance. INn comes from the exl-conn
 R88,10k,,Resistor_SMD:R_0603_1608Metric,CV inputs,
 C53,1nF C0G,,Capacitor_SMD:C_0603_1608Metric,CV inputs,"Anti-alias, about 17 kHz with the divider"
-U19,74AHCT1G125,74AHCT1G125GW (Nexperia),Package_TO_SOT_SMD:SOT-353_SC-70-5,LED data,3.3 V -> VLED level shift for LED_DIN
-C71,100nF,,Capacitor_SMD:C_0603_1608Metric,LED data,
-R55,33,,Resistor_SMD:R_0603_1608Metric,LED data,Series termination for the LED chain
-R56,0R DNP,,Resistor_SMD:R_0603_1608Metric,LED data,DNP. Fit only behind a UI board with no LEDs and no LED_DIN-LED_RET link
-R57,100k,,Resistor_SMD:R_0603_1608Metric,LED data,Holds LED_RET low when nothing drives it

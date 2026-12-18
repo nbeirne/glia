@@ -42,24 +42,21 @@ the rear box header J22 (2.54 mm, keyed ribbon to chained expanders).
 | 7 | SPI SCLK | 8 | SPI MOSI |
 | 9 | SPI MISO | 10 | GND |
 | 11 | CS1 | 12 | CS2 |
-| 13 | LED chain in | 14 | LED chain out |
-| 15 | VLED (5 V, 1 A for the whole chain) | 16 | GND |
+| 13 | CS3 | 14 | Bus GPIO (spare) |
+| 15 | VLED (5 V, 1 A for all boards) | 16 | GND |
 | 17 | +12V (small loads) | 18 | GND |
 | 19 | GND | 20 | +3V3 |
 
-A module can be built with the exp-bus alone.
+A module can be built with the exp-bus alone. It is a plain multi-drop bus: every
+expander has one header and they all hang off one daisy-chain ribbon.
 
-LED chain (WS2812, data at 5 V through a 74AHCT1G125 on the core): core, then the
-UI board (in on pin 13, back on pin 14), then expander 1, 2 and so on. On the rear
-header pin 13 carries the UI board's LED return on to the first expander.
+LEDs: each board drives its own, there is no LED chain across boards.
 
-* A UI board with no LEDs links pin 13 to pin 14. If one doesn't, fit R56 (0 Ω)
-  on the core.
-* Expanders can't share one multi-drop ribbon for the LED chain, because pin 13
-  would be one wire for all of them. Each expander has a bus-in and a bus-out
-  header: every pin passes straight through except pin 13, which goes into its
-  first LED and leaves from its last. An expander with no LEDs links pin 13 in
-  to pin 13 out.
+* The UI board gets LED_DATA on the exl-conn (pin 17, 3.3 V straight from ESP32
+  IO4, fast enough for WS2812 via RMT). The UI board level-shifts it to 5 V
+  (74AHCT1G125 or similar) and powers the LEDs from VLED.
+* Expanders drive LEDs from an I2C chip on the expander: an LED driver
+  (IS31FL3236, 12 RGB) or a small MCU (CH32V003) as an I2C-to-WS2812 bridge.
 * VLED is a 5 V, 2 A buck on the core (AP63205) fed from +12 V or USB, so LEDs
   also work on USB power alone (about 4.4 V then). Budget 1 A for all LEDs;
   firmware caps total brightness to fit.
@@ -73,7 +70,8 @@ header pin 13 carries the UI board's LED return on to the first expander.
 | 7–16 | GP1–GP10 (3.3 V, straight to the ESP32: GP1–4 IO35–IO38, GP5–8 IO39–IO42, GP9 IO2, GP10 IO18) |
 | 19–26 | CV OUT 1–8 |
 | 28–32 | Front USB: VBUS, D−, D+, CC1, CC2 (D± shared with the rear port; the core fits the CC resistors, so the UI board must not) |
-| 1, 2, 17, 18, 27 | GND |
+| 17 | LED_DATA (3.3 V, ESP32 IO4, for the UI board's LEDs) |
+| 1, 2, 18, 27 | GND |
 
 The GP pins are plain GPIO: the ESP32-S3's GPIO matrix can put I2C, I2S, UART or
 an interrupt on any of them, so each UI board picks. Ten covers everything at once:
@@ -99,7 +97,7 @@ Series resistors (about 33 Ω on fast I2S lines) and pull-ups go on the UI board
 * **Audio:** an audio codec goes on the UI board and uses GP pins for I2S (the core
   has no room for audio output stages). +3V3 for the UI board comes from the exp-bus.
 
-ESP32 pins in rev 0.5: GP1–10 as above, bus CS1/CS2 on IO17/IO5, bus IRQ on IO3.
+ESP32 pins in rev 0.5: GP1–10 as above, LED_DATA IO4, bus CS1/CS2/CS3 on IO17/IO5/IO1, bus GPIO IO6, bus IRQ on IO3.
 
 ## Files
 

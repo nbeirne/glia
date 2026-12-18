@@ -83,9 +83,9 @@ S["power"] = dict(title="Power: eurorack in, 3.3 V buck, analog 5 V, LED 5 V", p
     C("C13", "10uF", (254, 223.52), "+5VA", "GND", "C0805"),
     C("C14", "100nF", (254, 233.68), "+5VA", "GND"),
 
-    # LED supply for the WS2812 chain on the UI board and expanders (VLED on the exp-bus).
+    # LED supply for LEDs on the UI board and expanders (VLED on the exp-bus). Each board drives its own LEDs.
     # Own 5 V buck from VIN_BUCK, so the LEDs also work on USB power alone (~4.4 V then).
-    # Design budget 1 A on VLED for the whole chain; firmware caps total brightness to fit.
+    # Design budget 1 A on VLED for all boards together; firmware caps total brightness to fit.
     part("U14", "AP6320x", "AP63205WU", (330.2, 223.52),
          {"3": "VIN_BUCK", "2": "VIN_BUCK", "4": "GND", "6": "LED_BST", "5": "LED_SW", "1": "VLED"},
          "Package_TO_SOT_SMD:TSOT-23-6", "AP63205WU-7",
@@ -101,8 +101,8 @@ S["power"] = dict(title="Power: eurorack in, 3.3 V buck, analog 5 V, LED 5 V", p
 # ---- MCU + USB ---------------------------------------------------------------------------
 esp_pins = {
     "3": "+3V3", "45": "EN",
-    "4": "BOOT", "5": None, "6": None,
-    "7": "BUS_IRQ", "8": "LED_DATA", "9": "BUS_CS2", "10": None,
+    "4": "BOOT", "6": None,
+    "7": "BUS_IRQ", "8": "LED_DATA", "9": "BUS_CS2", "10": "BUS_GPIO", "5": "BUS_CS3",
     "11": "I2C_SDA", "12": "I2C_SCL",
     "13": "DAC_LDAC", "14": "DAC_SYNC", "15": "SPI_MOSI", "16": "SPI_SCLK", "17": "SPI_MISO",
     "18": "ADC_CS", "19": "ADC_DRDY", "20": "ADC_SYNC", "25": "ADC_CLKIN",
@@ -247,28 +247,14 @@ for k in range(1, 5):
     ]
 S["inputs"] = dict(title="Inputs: 4 x +-10 V CV/gate into a 24-bit simultaneous ADC (gates detected in firmware)", parts=in_parts)
 
-# ---- LED data (MIDI IN moved to the UI board: opto there, UART RX on a GP pin) --------------------------------------------------------------------
-S["midi_led"] = dict(title="LED chain data", parts=[
-    # LED chain data: ESP32 3.3 V -> 5 V level (VIH of a WS2812 at 5 V is 3.5 V).
-    part("U19", "74AHCT1G125", "74AHCT1G125", (86.36, 132.08),
-         {"1": "GND", "2": "LED_DATA", "3": "GND", "4": "LED_DRV", "5": "VLED"},
-         "Package_TO_SOT_SMD:SOT-353_SC-70-5", "74AHCT1G125GW (Nexperia)", "3.3 V -> VLED level shift for LED_DIN"),
-    C("C71", "100nF", (86.36, 157.48), "VLED", "GND"),
-    R("R55", "33", (137.16, 132.08), "LED_DRV", "LED_DIN", note="Series termination for the LED chain"),
-    # If the UI board has no LEDs it must link LED_DIN to LED_RET. R56 is the fallback on the core.
-    R("R56", "0R DNP", (137.16, 157.48), "LED_DIN", "LED_RET",
-      note="DNP. Fit only behind a UI board with no LEDs and no LED_DIN-LED_RET link"),
-    R("R57", "100k", (137.16, 177.8), "LED_RET", "GND", note="Holds LED_RET low when nothing drives it"),
-])
-
 # ---- Connectors ------------------------------------------------------------------------------
 EXP_BUS = {1: "+3V3", 2: "GND", 3: "I2C_SDA", 4: "I2C_SCL", 5: "BUS_IRQ", 6: "GND", 7: "SPI_SCLK", 8: "SPI_MOSI",
-           9: "SPI_MISO", 10: "GND", 11: "BUS_CS1", 12: "BUS_CS2", 13: "LED_DIN", 14: "LED_RET", 15: "VLED",
+           9: "SPI_MISO", 10: "GND", 11: "BUS_CS1", 12: "BUS_CS2", 13: "BUS_CS3", 14: "BUS_GPIO", 15: "VLED",
            16: "GND", 17: "+12V", 18: "GND", 19: "GND", 20: "+3V3"}
-EXP_REAR = {**EXP_BUS, 13: "LED_RET", 14: None}   # the LED chain hops on: UI board first, then expanders
+EXP_REAR = dict(EXP_BUS)   # plain multi-drop bus: same pins front and back
 EXL = {1: "GND", 2: "GND", 3: "IN1", 4: "IN2", 5: "IN3", 6: "IN4",
        7: "GP1", 8: "GP2", 9: "GP3", 10: "GP4", 11: "GP5", 12: "GP6", 13: "GP7", 14: "GP8", 15: "GP9", 16: "GP10",
-       17: "GND", 18: "GND",
+       17: "LED_DATA", 18: "GND",
        19: "CV1", 20: "CV2", 21: "CV3", 22: "CV4", 23: "CV5", 24: "CV6", 25: "CV7", 26: "CV8", 27: "GND",
        28: "VBUS", 29: "USB_D-", 30: "USB_D+", 31: "USBF_CC1", 32: "USBF_CC2"}
 def conn_sym(name, pins, desc):
@@ -297,8 +283,9 @@ S["conn"] = dict(title="exp-bus (front socket + rear header), exl-conn, standoff
     ("exp-bus: shared lines only, same pinout on J20 (UI board) and J22 (expanders). "
      "A module can use the exp-bus alone.\n"
      "exl-conn: exclusive connector, UI board only, optional. Every pin is single-use.\n"
-     "LED chain (WS2812, 5 V VLED, 1 A for everything): core -> UI board (in on 13, back on 14) -> expander 1 -> 2 ...\n"
-     "A board with no LEDs links its LED in to its LED out. Expanders chain with separate in and out headers.", 25.4, 20.32, 2.0),
+     "LEDs: each board drives its own. UI board: LED_DATA on the exl-conn (3.3 V, straight from the ESP32; the UI board level-shifts to VLED).\n"
+     "Expanders: an I2C LED driver or small MCU on the expander. VLED (5 V, 1 A for all boards) is on the exp-bus.\n"
+     "Expanders chain on a plain multi-drop ribbon, one header each.", 25.4, 20.32, 2.0),
     table("exp-bus (J20 front 1.27 mm, J22 rear 2.54 mm)", EXP_BUS, 25.4, 185.42),
     table("exl-conn (J21, 2x16 1.27 mm)", EXL, 228.6, 185.42),
 ], parts=[
@@ -307,12 +294,12 @@ S["conn"] = dict(title="exp-bus (front socket + rear header), exl-conn, standoff
          "Front of the core. UI board: HCTL PZ127-2-10-S header, 5.8 mm board-to-board"), labels=True),
     dict(part("J22", "EXP_BUS_REAR", "exp-bus expanders", (170.18, 88.9), {str(k): v for k, v in EXP_REAR.items()},
          "Connector_IDC:IDC-Header_2x10_P2.54mm_Vertical", "2x10 2.54 mm shrouded box header",
-         "Back of the core, keyed. Same pinout as J20 except the LED chain: pin 13 carries the UI board's "
-         "LED return on to the first expander. Expanders pass the bus on pin for pin, except pin 13: data goes in on pin 13 of their input header and leaves from their last LED on pin 13 of their output header"), labels=True),
+         "Back of the core, keyed. Same pinout as J20. Expanders hang off one multi-drop ribbon (one header each)"), labels=True),
     R("R90", "4.7k", (114.3, 132.08), "+3V3", "I2C_SDA"),
     R("R91", "4.7k", (114.3, 139.7), "+3V3", "I2C_SCL"),
     R("R92", "10k", (114.3, 147.32), "+3V3", "BUS_CS1", note="Keeps bus devices deselected at boot"),
     R("R93", "10k", (114.3, 154.94), "+3V3", "BUS_CS2", note="Keeps bus devices deselected at boot"),
+    R("R96", "10k", (114.3, 170.18), "+3V3", "BUS_CS3", note="Keeps bus devices deselected at boot"),
     R("R94", "10k", (114.3, 162.56), "+3V3", "BUS_IRQ", note="Shared open-drain interrupt: any board pulls it low"),
     dict(part("J21", "EXL_CONN", "exl-conn", (304.8, 101.6), {str(k): v for k, v in EXL.items()},
          "Connector_PinSocket_1.27mm:PinSocket_2x16_P1.27mm_Vertical_SMD", "HCTL PM127-2-16-S-4.3 (verify LCSC)",
@@ -323,13 +310,13 @@ S["conn"] = dict(title="exp-bus (front socket + rear header), exl-conn, standoff
 ])
 
 G.SHEETS = S
-G.ORDER = ["conn", "power", "mcu", "dac", "inputs", "midi_led"]
+G.ORDER = ["conn", "power", "mcu", "dac", "inputs"]
 G.SHEET_NAMES = {"power": "Power", "mcu": "MCU & USB", "dac": "CV outputs", "inputs": "CV inputs",
-                 "midi_led": "LED data", "conn": "exp-bus & exl-conn"}
+                 "conn": "exp-bus & exl-conn"}
 G.ROOT_NOTES = [
     "Glia core rev 0.5: the board behind every Glia module. UI boards plug into its front, expanders into its back.",
-    "exp-bus (J20 front 1.27 mm / J22 rear 2.54 mm, 2x10, same pinout): shared lines only: power, I2C, IRQ, SPI + 2 CS, LED chain, VLED, +12V.",
-    "exl-conn (J21, 2x16 1.27 mm, front, optional): single-use pins: CV1-8 out, CV/gate 1-4 in, GP1-10 (any function: I2C bus 2, I2S, MIDI UART RX, clock/reset), front USB. MIDI IN opto lives on the UI board.",
+    "exp-bus (J20 front 1.27 mm / J22 rear 2.54 mm, 2x10, same pinout): shared lines only: power, I2C, IRQ, SPI + 3 CS, a bus GPIO, VLED, +12V.",
+    "exl-conn (J21, 2x16 1.27 mm, front, optional): single-use pins: CV1-8 out, CV/gate 1-4 in, LED_DATA, GP1-10 (any function: I2C bus 2, I2S, MIDI UART RX, clock/reset), front USB. MIDI IN opto lives on the UI board.",
     "Rails: +12V/-12V from the rack (4-diode steering), +3V3 buck (rack, front USB or rear USB), +5VA for the DAC, VLED 5 V (own buck, 1 A budget).",
     "CV outputs: Vout = 3 x Vdac - 5 V -> -5 V .. +10 V, 16-bit. Inputs: +-10 V -> +-0.91 V into the ADS131M04.",
 ]
