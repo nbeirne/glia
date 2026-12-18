@@ -119,16 +119,15 @@ CORE_PLACE.update({r: (x, y, 90, F) for r, (x, y) in INPUT_COLS.items()})
 CORE_PLACE.update({
     # ---- front, left strip: U7 (VREF buffer, CV5-7), U17 (CV8) and their resistors
     'U7': (3.35, 47.6, 90, F), 'C21': (1.55, 53.2, 90, F), 'C22': (3.35, 53.2, 90, F), 'C23': (5.15, 53.2, 90, F),
-    **vcol(['R61', 'R62', 'C34', 'R63'], SL[0], 57.2), **vcol(['R71', 'R72', 'C35', 'R73'], SL[1], 57.2),
-    **vcol(['R101', 'R102', 'C36', 'R103'], SL[2], 57.2),
-    'U17': (3.35, 71.8, 90, F), 'C62': (1.55, 77.2, 90, F), 'C63': (5.15, 77.2, 90, F),
-    **vcol(['R111', 'R112', 'C37'], SL[1], 77.2),
-    'R113': (SL[0], 80.2, 90, F),
+    # two loose columns per strip (3 mm apart) so tracks and vias fit between them
+    **vcol(['R61', 'R62', 'C34', 'R63', 'R101', 'R102', 'C36', 'R103', 'R111', 'R112', 'C37'], 2.0, 56.6),
+    **vcol(['R71', 'R72', 'C35', 'R73'], 5.0, 56.6),
+    'U17': (4.8, 70.6, 90, F), 'C62': (5.0, 75.2, 90, F), 'C63': (5.0, 78.2, 90, F),
+    'R113': (5.0, 81.2, 90, F),
     # ---- front, right strip: U8 (CV1-4) and its resistors, bulk rail caps
     'U8': (16.65, 47.6, 90, F), 'C24': (SR[0], 53.2, 90, F), 'C25': (SR[1], 53.2, 90, F),
-    **vcol(['R11', 'R12', 'C30', 'R13'], SR[0], 57.2), **vcol(['R21', 'R22', 'C31', 'R23'], SR[1], 57.2),
-    **vcol(['R31', 'R32', 'C32', 'R33'], SR[2], 57.2),
-    **vcol(['R41', 'R42', 'C33', 'R43'], SR[1], 70.4),
+    **vcol(['R11', 'R12', 'C30', 'R13', 'R31', 'R32', 'C32', 'R33'], 15.0, 56.6),
+    **vcol(['R21', 'R22', 'C31', 'R23', 'R41', 'R42', 'C33', 'R43'], 18.0, 56.6),
     'C26': (16.3, 82.4, 0, F), 'C27': (16.3, 85.0, 0, F),
     # ---- front, bottom: rear-USB ESD + CC, rail decoupling and steering diodes between J22's pins and H1/J1
     'R6': (8.9, 86.6, 90, F), 'R7': (10.7, 86.6, 90, F),
