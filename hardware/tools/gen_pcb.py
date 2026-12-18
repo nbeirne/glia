@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Build the two widi-module boards (4HP, rev 0.4) from the schematic netlist.
+"""Build the two Glia boards (CTRL + core) (4HP, rev 0.4) from the schematic netlist.
 
-    ui     kicad/widi-ui.kicad_pcb     2 layers. Jacks, encoder, LED and USB-C on the front (F,
+    ctrl   kicad/glia-ctrl.kicad_pcb   2 layers. Jacks, encoder, LED and USB-C on the front (F,
                                        facing the panel); the two 1x14 SMD board-to-board headers
                                        and the USB CC resistors on the back.
-    logic  kicad/widi-logic.kicad_pcb  4 layers (In1 = ground plane), parts on both sides. The
+    core   kicad/glia-core.kicad_pcb  4 layers (In1 = ground plane), parts on both sides. The
                                        1x14 sockets and the analog parts on the front (facing the
                                        UI board); ESP32-S3-MINI, power, MIDI and the two ribbon
                                        headers (bus power, expander) on the back.
@@ -13,9 +13,9 @@ Coordinates are panel coordinates in mm seen from the front (tools/layout.py); b
 are mirrored, so a board always reads as seen through the panel.
 
 Usage (KiCad 7+ Python):
-    kicad-cli sch export netlist -o /tmp/widi.net kicad/widi-module.kicad_sch
-    python3 tools/gen_pcb.py logic /tmp/widi.net            # place + export DSN for Freerouting
-    python3 tools/gen_pcb.py logic /tmp/widi.net routed.ses # place + import the routed session
+    kicad-cli sch export netlist -o /tmp/glia.net kicad/glia-r04.kicad_sch
+    python3 tools/gen_pcb.py core /tmp/glia.net            # place + export DSN for Freerouting
+    python3 tools/gen_pcb.py core /tmp/glia.net routed.ses # place + import the routed session
 """
 import math
 import os
@@ -30,7 +30,7 @@ import layout as L  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 KDIR = os.path.join(HERE, '..', 'kicad')
-LIBS = {'widi': os.path.join(KDIR, 'widi.pretty')}
+LIBS = {'glia': os.path.join(KDIR, 'glia.pretty')}
 F, B = 'F', 'B'
 
 POWER_NETS = ['GND', '+12V', '-12V', '+3V3', '+5VA', '+3V3A', 'VBUS', '/Power/BUS_P1', '/Power/BUS_P10',
@@ -55,8 +55,8 @@ def col_rows(refs, x, y0, pitch=1.6, rot=0, side=F):
     return {r: (x, y0 + k * pitch, rot, side) for k, r in enumerate(refs)}
 
 
-# ---- UI board ------------------------------------------------------------------------------------
-UI_PLACE = {
+# ---- CTRL board ------------------------------------------------------------------------------------
+CTRL_PLACE = {
     **{r: (x, y, 0, F) for r, (x, y) in L.JACKS.items()},
     'J3': (L.USB[0], L.USB[1], 90, F),
     'SW1': (L.ENCODER[0], L.ENCODER[1], 90, F),
@@ -75,14 +75,14 @@ UI_PLACE = {
     'U13': (7.6, L.USB[1] + 7.6, 90, B),   # USB ESD, between the header legs
 }
 
-# ---- logic board -----------------------------------------------------------------------------------
+# ---- core board -----------------------------------------------------------------------------------
 # Front side: one 7.6 mm strip either side of the sockets below y = 45, the full width above it.
 # Back side: the ESP32 module at the top, then the full width down to y = 45, then two strips.
 XL, XR = 4.4, 15.6               # strip centres
 C1L, C2L, C1R, C2R = 2.4, 6.3, 13.7, 17.6   # two columns of 0603s per strip
 
 
-LOGIC_PLACE = {
+CORE_PLACE = {
     'U4': (L.ESP[0], L.ESP[1], 0, B),
     'J20': (L.B2B_X, L.B2B_Y[0], 0, F),
     'J21': (L.B2B_X, L.B2B_Y[1], 0, F),
@@ -130,8 +130,8 @@ LOGIC_PLACE = {
 }
 
 BOARDS = {
-    'ui': dict(out='widi-ui', place=UI_PLACE, copper=2, outline=(L.BX0, L.UI_Y0, L.BX1, L.UI_Y1)),
-    'logic': dict(out='widi-logic', place=LOGIC_PLACE, copper=4, outline=(L.BX0, L.LOGIC_Y0, L.BX1, L.LOGIC_Y1)),
+    'ctrl': dict(out='glia-ctrl', place=CTRL_PLACE, copper=2, outline=(L.BX0, L.CTRL_Y0, L.BX1, L.CTRL_Y1)),
+    'core': dict(out='glia-core', place=CORE_PLACE, copper=4, outline=(L.BX0, L.CORE_Y0, L.BX1, L.CORE_Y1)),
 }
 
 
@@ -165,7 +165,7 @@ def dsn_power_class(path, copper):
 
 def set_project_netclasses(pro):
     import json
-    src = os.path.join(KDIR, 'widi-module.kicad_pro')
+    src = os.path.join(KDIR, 'glia-r04.kicad_pro')
     d = json.load(open(pro if os.path.exists(pro) else src))
     d['net_settings']['netclass_patterns'] = [{'netclass': 'Power', 'pattern': n} for n in POWER_NETS]
     for c in d['net_settings']['classes']:

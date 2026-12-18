@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Generate the first revision of the widi-module KiCad schematic.
+"""Generate the first revision of the Glia KiCad schematic.
 
 This script wrote the initial hardware/kicad/*.kicad_sch files and the
-widi.kicad_sym symbol library. Once the schematic is edited by hand in KiCad,
+glia.kicad_sym symbol library. Once the schematic is edited by hand in KiCad,
 treat the KiCad files as the source of truth and stop re-running this.
 
 Every part pin gets a short wire stub ending in a net label (or a power
@@ -13,10 +13,10 @@ import os
 import sys
 import uuid
 
-PROJECT = "widi-module"
+PROJECT = "glia-r04"
 DATE, REV = "2026-12-17", "0.4"
 COMMENT1 = "4HP BLE MIDI to CV eurorack module, pairs with M-VAVE FM-1"
-ROOT_TITLE = "widi-module: BLE MIDI to CV"
+ROOT_TITLE = "Glia: BLE MIDI to CV"
 ROOT_NOTES = None
 NS = uuid.UUID("6f1c2b0e-8a52-4c1e-9d0a-7e7a1c0e2b11")
 G = 2.54
@@ -62,7 +62,7 @@ class Sym:
         raise KeyError(f"{self.name} has no pin {num}")
 
     def sexpr(self, lib_prefix=True):
-        nm = f"widi:{self.name}" if lib_prefix else self.name
+        nm = f"glia:{self.name}" if lib_prefix else self.name
         out = [f"(symbol {q(nm)}"]
         if self.power:
             out.append(" (power)")
@@ -498,7 +498,7 @@ SHEETS["mcu"] = dict(title="MCU: ESP32-S3 module and USB-C", parts=[
     R("R95", "10k", (63.5, 116.84), "+3V3", "BOOT"),
     part("SW2", "SW_Push", "BOOT", (63.5, 127), {"1": "BOOT", "2": "GND"},
          "Button_Switch_SMD:SW_SPST_PTS810", "C&K PTS810 SJM 250 SMTR LFS",
-         "Logic board: hold while powering up for ROM download mode (fallback if USB flashing breaks)"),
+         "Core board: hold while powering up for ROM download mode (fallback if USB flashing breaks)"),
     C("C15", "22uF", (63.5, 50.8), "+3V3", "GND", "C1206"),
     C("C16", "100nF", (63.5, 60.96), "+3V3", "GND"),
     R("R1", "10k", (63.5, 76.2), "+3V3", "EN"),
@@ -509,7 +509,7 @@ SHEETS["mcu"] = dict(title="MCU: ESP32-S3 module and USB-C", parts=[
           "A1": "GND", "B1": "GND", "A12": "GND", "B12": "GND", "S1": "GND",
           "A5": "USB_CC1", "B5": "USB_CC2", "A6": "USB_D+", "B6": "USB_D+",
           "A7": "USB_D-", "B7": "USB_D-", "A8": None, "B8": None},
-         "widi:USB_C_Receptacle_ShouHan_TYPE-C-16PLC-H10.0_Vertical", "SHOU HAN TYPE-C 16PLC-H10.0 (C3151747)",
+         "glia:USB_C_Receptacle_ShouHan_TYPE-C-16PLC-H10.0_Vertical", "SHOU HAN TYPE-C 16PLC-H10.0 (C3151747)",
          "UI board, vertical, opens through the panel next to MIDI IN. D+/D-/VBUS cross on the board-to-board header"),
     R("R2", "5.1k", (124.46, 157.48), "USB_CC1", "GND", note="UFP Rd, UI board"),
     R("R3", "5.1k", (124.46, 165.1), "USB_CC2", "GND", note="UFP Rd, UI board"),
@@ -579,7 +579,7 @@ for ch in range(1, 7):
              FP["R0603"], note="Riso, short-circuit / cable capacitance isolation"),
         part(CH_J[ch], "Jack_Mono_Switched", f"OUT{ch}", (355.6, y + 11.43),
              {"T": f"CV{ch}", "TN": None, "S": "GND"},
-             "widi:Thonkiconn_PJ398SM", "Thonkiconn PJ398SM"),
+             "glia:Thonkiconn_PJ398SM", "Thonkiconn PJ398SM"),
     ]
 SHEETS["dac"] = dict(title="CV outputs: 16-bit DAC, reference buffer, -5..+10 V scaling, jacks",
                      parts=dac_parts)
@@ -610,7 +610,7 @@ for k in range(1, 5):
         continue
     in_parts += [
         part(f"J{11 + k}", "Jack_Mono_Switched", f"IN{k}", (231.14, y + 7.62), {"T": f"IN{k}", "TN": None, "S": "GND"},
-             "widi:Thonkiconn_PJ398SM", "Thonkiconn PJ398SM"),
+             "glia:Thonkiconn_PJ398SM", "Thonkiconn PJ398SM"),
         R(f"R{79 + 2 * k}", "100k", (271.78, y), f"IN{k}", f"AIN_{k}", note="+-10 V in -> +-0.91 V at the ADC; 110k input impedance"),
         R(f"R{80 + 2 * k}", "10k", (271.78, y + 10.16), f"AIN_{k}", "GND"),
         C(f"C{49 + k}", "1nF C0G", (271.78, y + 20.32), f"AIN_{k}", "GND", note="Anti-alias, about 17 kHz with the divider"),
@@ -636,7 +636,7 @@ SHEETS["inputs"] = dict(title="CV inputs: 2 x +-10 V into a 24-bit simultaneous 
 SHEETS["midi_ui"] = dict(title="MIDI in (TRS Type A), encoder, 4 addressable RGB LEDs", parts=[
     # MIDI IN
     part("J8", "Jack_TRS", "MIDI IN", (38.1, 60.96), {"T": "MIDIIN_5", "R": "MIDIIN_4", "S": None},
-         "widi:Thonkiconn_PJ366ST", "Thonkiconn PJ366ST",
+         "glia:Thonkiconn_PJ366ST", "Thonkiconn PJ366ST",
          "TRS Type A: Tip = MIDI pin 5, Ring = pin 4, Sleeve = shield (not connected on input)"),
     R("R50", "220", (86.36, 45.72), "MIDIIN_4", "OPTO_A"),
     part("D7", "D", "1N4148W", (86.36, 60.96), {"2": "MIDIIN_5", "1": "OPTO_A"},
@@ -669,7 +669,7 @@ SHEETS["midi_ui"] = dict(title="MIDI in (TRS Type A), encoder, 4 addressable RGB
     # Four addressable RGB LEDs on the encoder's corners (UI board), one data line from IO4.
     # They run from their own 5 V regulator minus a diode drop (~4.3 V), which keeps the
     # 3.3 V data line above VIH = 0.7 x VDD without a level shifter.
-    R("R55", "33", (218.44, 162.56), "LED_DATA", "LED_DIN", note="Logic board, at the ESP32: series termination"),
+    R("R55", "33", (218.44, 162.56), "LED_DATA", "LED_DIN", note="Core board, at the ESP32: series termination"),
     part("U14", "L78L05", "L78L05", (205.74, 220.98), {"3": "+12V", "2": "GND", "1": "LED_5V"},
          "Package_TO_SOT_SMD:SOT-89-3", "L78L05ACUTR",
          "UI board. 100 mA max: firmware caps total LED brightness (4 LEDs, ~30 % white)"),
@@ -689,8 +689,8 @@ SHEETS["midi_ui"] = dict(title="MIDI in (TRS Type A), encoder, 4 addressable RGB
     )])
 
 # ---- Board-to-board ------------------------------------------------------------------
-# The UI board (jacks, encoder, LED) plugs into the logic board through two 1x14 headers:
-# SMD pin headers on the back of the UI board, through-hole sockets on the front of the logic board.
+# The UI board (jacks, encoder, LED) plugs into the core board through two 1x14 headers:
+# SMD pin headers on the back of the UI board, through-hole sockets on the front of the core board.
 B2B_A = ["+12V", "GND", "+3V3", "I2C_SDA", "I2C_SCL", "EXP_IRQ", "LED_DIN", "LED_DOUT", "GND",
          "MIDIIN_4", "MIDIIN_5", "USB_D-", "USB_D+", "GND"]
 B2B_B = ["GND", "IN1", "IN2", "GND", "VBUS", "GND", "CV1", "CV2", "CV3", "CV4", "CV5", "CV6", "GND", "GND"]
@@ -701,11 +701,11 @@ for k, (ui, logic, pins) in enumerate((("P1", "J20", B2B_A), ("P2", "J21", B2B_B
         part(ui, "Conn_01x14", "UI header", (101.6 + k * 101.6, 76.2), m,
              "Connector_PinHeader_2.54mm:PinHeader_1x14_P2.54mm_Vertical_SMD_Pin1Left", "1x14 2.54 mm SMD pin header",
              "UI board, back side"),
-        part(logic, "Conn_01x14", "Logic socket", (101.6 + k * 101.6, 152.4), m,
+        part(logic, "Conn_01x14", "Core socket", (101.6 + k * 101.6, 152.4), m,
              "Connector_PinSocket_2.54mm:PinSocket_1x14_P2.54mm_Vertical", "1x14 2.54 mm socket, 8.5 mm",
-             "Logic board, front side"),
+             "Core board, front side"),
     ]
-SHEETS["b2b"] = dict(title="Board-to-board: UI board <-> logic board", parts=b2b_parts)
+SHEETS["b2b"] = dict(title="Board-to-board: UI board <-> core board", parts=b2b_parts)
 
 ORDER = ["power", "mcu", "dac", "inputs", "midi_ui", "b2b"]
 SHEET_NAMES = {"power": "Power", "mcu": "MCU & USB", "dac": "CV outputs", "inputs": "CV inputs", "midi_ui": "MIDI & UI", "b2b": "Board to board"}
@@ -751,7 +751,7 @@ def write_sheet(key, out_dir, page):
         u = uid(key, "sym", ref)
         rx, ry = sym.ref_at
         vx, vy = sym.val_at
-        s = [f'(symbol (lib_id {q("widi:" + symname)}) (at {x} {y} 0) (unit 1)'
+        s = [f'(symbol (lib_id {q("glia:" + symname)}) (at {x} {y} 0) (unit 1)'
              f' (in_bom {"no" if sym.power else "yes"}) (on_board {"no" if sym.power else "yes"}) (dnp no)'
              f' (uuid {u})\n']
         just = None if sym.power or symname in TWO_PIN else "right"
@@ -832,7 +832,7 @@ def finish(out_dir, fname, file_uuid, title, used_syms, items, page, root_extra=
     txt = (f'(kicad_sch (version 20230121) (generator eeschema)\n'
            f'  (uuid {file_uuid})\n'
            f'  (paper "A3")\n'
-           f'  (title_block (title {q(title)}) (date {q(DATE)}) (rev {q(REV)}) (company "widi-module")\n'
+           f'  (title_block (title {q(title)}) (date {q(DATE)}) (rev {q(REV)}) (company "Glia")\n'
            f'    (comment 1 {q(COMMENT1)})\n'
            f'    (comment 2 "Generated draft, not yet built or tested"))\n'
            f'  (lib_symbols\n{lib}\n  )\n{body}\n{root_extra})\n')
@@ -855,7 +855,7 @@ def write_root(out_dir):
             f'  )')
         items.append(f'(text {q(SHEETS[key]["title"])} (at {sx + 2.54} {sy + 15.24} 0) {fnt(justify="left bottom")} '
                      f'(uuid {uid("roottext", key)}))')
-    notes = ROOT_NOTES or ["widi-module rev 0.4 (4HP, UI + logic board): BLE MIDI (M-VAVE FM-1, iPhone) -> 6 CV outs, 2 CV ins, TRS MIDI in, front USB-C",
+    notes = ROOT_NOTES or ["Glia rev 0.4 (4HP, UI + core board): BLE MIDI (M-VAVE FM-1, iPhone) -> 6 CV outs, 2 CV ins, TRS MIDI in, front USB-C",
              "Expander header J22 (2x9): I2C, SPI + 2 CS, IRQ, GPIO, LED chain, DAC G/H (CV7/8), ADC ch 3/4 for expanders.",
              "See hardware/README.md for the block diagram, part choices and design notes.",
              "Rails: +12V/-12V from the bus (4-diode steering, ribbon works either way), +3V3 buck (rack or USB), +5VA analog LDO.",
@@ -870,14 +870,14 @@ def write_root(out_dir):
 
 def write_library(out_dir):
     """Every symbol of the shared library (used by both projects)."""
-    with open(os.path.join(out_dir, "widi.kicad_sym"), "w") as f:
+    with open(os.path.join(out_dir, "glia.kicad_sym"), "w") as f:
         f.write("(kicad_symbol_lib (version 20220914) (generator gen_schematic)\n")
         for s in sorted(LIB):
             f.write("  " + LIB[s].sexpr(lib_prefix=False) + "\n")
         f.write(")\n")
     with open(os.path.join(out_dir, "sym-lib-table"), "w") as f:
-        f.write('(sym_lib_table\n  (lib (name "widi")(type "KiCad")(uri "${KIPRJMOD}/widi.kicad_sym")'
-                '(options "")(descr "widi-module symbols"))\n)\n')
+        f.write('(sym_lib_table\n  (lib (name "glia")(type "KiCad")(uri "${KIPRJMOD}/glia.kicad_sym")'
+                '(options "")(descr "Glia symbols"))\n)\n')
 
 
 def write_bom(out_dir):

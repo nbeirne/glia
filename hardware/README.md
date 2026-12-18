@@ -1,4 +1,4 @@
-# widi-module hardware (rev 0.4 draft, 4HP)
+# Glia hardware (4HP CTRL module rev 0.4, core rev 0.5 schematic)
 
 A 4HP eurorack module that pairs over Bluetooth LE with the M-VAVE FM-1 (the
 ESP32 is the BLE central) and with an iPhone app (the ESP32 is also a BLE
@@ -12,11 +12,11 @@ outputs, a screen, or UI parts.
 > **Status:** schematic, both boards and the panel done (rev 0.4). Not built
 > or tested yet. The 6HP single-board rev 0.3 is in PR 2 as a fallback.
 
-![Panel, UI board, logic board](preview.png)
+![Panel, UI board, core board](preview.png)
 
 ## Core (rev 0.5, schematic only)
 
-The logic board is now the **core**: one board behind every widi module. UI boards
+The old logic board is now the **core**: one board behind every Glia module. UI boards
 (CTRL is one) plug into its front, expanders into its back. The core holds every
 analog and protection circuit, so a UI board only carries jacks, controls, LEDs, a
 screen, the USB-C socket and any I2C chips its controls need.
@@ -70,24 +70,24 @@ internal pull-ups), GP1–4 on IO35–IO38, bus CS1/CS2 on IO17/IO5, bus IRQ on 
 
 | Path | What |
 | --- | --- |
-| `kicad/widi-module.kicad_pro` / `.kicad_sch` | KiCad project, root sheet (opens in KiCad 7, 8 and 9) |
+| `kicad/glia-r04.kicad_pro` / `.kicad_sch` | KiCad project, root sheet (opens in KiCad 7, 8 and 9) |
 | `kicad/power.kicad_sch` | Eurorack power (works either way round), regulators |
 | `kicad/mcu.kicad_sch` | ESP32-S3-MINI module, encoder pull-ups, USB-C |
 | `kicad/dac.kicad_sch` | DAC, reference buffer, output scaling, output jacks |
 | `kicad/inputs.kicad_sch` | ADC, input dividers, input jacks, expander header |
 | `kicad/midi_ui.kicad_sch` | MIDI in, encoder, RGB LED |
 | `kicad/b2b.kicad_sch` | The two 14-pin board-to-board connectors |
-| `kicad/widi.kicad_sym` | Symbol library for every part used |
+| `kicad/glia.kicad_sym` | Symbol library for every part used |
 | `kicad/bom.csv` | Bill of materials with MPNs and footprints |
 | `tools/gen_schematic.py` | Script that generated the schematic. After hand edits in KiCad, the KiCad files win |
 | `tools/layout.py` | Panel geometry shared by the panel and both boards |
-| `kicad/widi-ui.kicad_pcb` | UI board, 2 layers, 18.8 x 101.3 mm |
-| `kicad/widi-logic.kicad_pcb` | Logic board, 4 layers, 18.8 x 103 mm |
-| `kicad/widi.pretty/` | Thonkiconn PJ398SM / PJ366ST, 3 mm RGB LED and vertical USB-C footprints |
+| `kicad/glia-ctrl.kicad_pcb` | CTRL board (UI board), 2 layers, 18.8 x 101.3 mm |
+| `kicad/glia-core.kicad_pcb` | Core board, 4 layers, 18.8 x 103 mm |
+| `kicad/glia.pretty/` | Thonkiconn PJ398SM / PJ366ST, 3 mm RGB LED and vertical USB-C footprints |
 | `kicad/routing/` | Freerouting sessions the boards' tracks come from |
-| `panel/widi-panel.kicad_pcb` | 4HP front panel made as a PCB |
-| `fab/logic/` | Logic board Gerbers + drills, JLCPCB BOM and CPL, hand-solder list |
-| `fab/ui/` | UI board Gerbers + drills, parts list |
+| `panel/glia-ctrl-panel.kicad_pcb` | 4HP front panel made as a PCB |
+| `fab/core/` | Core board Gerbers + drills, JLCPCB BOM and CPL, hand-solder list |
+| `fab/ctrl/` | CTRL board Gerbers + drills, parts list |
 | `fab/panel/` | Panel Gerbers + drills |
 | `tools/build_boards.sh` | Rebuilds both boards, the panel and `fab/` (`gen_pcb.py`, `gen_panel.py`, `export_fab.py`) |
 
@@ -218,7 +218,7 @@ jack reads ±0.91 V at the ADC, inside its ±1.2 V range, so ±13 V is the
 clipping point. Input impedance is 110 kΩ. The ADC's negative inputs are
 grounded, so this is single-ended.
 
-Channels 3 and 4 have only the 10 kΩ and 1 nF on the logic board. They go to
+Channels 3 and 4 have only the 10 kΩ and 1 nF on the core board. They go to
 the expander header, where the expander adds the 100 kΩ and its jacks.
 
 The ESP32 clocks the ADC on IO21 (LEDC or I2S MCLK): 8.192 MHz gives 32 kSPS
@@ -227,7 +227,7 @@ for USB audio use. DRDY on IO15 tells the firmware a sample set is ready.
 
 ## Expander bus
 
-J22, a 2x9 2.54 mm header on the back of the logic board. Expanders (more
+J22, a 2x9 2.54 mm header on the back of the core board. Expanders (more
 inputs or outputs, a screen, knobs, sliders, encoders, LEDs) plug in with a
 short ribbon and **chain**: each expander has a bus-in and a bus-out header
 wired straight through, so every line below reaches every expander. Expanders
@@ -256,7 +256,7 @@ take ±12 V from their own bus ribbon; this header carries 3.3 V for logic only.
   same ×3, −5 V op-amp stage as the main board (VREF_BUF is not on the header,
   so it needs its own 2.5 V reference) and two jacks.
 * **Inputs:** ADC channels 3 and 4 already have their 10 kΩ and 1 nF on the
-  logic board; an inputs expander adds the 100 kΩ series resistors and jacks.
+  core board; an inputs expander adds the 100 kΩ series resistors and jacks.
 * **LEDs:** the WS2812B chain continues on pin 13 at about 4.3 V logic, so
   expander LEDs (powered from the expander's own 5 V) just extend it.
 
@@ -272,7 +272,7 @@ MIDI out can come back on the expander, and BLE and USB MIDI go both ways.
 
 | GPIO | Use | Note |
 | --- | --- | --- |
-| IO0 | BOOT button on the logic board (10k pull-up) | Strapping pin. Hold it at power-up for ROM download mode, the fallback if USB flashing ever breaks |
+| IO0 | BOOT button on the core board (10k pull-up) | Strapping pin. Hold it at power-up for ROM download mode, the fallback if USB flashing ever breaks |
 | IO3 | EXP_IRQ | Expander interrupt |
 | IO5 / IO6 | EXP_CS2 / EXP_GPIO | Expander bus |
 | IO4 | Status LED data (WS2812B chain) | RMT peripheral |
@@ -289,7 +289,7 @@ MIDI out can come back on the expander, and BLE and USB MIDI go both ways.
 
 ## Boards and panel
 
-**Core and expanders.** The logic board is the core: ESP32-S3, DAC, ADC, MIDI
+**Core and expanders.** The core board is the core: ESP32-S3, DAC, ADC, MIDI
 input, power, USB and the expander bus. The CTRL board (the panel's UI board)
 is logically the first expander: its encoder sits on an I2C GPIO expander that
 raises the shared EXP_IRQ line, and its four LEDs are the start of the shared
@@ -300,15 +300,15 @@ or a knob expander uses the same I2C, interrupt and LED-chain lines.
 **Two boards.** The **UI board** sits right behind the panel and carries the
 jacks, encoder, four status LEDs and USB-C on its front, and two 1x14 SMD pin
 headers, the USB CC resistors, the ESD chip, the LED regulator and the encoder's
-TCA9534 on its back. The **logic board** sits behind
+TCA9534 on its back. The **core board** sits behind
 it; two 1x14 sockets on its front take the UI board's headers (about 11 mm
 between the boards). Pin 1 of the upper header is +12 V, then GND,
 +3V3, I2C SDA/SCL, EXP_IRQ, LED chain in and out, MIDI IN, USB D−/D+. The lower header carries the two CV inputs, VBUS
 and the six CV outputs, with grounds between the groups (`kicad/b2b.kicad_sch`).
 
 * **UI board:** 2 layers, 18.8 x 101.3 mm. No SMT assembly needed: everything
-  is hand-soldered (`fab/ui/widi-module-ui-parts.csv`).
-* **Logic board:** 4 layers (In1 solid ground, In2 signals), parts on both
+  is hand-soldered (`fab/ctrl/glia-ctrl-parts.csv`).
+* **Core board:** 4 layers (In1 solid ground, In2 signals), parts on both
   sides, 18.8 x 103 mm. Front: DAC, level shifter, ADC and its LDO, both
   op-amps and the output networks. Back: ESP32-S3-MINI, MIDI opto, buck, analog
   5 V, LED drivers, the bus power header and the expander header. Every SMD
@@ -337,7 +337,7 @@ rounded slot for the USB-C plug. White mask, black silkscreen, ENIG for the
 gold rings. Two sections, each with a solid rule on top and its name (IN, OUT) knocked out of a
 black tab: IN holds USB, MIDI and input jacks CV1/CV2, OUT holds output jacks CV1 to CV6.
 
-**Antenna.** The ESP32-S3-MINI sits on the back of the logic board with its
+**Antenna.** The ESP32-S3-MINI sits on the back of the core board with its
 antenna section hanging 4.5 mm over the board's top edge, under the top rail,
 behind the blank top of the panel and above the UI board. Check range to the
 FM-1 with the module racked up early on.
@@ -362,27 +362,27 @@ chip tucked between the UI header's legs.
 
 ## Ordering (JLCPCB)
 
-**Logic board** (`fab/logic/`):
+**Core board** (`fab/core/`):
 
-1. Upload `widi-module-logic-gerbers.zip`: 4 layers, 1.6 mm, any colour.
+1. Upload `glia-core-gerbers.zip`: 4 layers, 1.6 mm, any colour.
 2. Turn on PCB Assembly, **Standard** PCBA, assemble **both sides**.
-3. Upload `widi-module-logic-bom-jlcpcb.csv` and
-   `widi-module-logic-cpl-jlcpcb.csv`. Check part rotations in the placement
+3. Upload `glia-core-bom-jlcpcb.csv` and
+   `glia-core-cpl-jlcpcb.csv`. Check part rotations in the placement
    preview: KiCad and JLCPCB disagree on some packages (SOT-23, SOIC, TSSOP).
 4. Fill the blanks in the BOM tool by MPN before ordering:
    * 15k / 30k 0.1 % 0603 (output gain): e.g. RESI PTFR0603B15K0P9 / B30K0P9.
    * 220 pF and 1 nF C0G 0603: Samsung CL10C221JB8NNNC / CL10C102JB8NNNC.
    * L1 3.9 uH SRN4018-3R9M is not at LCSC; SRN4018-4R7M (C780206) works too.
 5. Hand-solder the through-hole parts afterwards
-   (`widi-module-logic-hand-solder.csv`): the two 1x14 sockets, the 2x5 power
+   (`glia-core-hand-solder.csv`): the two 1x14 sockets, the 2x5 power
    header and, only if you use the expander, the 2x9 expander header.
 
-**UI board** (`fab/ui/`): upload `widi-module-ui-gerbers.zip`, 2 layers,
-1.6 mm, bare board. Hand-solder the parts in `widi-module-ui-parts.csv`:
+**CTRL board** (`fab/ctrl/`): upload `glia-ctrl-gerbers.zip`, 2 layers,
+1.6 mm, bare board. Hand-solder the parts in `glia-ctrl-parts.csv`:
 the SMD parts on the back first (headers, CC resistors, ESD chip), then the
 jacks, encoder, LED and USB-C with the panel fitted.
 
-**Panel** (`fab/panel/`): upload `widi-module-panel-gerbers.zip`, 2 layers,
+**Panel** (`fab/panel/`): upload `glia-ctrl-panel-gerbers.zip`, 2 layers,
 1.6 mm, white mask, black silkscreen, ENIG. Choose "specify a location" or
 "remove order number" so no order number is printed on the front.
 

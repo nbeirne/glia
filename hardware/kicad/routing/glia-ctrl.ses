@@ -8,7 +8,7 @@
       (place D10 30000 -330000 front 0)
       (place D11 170000 -330000 front 0)
     )
-    (component widi:Thonkiconn_PJ398SM
+    (component glia:Thonkiconn_PJ398SM
       (place J11 150000 -1120000 front 0)
       (place J5 150000 -800000 front 0)
       (place J10 50000 -1120000 front 0)
@@ -18,10 +18,10 @@
       (place J6 50000 -960000 front 0)
       (place J7 150000 -960000 front 0)
     )
-    (component widi:Thonkiconn_PJ366ST
+    (component glia:Thonkiconn_PJ366ST
       (place J8 150000 -468000 front 0)
     )
-    (component "widi:USB_C_Receptacle_ShouHan_TYPE-C-16PLC-H10.0_Vertical"
+    (component "glia:USB_C_Receptacle_ShouHan_TYPE-C-16PLC-H10.0_Vertical"
       (place J3 50000 -468000 front 90)
     )
     (component "Rotary_Encoder:RotaryEncoder_Alps_EC11E-Switch_Vertical_H20mm"

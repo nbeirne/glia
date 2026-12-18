@@ -3,7 +3,7 @@
 
     python3 tools/export_fab.py
 
-Writes fab/logic/ (4-layer logic board, JLCPCB assembly on both sides), fab/ui/ (2-layer UI
+Writes fab/core/ (4-layer core board, JLCPCB assembly on both sides), fab/ctrl/ (2-layer CTRL
 board, bare PCB, hand-assembled) and fab/panel/ (front panel, bare PCB).
 Needs kicad-cli (KiCad 7 or newer) on the PATH.
 """
@@ -65,14 +65,14 @@ MPN = {
     '220pF C0G': 'Samsung CL10C221JB8NNNC', '1nF C0G': 'Samsung CL10C102JB8NNNC',
     'BOOT': 'C&K PTS810 SJM 250 SMTR LFS',
 }
-# Logic board: through-hole parts soldered by hand after assembly.
-HAND_LOGIC = {
+# Core board: through-hole parts soldered by hand after assembly.
+HAND_CORE = {
     'J1': '2x5 pin header, 2.54 mm, unshrouded (power is reverse-safe)',
     'J20': '1x14 female socket, 2.54 mm, 8.5 mm tall', 'J21': '1x14 female socket, 2.54 mm, 8.5 mm tall',
     'J22': '2x9 pin header, 2.54 mm (expander bus; fit only when needed)',
 }
 # UI board: no assembly service, everything is hand-soldered.
-UI_PARTS = {
+CTRL_PARTS = {
     'J8': 'Thonkiconn PJ366ST (stereo), MIDI IN',
     'J12': 'Thonkiconn PJ398SM', 'J13': 'Thonkiconn PJ398SM',
     'J4': 'Thonkiconn PJ398SM', 'J5': 'Thonkiconn PJ398SM', 'J6': 'Thonkiconn PJ398SM',
@@ -120,15 +120,15 @@ def lcsc_for(value, fp):
     return None
 
 
-def logic_board():
-    out = os.path.join(FAB, 'logic')
+def core_board():
+    out = os.path.join(FAB, 'core')
     os.makedirs(out, exist_ok=True)
-    pcb = os.path.join(HW, 'kicad', 'widi-logic.kicad_pcb')
+    pcb = os.path.join(HW, 'kicad', 'glia-core.kicad_pcb')
     gerbers(pcb, out, ['F.Cu', 'In1.Cu', 'In2.Cu', 'B.Cu', 'F.Mask', 'B.Mask', 'F.Paste', 'B.Paste',
-                       'F.Silkscreen', 'B.Silkscreen', 'Edge.Cuts'], 'widi-module-logic')
+                       'F.Silkscreen', 'B.Silkscreen', 'Edge.Cuts'], 'glia-core')
     # parts list from the schematic netlist
-    net = os.path.join(out, 'widi.net')
-    run('kicad-cli', 'sch', 'export', 'netlist', '-o', net, os.path.join(HW, 'kicad', 'widi-module.kicad_sch'))
+    net = os.path.join(out, 'glia.net')
+    run('kicad-cli', 'sch', 'export', 'netlist', '-o', net, os.path.join(HW, 'kicad', 'glia-r04.kicad_sch'))
     s = open(net).read()
     os.remove(net)
     comps = []
@@ -141,7 +141,7 @@ def logic_board():
     import pcbnew
     on_board = {f.GetReference() for f in pcbnew.LoadBoard(pcb).GetFootprints()}
     for ref, value, fp in comps:
-        if ref in HAND_LOGIC or ref not in on_board:
+        if ref in HAND_CORE or ref not in on_board:
             continue
         c = lcsc_for(value, fp)
         if c is None and value not in MPN:
@@ -150,53 +150,53 @@ def logic_board():
     if missing:
         raise SystemExit('no LCSC mapping for ' + ', '.join(missing))
     nat = lambda r: (re.sub(r'\d', '', r), int(re.sub(r'\D', '', r) or 0))
-    with open(os.path.join(out, 'widi-module-logic-bom-jlcpcb.csv'), 'w', newline='') as f:
+    with open(os.path.join(out, 'glia-core-bom-jlcpcb.csv'), 'w', newline='') as f:
         w = csv.writer(f)
         w.writerow(['Comment', 'Designator', 'Footprint', 'LCSC Part #', 'MPN'])
         for (value, fp, c), refs in sorted(groups.items(), key=lambda kv: nat(sorted(kv[1], key=nat)[0])):
             w.writerow([value, ','.join(sorted(refs, key=nat)), fp, c, MPN.get(value, '')])
-    with open(os.path.join(out, 'widi-module-logic-hand-solder.csv'), 'w', newline='') as f:
+    with open(os.path.join(out, 'glia-core-hand-solder.csv'), 'w', newline='') as f:
         w = csv.writer(f)
         w.writerow(['Designator', 'Part'])
-        for ref in sorted(HAND_LOGIC, key=nat):
-            w.writerow([ref, HAND_LOGIC[ref]])
+        for ref in sorted(HAND_CORE, key=nat):
+            w.writerow([ref, HAND_CORE[ref]])
     # placement (CPL) in JLCPCB's column format
     pos = os.path.join(out, 'pos.csv')
     run('kicad-cli', 'pcb', 'export', 'pos', '--format', 'csv', '--units', 'mm', '--side', 'both', '-o', pos, pcb)
     rows = list(csv.DictReader(open(pos)))
     os.remove(pos)
-    with open(os.path.join(out, 'widi-module-logic-cpl-jlcpcb.csv'), 'w', newline='') as f:
+    with open(os.path.join(out, 'glia-core-cpl-jlcpcb.csv'), 'w', newline='') as f:
         w = csv.writer(f)
         w.writerow(['Designator', 'Mid X', 'Mid Y', 'Layer', 'Rotation'])
         for r in sorted(rows, key=lambda r: nat(r['Ref'])):
-            if r['Ref'] in HAND_LOGIC:
+            if r['Ref'] in HAND_CORE:
                 continue
             w.writerow([r['Ref'], r['PosX'] + 'mm', r['PosY'] + 'mm',
                         'Top' if r['Side'] == 'top' else 'Bottom', r['Rot']])
 
 
-def ui_board():
-    out = os.path.join(FAB, 'ui')
+def ctrl_board():
+    out = os.path.join(FAB, 'ctrl')
     os.makedirs(out, exist_ok=True)
-    gerbers(os.path.join(HW, 'kicad', 'widi-ui.kicad_pcb'), out,
-            ['F.Cu', 'B.Cu', 'F.Mask', 'B.Mask', 'F.Silkscreen', 'B.Silkscreen', 'Edge.Cuts'], 'widi-module-ui')
+    gerbers(os.path.join(HW, 'kicad', 'glia-ctrl.kicad_pcb'), out,
+            ['F.Cu', 'B.Cu', 'F.Mask', 'B.Mask', 'F.Silkscreen', 'B.Silkscreen', 'Edge.Cuts'], 'glia-ctrl')
     nat = lambda r: (re.sub(r'\d', '', r), int(re.sub(r'\D', '', r) or 0))
-    with open(os.path.join(out, 'widi-module-ui-parts.csv'), 'w', newline='') as f:
+    with open(os.path.join(out, 'glia-ctrl-parts.csv'), 'w', newline='') as f:
         w = csv.writer(f)
         w.writerow(['Designator', 'Part'])
-        for ref in sorted(UI_PARTS, key=nat):
-            w.writerow([ref, UI_PARTS[ref]])
+        for ref in sorted(CTRL_PARTS, key=nat):
+            w.writerow([ref, CTRL_PARTS[ref]])
 
 
 def panel():
     out = os.path.join(FAB, 'panel')
     os.makedirs(out, exist_ok=True)
-    gerbers(os.path.join(HW, 'panel', 'widi-panel.kicad_pcb'), out,
-            ['F.Cu', 'B.Cu', 'F.Mask', 'B.Mask', 'F.Silkscreen', 'Edge.Cuts'], 'widi-module-panel')
+    gerbers(os.path.join(HW, 'panel', 'glia-ctrl-panel.kicad_pcb'), out,
+            ['F.Cu', 'B.Cu', 'F.Mask', 'B.Mask', 'F.Silkscreen', 'Edge.Cuts'], 'glia-ctrl-panel')
 
 
 if __name__ == '__main__':
-    logic_board()
-    ui_board()
+    core_board()
+    ctrl_board()
     panel()
     print('fab files in', os.path.abspath(FAB))

@@ -22,12 +22,12 @@ C13,10uF,,Capacitor_SMD:C_0805_2012Metric,Power,
 C14,100nF,,Capacitor_SMD:C_0603_1608Metric,Power,
 U4,ESP32-S3-MINI-1-N8,ESP32-S3-MINI-1-N8,RF_Module:ESP32-S2-MINI-1,MCU & USB,"Same land pattern as the S2-MINI-1. Antenna must overhang the PCB edge, away from the panel"
 R95,10k,,Resistor_SMD:R_0603_1608Metric,MCU & USB,
-SW2,BOOT,C&K PTS810 SJM 250 SMTR LFS,Button_Switch_SMD:SW_SPST_PTS810,MCU & USB,Logic board: hold while powering up for ROM download mode (fallback if USB flashing breaks)
+SW2,BOOT,C&K PTS810 SJM 250 SMTR LFS,Button_Switch_SMD:SW_SPST_PTS810,MCU & USB,Core board: hold while powering up for ROM download mode (fallback if USB flashing breaks)
 C15,22uF,,Capacitor_SMD:C_1206_3216Metric,MCU & USB,
 C16,100nF,,Capacitor_SMD:C_0603_1608Metric,MCU & USB,
 R1,10k,,Resistor_SMD:R_0603_1608Metric,MCU & USB,
 C17,1uF,,Capacitor_SMD:C_0603_1608Metric,MCU & USB,
-J3,USB-C,SHOU HAN TYPE-C 16PLC-H10.0 (C3151747),widi:USB_C_Receptacle_ShouHan_TYPE-C-16PLC-H10.0_Vertical,MCU & USB,"UI board, vertical, opens through the panel next to MIDI IN. D+/D-/VBUS cross on the board-to-board header"
+J3,USB-C,SHOU HAN TYPE-C 16PLC-H10.0 (C3151747),glia:USB_C_Receptacle_ShouHan_TYPE-C-16PLC-H10.0_Vertical,MCU & USB,"UI board, vertical, opens through the panel next to MIDI IN. D+/D-/VBUS cross on the board-to-board header"
 R2,5.1k,,Resistor_SMD:R_0603_1608Metric,MCU & USB,"UFP Rd, UI board"
 R3,5.1k,,Resistor_SMD:R_0603_1608Metric,MCU & USB,"UFP Rd, UI board"
 U13,USBLC6-2SC6,ST USBLC6-2SC6,Package_TO_SOT_SMD:SOT-23-6,MCU & USB,"UI board, next to J3: the USB-C is on the front panel now, so it gets ESD protection"
@@ -49,32 +49,32 @@ R11,15k 0.1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Ro, sets -5 V offset"
 R12,30k 0.1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rf, sensed after Riso so the jack voltage is load independent"
 C30,220pF C0G,,Capacitor_SMD:C_0603_1608Metric,CV outputs,"Cf, inner feedback for stability with Riso"
 R13,1k,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Riso, short-circuit / cable capacitance isolation"
-J4,OUT1,Thonkiconn PJ398SM,widi:Thonkiconn_PJ398SM,CV outputs,
+J4,OUT1,Thonkiconn PJ398SM,glia:Thonkiconn_PJ398SM,CV outputs,
 R21,15k 0.1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Ro, sets -5 V offset"
 R22,30k 0.1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rf, sensed after Riso so the jack voltage is load independent"
 C31,220pF C0G,,Capacitor_SMD:C_0603_1608Metric,CV outputs,"Cf, inner feedback for stability with Riso"
 R23,1k,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Riso, short-circuit / cable capacitance isolation"
-J5,OUT2,Thonkiconn PJ398SM,widi:Thonkiconn_PJ398SM,CV outputs,
+J5,OUT2,Thonkiconn PJ398SM,glia:Thonkiconn_PJ398SM,CV outputs,
 R31,15k 0.1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Ro, sets -5 V offset"
 R32,30k 0.1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rf, sensed after Riso so the jack voltage is load independent"
 C32,220pF C0G,,Capacitor_SMD:C_0603_1608Metric,CV outputs,"Cf, inner feedback for stability with Riso"
 R33,1k,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Riso, short-circuit / cable capacitance isolation"
-J6,OUT3,Thonkiconn PJ398SM,widi:Thonkiconn_PJ398SM,CV outputs,
+J6,OUT3,Thonkiconn PJ398SM,glia:Thonkiconn_PJ398SM,CV outputs,
 R41,15k 0.1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Ro, sets -5 V offset"
 R42,30k 0.1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rf, sensed after Riso so the jack voltage is load independent"
 C33,220pF C0G,,Capacitor_SMD:C_0603_1608Metric,CV outputs,"Cf, inner feedback for stability with Riso"
 R43,1k,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Riso, short-circuit / cable capacitance isolation"
-J7,OUT4,Thonkiconn PJ398SM,widi:Thonkiconn_PJ398SM,CV outputs,
+J7,OUT4,Thonkiconn PJ398SM,glia:Thonkiconn_PJ398SM,CV outputs,
 R61,15k 0.1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Ro, sets -5 V offset"
 R62,30k 0.1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rf, sensed after Riso so the jack voltage is load independent"
 C34,220pF C0G,,Capacitor_SMD:C_0603_1608Metric,CV outputs,"Cf, inner feedback for stability with Riso"
 R63,1k,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Riso, short-circuit / cable capacitance isolation"
-J10,OUT5,Thonkiconn PJ398SM,widi:Thonkiconn_PJ398SM,CV outputs,
+J10,OUT5,Thonkiconn PJ398SM,glia:Thonkiconn_PJ398SM,CV outputs,
 R71,15k 0.1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Ro, sets -5 V offset"
 R72,30k 0.1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rf, sensed after Riso so the jack voltage is load independent"
 C35,220pF C0G,,Capacitor_SMD:C_0603_1608Metric,CV outputs,"Cf, inner feedback for stability with Riso"
 R73,1k,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Riso, short-circuit / cable capacitance isolation"
-J11,OUT6,Thonkiconn PJ398SM,widi:Thonkiconn_PJ398SM,CV outputs,
+J11,OUT6,Thonkiconn PJ398SM,glia:Thonkiconn_PJ398SM,CV outputs,
 U11,ADS131M04IPW,ADS131M04IPWR,Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm,CV inputs,"4 simultaneous channels, +-1.2 V input range, up to 32 kSPS each at CLKIN 8.192 MHz (or 48 kSPS at 6.144 MHz, OSR 64). CLKIN from the ESP32"
 C43,1uF,,Capacitor_SMD:C_0603_1608Metric,CV inputs,
 C44,100nF,,Capacitor_SMD:C_0603_1608Metric,CV inputs,
@@ -82,11 +82,11 @@ C45,1uF,,Capacitor_SMD:C_0603_1608Metric,CV inputs,
 C46,220nF,,Capacitor_SMD:C_0603_1608Metric,CV inputs,
 U12,XC6206P332MR,XC6206P332MR,Package_TO_SOT_SMD:SOT-23,CV inputs,"Quiet 3.3 V for the ADC, from the analog 5 V"
 C47,1uF,,Capacitor_SMD:C_0603_1608Metric,CV inputs,
-J12,IN1,Thonkiconn PJ398SM,widi:Thonkiconn_PJ398SM,CV inputs,
+J12,IN1,Thonkiconn PJ398SM,glia:Thonkiconn_PJ398SM,CV inputs,
 R81,100k,,Resistor_SMD:R_0603_1608Metric,CV inputs,+-10 V in -> +-0.91 V at the ADC; 110k input impedance
 R82,10k,,Resistor_SMD:R_0603_1608Metric,CV inputs,
 C50,1nF C0G,,Capacitor_SMD:C_0603_1608Metric,CV inputs,"Anti-alias, about 17 kHz with the divider"
-J13,IN2,Thonkiconn PJ398SM,widi:Thonkiconn_PJ398SM,CV inputs,
+J13,IN2,Thonkiconn PJ398SM,glia:Thonkiconn_PJ398SM,CV inputs,
 R83,100k,,Resistor_SMD:R_0603_1608Metric,CV inputs,+-10 V in -> +-0.91 V at the ADC; 110k input impedance
 R84,10k,,Resistor_SMD:R_0603_1608Metric,CV inputs,
 C51,1nF C0G,,Capacitor_SMD:C_0603_1608Metric,CV inputs,"Anti-alias, about 17 kHz with the divider"
@@ -100,7 +100,7 @@ R91,4.7k,,Resistor_SMD:R_0603_1608Metric,CV inputs,
 R92,10k,,Resistor_SMD:R_0603_1608Metric,CV inputs,Keeps the expander deselected at boot
 R93,10k,,Resistor_SMD:R_0603_1608Metric,CV inputs,Keeps the expander deselected at boot
 R94,10k,,Resistor_SMD:R_0603_1608Metric,CV inputs,Shared open-drain interrupt: any expander in the chain pulls it low
-J8,MIDI IN,Thonkiconn PJ366ST,widi:Thonkiconn_PJ366ST,MIDI & UI,"TRS Type A: Tip = MIDI pin 5, Ring = pin 4, Sleeve = shield (not connected on input)"
+J8,MIDI IN,Thonkiconn PJ366ST,glia:Thonkiconn_PJ366ST,MIDI & UI,"TRS Type A: Tip = MIDI pin 5, Ring = pin 4, Sleeve = shield (not connected on input)"
 R50,220,,Resistor_SMD:R_0603_1608Metric,MIDI & UI,
 D7,1N4148W,1N4148W,Diode_SMD:D_SOD-123,MIDI & UI,Reverse protection for opto LED
 U9,H11L1M,H11L1SM,Package_DIP:SMDIP-6_W9.53mm,MIDI & UI,
@@ -114,7 +114,7 @@ R58,10k,,Resistor_SMD:R_0603_1608Metric,MIDI & UI,
 R59,10k,,Resistor_SMD:R_0603_1608Metric,MIDI & UI,
 C41,10nF,,Capacitor_SMD:C_0603_1608Metric,MIDI & UI,
 C42,10nF,,Capacitor_SMD:C_0603_1608Metric,MIDI & UI,
-R55,33,,Resistor_SMD:R_0603_1608Metric,MIDI & UI,"Logic board, at the ESP32: series termination"
+R55,33,,Resistor_SMD:R_0603_1608Metric,MIDI & UI,"Core board, at the ESP32: series termination"
 U14,L78L05,L78L05ACUTR,Package_TO_SOT_SMD:SOT-89-3,MIDI & UI,"UI board. 100 mA max: firmware caps total LED brightness (4 LEDs, ~30 % white)"
 C58,330nF,,Capacitor_SMD:C_0603_1608Metric,MIDI & UI,
 D12,1N4148W,1N4148W,Diode_SMD:D_SOD-123,MIDI & UI,UI board: drops the LED supply to ~4.3 V so 3.3 V data is a valid high
@@ -128,6 +128,6 @@ C56,100nF,,Capacitor_SMD:C_0603_1608Metric,MIDI & UI,
 D11,WS2812B-2020,Worldsemi WS2812B-2020,LED_SMD:LED_WS2812B-2020_PLCC4_2.0x2.0mm,MIDI & UI,"Bottom right of the encoder, UI board front, under a 3 mm light pipe"
 C57,100nF,,Capacitor_SMD:C_0603_1608Metric,MIDI & UI,
 P1,UI header,1x14 2.54 mm SMD pin header,Connector_PinHeader_2.54mm:PinHeader_1x14_P2.54mm_Vertical_SMD_Pin1Left,Board to board,"UI board, back side"
-J20,Logic socket,"1x14 2.54 mm socket, 8.5 mm",Connector_PinSocket_2.54mm:PinSocket_1x14_P2.54mm_Vertical,Board to board,"Logic board, front side"
+J20,Core socket,"1x14 2.54 mm socket, 8.5 mm",Connector_PinSocket_2.54mm:PinSocket_1x14_P2.54mm_Vertical,Board to board,"Core board, front side"
 P2,UI header,1x14 2.54 mm SMD pin header,Connector_PinHeader_2.54mm:PinHeader_1x14_P2.54mm_Vertical_SMD_Pin1Left,Board to board,"UI board, back side"
-J21,Logic socket,"1x14 2.54 mm socket, 8.5 mm",Connector_PinSocket_2.54mm:PinSocket_1x14_P2.54mm_Vertical,Board to board,"Logic board, front side"
+J21,Core socket,"1x14 2.54 mm socket, 8.5 mm",Connector_PinSocket_2.54mm:PinSocket_1x14_P2.54mm_Vertical,Board to board,"Core board, front side"

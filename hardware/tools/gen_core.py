@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate the core board schematic (rev 0.5) into kicad/core/.
 
-The core is the board behind every widi module: ESP32-S3, power, the DAC with eight output
+The core is the board behind every Glia module: ESP32-S3, power, the DAC with eight output
 stages, the ADC with four +-10 V inputs, four gate inputs, MIDI IN, USB (front via the UI board,
 rear on the core itself), the LED supply and the two connectors to the outside world:
 
@@ -12,7 +12,7 @@ rear on the core itself), the LED supply and the two connectors to the outside w
 
 See the "Core (rev 0.5)" section of hardware/README.md for the pinouts and rules.
 
-    python3 tools/gen_core.py            # writes kicad/core/*.kicad_sch, widi.kicad_sym, bom.csv
+    python3 tools/gen_core.py            # writes kicad/core/*.kicad_sch, glia.kicad_sym, bom.csv
 """
 import os
 import sys
@@ -26,8 +26,8 @@ G.PROJECT = "core"
 G.NS = uuid.UUID("0b7d6a8e-3f0c-4a47-9a4f-5c2b8f1d2e33")
 G.ROOT_UUID = G.uid("root")
 G.DATE, G.REV = "2026-12-18", "0.5"
-G.COMMENT1 = "widi core: ESP32-S3, 8 CV out, 4 CV in, 4 gate in, MIDI IN, USB, exp-bus + exl-conn"
-G.ROOT_TITLE = "widi core"
+G.COMMENT1 = "Glia core: ESP32-S3, 8 CV out, 4 CV in, 4 gate in, MIDI IN, USB, exp-bus + exl-conn"
+G.ROOT_TITLE = "Glia core"
 G.POWER_NETS = G.POWER_NETS | {"VBUS_R"}
 
 S = {}
@@ -311,7 +311,7 @@ G.ORDER = ["power", "mcu", "dac", "inputs", "midi_led", "conn"]
 G.SHEET_NAMES = {"power": "Power", "mcu": "MCU & USB", "dac": "CV outputs", "inputs": "CV + gate inputs",
                  "midi_led": "MIDI & LEDs", "conn": "exp-bus & exl-conn"}
 G.ROOT_NOTES = [
-    "widi core rev 0.5: the board behind every widi module. UI boards plug into its front, expanders into its back.",
+    "Glia core rev 0.5: the board behind every Glia module. UI boards plug into its front, expanders into its back.",
     "exp-bus (J20 front 1.27 mm / J22 rear 2.54 mm, 2x10, same pinout): shared lines only: power, I2C, IRQ, SPI + 2 CS, LED chain, VLED, +12V.",
     "exl-conn (J21, 2x20 1.27 mm, front, optional): single-use pins: CV1-8 out, CV1-4 in, gate 1-4 in, MIDI IN, GP1-4, front USB.",
     "Rails: +12V/-12V from the rack (4-diode steering), +3V3 buck (rack, front USB or rear USB), +5VA for the DAC, VLED ~4.3 V.",

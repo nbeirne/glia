@@ -1,7 +1,7 @@
 #!/bin/bash
-# Rebuild both boards (UI + logic), the panel and the fab outputs.
+# Rebuild both boards (CTRL + core), the panel and the fab outputs.
 #
-#   tools/build_boards.sh            # reuse the committed routing (kicad/routing/widi-{ui,logic}.ses)
+#   tools/build_boards.sh            # reuse the committed routing (kicad/routing/glia-{ctrl,core}.ses)
 #   tools/build_boards.sh --reroute  # run Freerouting again (needs java and FREEROUTING_JAR)
 #
 # Needs KiCad 7+ (kicad-cli and its pcbnew Python module). Freerouting 2.0.1 is the version
@@ -10,15 +10,15 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 NET=$(mktemp --suffix .net)
-kicad-cli sch export netlist -o "$NET" kicad/widi-module.kicad_sch >/dev/null
-for B in ui logic; do
-  SES=kicad/routing/widi-$B.ses
+kicad-cli sch export netlist -o "$NET" kicad/glia-r04.kicad_sch >/dev/null
+for B in ctrl core; do
+  SES=kicad/routing/glia-$B.ses
   if [[ "${1:-}" == "--reroute" ]]; then
     JAR=${FREEROUTING_JAR:?set FREEROUTING_JAR to freerouting-2.0.1.jar}
     python3 tools/gen_pcb.py $B "$NET"
-    java -jar "$JAR" -de kicad/widi-$B.dsn -do "$SES.tmp" -mp 60 --gui.enabled=false >/dev/null
+    java -jar "$JAR" -de kicad/glia-$B.dsn -do "$SES.tmp" -mp 60 --gui.enabled=false >/dev/null
     python3 tools/gen_pcb.py $B "$NET" "$SES.tmp"
-    java -jar "$JAR" -de kicad/widi-$B.dsn -do "$SES" -mp 60 --gui.enabled=false >/dev/null
+    java -jar "$JAR" -de kicad/glia-$B.dsn -do "$SES" -mp 60 --gui.enabled=false >/dev/null
     rm -f "$SES.tmp"
   fi
   python3 tools/gen_pcb.py $B "$NET" "$SES"

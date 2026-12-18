@@ -1,4 +1,4 @@
-"""Panel geometry shared by the panel and both boards (4HP, two-board build, rev 0.4).
+"""Panel geometry shared by the CTRL panel, the CTRL board and the core board (4HP, two-board build, rev 0.4).
 
 Coordinates are panel coordinates in mm, seen from the front: x = 0..20 from the left edge,
 y = 0..128.5 from the top edge.
@@ -12,10 +12,10 @@ MOUNT_X = 7.5                      # single mounting slot top and bottom (Doepfe
 
 # Both boards sit parallel to the panel, between the rails.
 BX0, BX1 = 0.6, 19.4
-UI_Y0, UI_Y1 = 17.0, 118.3         # UI board: jacks, encoder, LED, USB-C
-LOGIC_Y0, LOGIC_Y1 = 15.25, 118.3  # logic board: ESP32-S3-MINI antenna hangs over its top edge
+CTRL_Y0, CTRL_Y1 = 17.0, 118.3         # CTRL board: jacks, encoder, LED, USB-C
+CORE_Y0, CORE_Y1 = 15.25, 118.3  # core board: ESP32-S3-MINI antenna hangs over its top edge
 
-# ESP32-S3-MINI-1 footprint origin (module on the back of the logic board). Its 4.5 mm antenna
+# ESP32-S3-MINI-1 footprint origin (module on the back of the core board). Its 4.5 mm antenna
 # section overhangs the top edge, below the top rail and beside the UI board's top edge.
 ESP = (10.0, 20.5)
 

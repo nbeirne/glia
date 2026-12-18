@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the 4HP front panel as a PCB (panel/widi-panel.kicad_pcb).
+"""Build the 4HP front panel as a PCB (panel/glia-ctrl-panel.kicad_pcb).
 
 FR4 1.6 mm, white solder mask, black silkscreen, ENIG. Coordinates come from tools/layout.py:
 x = 0..20 mm from the left edge, y = 0..128.5 mm from the top. The only copper is the exposed
@@ -14,7 +14,7 @@ from pcb_common import MM, vec, rect_outline, circle, text  # noqa: E402
 import layout as L  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, '..', 'panel', 'widi-panel.kicad_pcb')
+OUT = os.path.join(HERE, '..', 'panel', 'glia-ctrl-panel.kicad_pcb')
 
 W, H = L.W, L.H
 HOLE_X = (L.MOUNT_X,)         # 4HP: one rail screw top and bottom

@@ -179,7 +179,7 @@
     "pinned_symbol_libs": []
   },
   "meta": {
-    "filename": "widi-ui.kicad_pro",
+    "filename": "glia-r04.kicad_pro",
     "version": 1
   },
   "net_settings": {
@@ -244,10 +244,6 @@
       {
         "netclass": "Power",
         "pattern": "+5VA"
-      },
-      {
-        "netclass": "Power",
-        "pattern": "+3V3A"
       },
       {
         "netclass": "Power",
