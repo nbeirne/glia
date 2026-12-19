@@ -4,8 +4,8 @@ D1,B5819W,B5819W,Diode_SMD:D_SOD-123,Power,Normal orientation +12 V path
 D2,B5819W,B5819W,Diode_SMD:D_SOD-123,Power,Reversed-ribbon +12 V path
 D3,B5819W,B5819W,Diode_SMD:D_SOD-123,Power,Normal orientation -12 V path
 D4,B5819W,B5819W,Diode_SMD:D_SOD-123,Power,Reversed-ribbon -12 V path
-C1,10uF 25V,,Capacitor_SMD:C_1206_3216Metric,Power,"Bulk +12 V (ceramic, fits the 6HP layout)"
-C2,10uF 25V,,Capacitor_SMD:C_1206_3216Metric,Power,"Bulk -12 V (ceramic, fits the 6HP layout)"
+C1,22uF 25V,,Capacitor_SMD:CP_Elec_5x5.4,Power,Bulk +12 V
+C2,22uF 25V,,Capacitor_SMD:CP_Elec_5x5.4,Power,Bulk -12 V
 C3,100nF,,Capacitor_SMD:C_0603_1608Metric,Power,
 C4,100nF,,Capacitor_SMD:C_0603_1608Metric,Power,
 D5,B5819W,B5819W,Diode_SMD:D_SOD-123,Power,Keeps VBUS off the analog +12 V rail
@@ -13,7 +13,7 @@ D6,B5819W,B5819W,Diode_SMD:D_SOD-123,Power,"USB bench power, blocks back-feed in
 C5,10uF 25V,,Capacitor_SMD:C_1206_3216Metric,Power,
 U1,AP63203WU,AP63203WU-7,Package_TO_SOT_SMD:TSOT-23-6,Power,"12 V (or USB 4.7 V) -> 3.3 V, 2 A sync buck; same pinout as AP63205"
 C6,100nF,,Capacitor_SMD:C_0603_1608Metric,Power,
-L1,3.9uH,Bourns SRN4018-3R9M,Inductor_SMD:L_Bourns-SRN4018,Power,Isat > 1.5 A
+L1,3.9uH,Bourns SRN4018-3R9M,Inductor_SMD:L_Bourns_SRN4018,Power,Isat > 1.5 A
 C7,22uF,,Capacitor_SMD:C_1206_3216Metric,Power,
 C8,22uF,,Capacitor_SMD:C_1206_3216Metric,Power,
 U3,L78L05,L78L05ACUTR,Package_TO_SOT_SMD:SOT-89-3,Power,"Analog 5 V, DAC only"
@@ -28,50 +28,43 @@ C17,1uF,,Capacitor_SMD:C_0603_1608Metric,MCU & USB,
 J3,USB-C,GCT USB4105-GF-A,Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal,MCU & USB,
 R2,5.1k,,Resistor_SMD:R_0603_1608Metric,MCU & USB,UFP Rd
 R3,5.1k,,Resistor_SMD:R_0603_1608Metric,MCU & USB,UFP Rd
-U6,DAC8568ICPW,DAC8568ICPWR,Package_SO:TSSOP-16_4.4x5mm_P0.65mm,CV outputs,"C grade: 0..5 V out (gain 2) from the internal 2.5 V reference, powers up at zero scale. Firmware must switch the internal reference on (0x08000001). CLR tied high. G/H spare"
+U6,DAC8565IAPW,DAC8565IAPWR,Package_SO:TSSOP-16_4.4x5mm_P0.65mm,CV outputs,"ENABLE tied low, RST tied high (reset = zero scale via RSTSEL=0)"
 C18,100nF,,Capacitor_SMD:C_0603_1608Metric,CV outputs,
 C19,1uF,,Capacitor_SMD:C_0603_1608Metric,CV outputs,
-U10,74HCT125PW,"74HCT125PW,118",Package_SO:TSSOP-14_4.4x5mm_P0.65mm,CV outputs,"Level shift: the DAC8568 runs its logic from AVDD = 5 V (VIH 0.625 x AVDD), the ESP32 drives 3.3 V"
 C20,100nF,,Capacitor_SMD:C_0603_1608Metric,CV outputs,
-U7,OPA4172,OPA4172IDR,Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,CV outputs,"A: 2.5 V reference buffer for the output offset. B/C: CV5/CV6. D: spare, grounded follower"
+U7,OPA2172,OPA2172IDR,Package_SO:SOIC-8_3.9x4.9mm_P1.27mm,CV outputs,"A: 2.5 V reference buffer for the output offset. B: unused, wired as grounded follower"
 C21,100nF,,Capacitor_SMD:C_0603_1608Metric,CV outputs,
 C22,100nF,,Capacitor_SMD:C_0603_1608Metric,CV outputs,
 C23,1uF,,Capacitor_SMD:C_0603_1608Metric,CV outputs,"Optional, check stability; fit 0R+1uF"
-U8,OPA4172,OPA4172IDR,Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,CV outputs,"Gain 3, offset -5 V: Vout = 3*Vdac - 5 V, range -5 V .. +10 V"
+U8,OPA4172,OPA4172IDR,Package_SO:SOIC-14_3.9x8.7mm_P1.27mm,CV outputs,"Gain 6, offset -5 V: Vout = 6*Vdac - 5 V, range -5 V .. +10 V"
 C24,100nF,,Capacitor_SMD:C_0603_1608Metric,CV outputs,
 C25,100nF,,Capacitor_SMD:C_0603_1608Metric,CV outputs,
 C26,10uF 25V,,Capacitor_SMD:C_1206_3216Metric,CV outputs,
 C27,10uF 25V,,Capacitor_SMD:C_1206_3216Metric,CV outputs,
+R10,10k 0.1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,Rg
 R11,15k 0.1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Ro, sets -5 V offset"
 R12,30k 0.1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rf, sensed after Riso so the jack voltage is load independent"
 C30,220pF C0G,,Capacitor_SMD:C_0603_1608Metric,CV outputs,"Cf, inner feedback for stability with Riso"
 R13,1k,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Riso, short-circuit / cable capacitance isolation"
 J4,CV1 OUT,Thonkiconn PJ398SM,widi:Thonkiconn_PJ398SM,CV outputs,
+R20,10k 0.1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,Rg
 R21,15k 0.1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Ro, sets -5 V offset"
 R22,30k 0.1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rf, sensed after Riso so the jack voltage is load independent"
 C31,220pF C0G,,Capacitor_SMD:C_0603_1608Metric,CV outputs,"Cf, inner feedback for stability with Riso"
 R23,1k,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Riso, short-circuit / cable capacitance isolation"
 J5,CV2 OUT,Thonkiconn PJ398SM,widi:Thonkiconn_PJ398SM,CV outputs,
+R30,10k 0.1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,Rg
 R31,15k 0.1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Ro, sets -5 V offset"
 R32,30k 0.1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rf, sensed after Riso so the jack voltage is load independent"
 C32,220pF C0G,,Capacitor_SMD:C_0603_1608Metric,CV outputs,"Cf, inner feedback for stability with Riso"
 R33,1k,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Riso, short-circuit / cable capacitance isolation"
 J6,CV3 OUT,Thonkiconn PJ398SM,widi:Thonkiconn_PJ398SM,CV outputs,
+R40,10k 0.1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,Rg
 R41,15k 0.1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Ro, sets -5 V offset"
 R42,30k 0.1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rf, sensed after Riso so the jack voltage is load independent"
 C33,220pF C0G,,Capacitor_SMD:C_0603_1608Metric,CV outputs,"Cf, inner feedback for stability with Riso"
 R43,1k,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Riso, short-circuit / cable capacitance isolation"
 J7,CV4 OUT,Thonkiconn PJ398SM,widi:Thonkiconn_PJ398SM,CV outputs,
-R61,15k 0.1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Ro, sets -5 V offset"
-R62,30k 0.1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rf, sensed after Riso so the jack voltage is load independent"
-C34,220pF C0G,,Capacitor_SMD:C_0603_1608Metric,CV outputs,"Cf, inner feedback for stability with Riso"
-R63,1k,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Riso, short-circuit / cable capacitance isolation"
-J10,CV5 OUT,Thonkiconn PJ398SM,widi:Thonkiconn_PJ398SM,CV outputs,
-R71,15k 0.1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Ro, sets -5 V offset"
-R72,30k 0.1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rf, sensed after Riso so the jack voltage is load independent"
-C35,220pF C0G,,Capacitor_SMD:C_0603_1608Metric,CV outputs,"Cf, inner feedback for stability with Riso"
-R73,1k,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Riso, short-circuit / cable capacitance isolation"
-J11,CV6 OUT,Thonkiconn PJ398SM,widi:Thonkiconn_PJ398SM,CV outputs,
 J8,MIDI IN,Thonkiconn PJ366ST,widi:Thonkiconn_PJ366ST,MIDI & UI,"TRS Type A: Tip = MIDI pin 5, Ring = pin 4, Sleeve = shield (not connected on input)"
 R50,220,,Resistor_SMD:R_0603_1608Metric,MIDI & UI,
 D7,1N4148W,1N4148W,Diode_SMD:D_SOD-123,MIDI & UI,Reverse protection for opto LED
@@ -81,12 +74,12 @@ C40,100nF,,Capacitor_SMD:C_0603_1608Metric,MIDI & UI,
 R52,10,,Resistor_SMD:R_0603_1608Metric,MIDI & UI,"MIDI 1.0 3.3 V spec: RC, driven straight from the UART pin"
 R53,33,,Resistor_SMD:R_0603_1608Metric,MIDI & UI,MIDI 1.0 3.3 V spec: RA
 J9,MIDI OUT,Thonkiconn PJ366ST,widi:Thonkiconn_PJ366ST,MIDI & UI,TRS Type A
-SW1,BUTTON,"6x6 mm tactile switch, 13 mm tall",Button_Switch_THT:SW_PUSH_6mm_H13mm,MIDI & UI,Panel button. Also IO0: hold while powering up for ROM download mode
+SW1,BUTTON,"Illuminated tactile switch, RGB",widi:Illuminated_Tactile_RGB,MIDI & UI,Panel button. Also IO0: hold while powering up for ROM download mode
 R54,10k,,Resistor_SMD:R_0603_1608Metric,MIDI & UI,
-D8,RGB LED 3mm CA,,widi:LED_D3.0mm-4_RGB,MIDI & UI,"3 mm diffused common-anode RGB LED, 4 leads R-A-G-B (anode longest), next to the button"
-R55,1.2k,,Resistor_SMD:R_0805_2012Metric,MIDI & UI,"~8 mA from +12 V, 0805 (80 mW)"
-R56,1.2k,,Resistor_SMD:R_0805_2012Metric,MIDI & UI,"~7.5 mA from +12 V, 0805 (70 mW)"
-R57,1.2k,,Resistor_SMD:R_0805_2012Metric,MIDI & UI,"~7.5 mA from +12 V, 0805 (70 mW)"
+D8,RGB LED (in SW1),,,MIDI & UI,Part of SW1 if an illuminated switch is used
+R55,1.2k,,Resistor_SMD:R_0603_1608Metric,MIDI & UI,"~8 mA from +12 V, 0805 (80 mW)"
+R56,1.2k,,Resistor_SMD:R_0603_1608Metric,MIDI & UI,"~7.5 mA from +12 V, 0805 (70 mW)"
+R57,1.2k,,Resistor_SMD:R_0603_1608Metric,MIDI & UI,"~7.5 mA from +12 V, 0805 (70 mW)"
 Q1,2N7002,2N7002,Package_TO_SOT_SMD:SOT-23,MIDI & UI,
 Q2,2N7002,2N7002,Package_TO_SOT_SMD:SOT-23,MIDI & UI,
 Q3,2N7002,2N7002,Package_TO_SOT_SMD:SOT-23,MIDI & UI,

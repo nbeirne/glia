@@ -1,3 +1,0 @@
-(fp_lib_table
-  (lib (name "widi")(type "KiCad")(uri "${KIPRJMOD}/widi.pretty")(options "")(descr "widi-module footprints: Thonkiconn jacks"))
-)

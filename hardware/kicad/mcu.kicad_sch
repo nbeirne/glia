@@ -1,7 +1,7 @@
 (kicad_sch (version 20230121) (generator eeschema)
   (uuid e8e64ec1-f9d5-510c-9727-3507581b5f20)
   (paper "A3")
-  (title_block (title "MCU: ESP32-S3 module and USB-C") (date "2026-12-17") (rev "0.3") (company "widi-module")
+  (title_block (title "MCU: ESP32-S3 module and USB-C") (date "2026-12-17") (rev "0.2") (company "widi-module")
     (comment 1 "6HP BLE MIDI to CV eurorack module, pairs with M-VAVE FM-1")
     (comment 2 "Generated draft, not yet built or tested"))
   (lib_symbols
