@@ -119,10 +119,11 @@ CORE_PLACE.update({
     # ---- front, left strip: U7 (VREF buffer, CV5-7), U17 (CV8) and their resistors
     'U7': (3.35, 47.6, 90, F), 'C21': (1.55, 53.2, 90, F), 'C22': (3.35, 53.2, 90, F), 'C23': (5.15, 53.2, 90, F),
     # two loose columns per strip (3 mm apart) so tracks and vias fit between them
-    **vcol(['R61', 'R62', 'C34', 'R63', 'R101', 'R102', 'C36', 'R103', 'R111', 'R112', 'C37'], 2.0, 56.6),
+    **vcol(['R61', 'R62', 'C34', 'R63', 'R101', 'R102', 'C36', 'R103'], 2.0, 56.6),
     **vcol(['R71', 'R72', 'C35', 'R73'], 5.0, 56.6),
-    'U17': (4.8, 70.6, 90, F), 'C62': (5.0, 75.2, 90, F), 'C63': (5.0, 78.2, 90, F),
-    'R113': (5.0, 81.2, 90, F),
+    # CV8 stage (U17) in the middle, in the space below the exl-conn
+    'U17': (10.0, 74.0, 90, F), 'C62': (6.6, 73.0, 90, F), 'C63': (13.4, 73.0, 90, F),
+    'R111': (7.4, 79.0, 90, F), 'R112': (9.2, 79.0, 90, F), 'C37': (11.0, 79.0, 90, F), 'R113': (12.8, 79.0, 90, F),
     # ---- front, right strip: U8 (CV1-4) and its resistors, bulk rail caps
     'U8': (16.65, 47.6, 90, F), 'C24': (SR[0], 53.2, 90, F), 'C25': (SR[1], 53.2, 90, F),
     **vcol(['R11', 'R12', 'C30', 'R13', 'R31', 'R32', 'C32', 'R33'], 15.0, 56.6),
@@ -163,6 +164,23 @@ BOARDS = {
 
 def cu_layers(n):
     return [pcbnew.F_Cu, pcbnew.B_Cu] if n == 2 else [pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu]
+
+
+def dsn_edge_band(path, outline, copper, band=0.3):
+    """Keep copper out of a thin band along the left, right and top board edges. Freerouting
+    only keeps its default clearance (0.15 mm) to the outline and lets copper touch a keepout;
+    the board rule asks for 0.25 mm."""
+    x0, y0, x1, y1 = outline
+    u = lambda v: '%g' % (v * 1000)
+    lay = ['F.Cu', 'B.Cu'] if copper == 2 else ['F.Cu', 'In1.Cu', 'In2.Cu', 'B.Cu']
+    ko = ''
+    for L in lay:
+        for a, c, b, d in ((x0, y0, x0 + band, y1), (x1 - band, y0, x1, y1), (x0, y0, x1, y0 + band)):
+            ko += '    (keepout "" (polygon %s 0  %s -%s  %s -%s  %s -%s  %s -%s  %s -%s))\n' % (
+                L, u(a), u(c), u(b), u(c), u(b), u(d), u(a), u(d), u(a), u(c))
+    s = open(path).read()
+    i = s.index('    (via "')
+    open(path, 'w').write(s[:i] + ko + s[i:])
 
 
 def dsn_power_class(path, copper, pour_gnd=False):
@@ -415,6 +433,7 @@ def main(name, netfile, ses=None):
     dsn = os.path.splitext(out)[0] + '.dsn'
     pcbnew.ExportSpecctraDSN(b, dsn)
     dsn_power_class(dsn, cfg['copper'], cfg.get('pour_gnd', False))
+    dsn_edge_band(dsn, cfg['outline'], cfg['copper'])
     print('exported', dsn)
     if ses:
         add_ground_pours(b, cfg['outline'], cfg['copper'], cfg.get('in1_signal', False))

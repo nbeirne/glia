@@ -249,10 +249,12 @@ EXP_BUS = {1: "+3V3", 2: "GND", 3: "I2C_SDA", 4: "I2C_SCL", 5: "BUS_IRQ", 6: "GN
            7: "BUS_GPIO", 8: "GND", 9: "VLED", 10: "VLED", 11: "+12V", 12: "GND"}
 # Exclusive connector (front): everything the UI board gets, power included.
 EXL = {1: "GND", 2: "GND", 3: "+3V3", 4: "+3V3", 5: "I2C_SDA", 6: "I2C_SCL", 7: "BUS_IRQ", 8: "GND",
-       9: "IN1", 10: "IN2", 11: "IN3", 12: "IN4",
+       # odd pins sit on the right-hand column, even on the left: each signal lands on the side
+       # its circuit is on (inputs 1/2 and CV5-8 left, inputs 3/4 and CV1-4 right).
+       9: "IN3", 10: "IN1", 11: "IN4", 12: "IN2",
        13: "GP1", 14: "GP2", 15: "GP3", 16: "GP4", 17: "GP5", 18: "GP6", 19: "GP7", 20: "GP8",
        21: "GP9", 22: "GP10", 23: "GP11", 24: "GP12", 25: "GND", 26: "GND",
-       27: "CV1", 28: "CV2", 29: "CV3", 30: "CV4", 31: "CV5", 32: "CV6", 33: "CV7", 34: "CV8",
+       27: "CV1", 28: "CV5", 29: "CV2", 30: "CV6", 31: "CV3", 32: "CV7", 33: "CV4", 34: "CV8",
        35: "USB_D-", 36: "USB_D+", 37: "VLED", 38: "VLED", 39: "+12V", 40: "GND"}
 def conn_sym(name, pins, desc):
     """Connector symbol whose pin names are the signals, odd pins left, even pins right."""

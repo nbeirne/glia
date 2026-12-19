@@ -43,8 +43,8 @@ stack). Power, the main I2C bus and every single-use signal.
 | 3 | +3V3 | 4 | +3V3 |
 | 5 | I2C SDA (main bus) | 6 | I2C SCL (main bus) |
 | 7 | IRQ (open-drain, shared) | 8 | GND |
-| 9 | CV/GATE IN 1 | 10 | CV/GATE IN 2 |
-| 11 | CV/GATE IN 3 | 12 | CV/GATE IN 4 |
+| 9 | CV/GATE IN 3 | 10 | CV/GATE IN 1 |
+| 11 | CV/GATE IN 4 | 12 | CV/GATE IN 2 |
 | 13 | GP1 | 14 | GP2 |
 | 15 | GP3 | 16 | GP4 |
 | 17 | GP5 | 18 | GP6 |
@@ -52,13 +52,17 @@ stack). Power, the main I2C bus and every single-use signal.
 | 21 | GP9 | 22 | GP10 |
 | 23 | GP11 | 24 | GP12 |
 | 25 | GND | 26 | GND |
-| 27 | CV OUT 1 | 28 | CV OUT 2 |
-| 29 | CV OUT 3 | 30 | CV OUT 4 |
-| 31 | CV OUT 5 | 32 | CV OUT 6 |
-| 33 | CV OUT 7 | 34 | CV OUT 8 |
+| 27 | CV OUT 1 | 28 | CV OUT 5 |
+| 29 | CV OUT 2 | 30 | CV OUT 6 |
+| 31 | CV OUT 3 | 32 | CV OUT 7 |
+| 33 | CV OUT 4 | 34 | CV OUT 8 |
 | 35 | USB D− | 36 | USB D+ |
 | 37 | VLED (5 V) | 38 | VLED (5 V) |
 | 39 | +12V (small loads) | 40 | GND |
+
+Inputs and outputs are split by column (odd pins on one row, even on the other) so each
+signal lands next to its circuit on the core: CV1–4 and inputs 3/4 on the odd row,
+CV5–8 and inputs 1/2 on the even row.
 
 GP pins go straight to the ESP32: GP1–4 IO35–IO38, GP5–8 IO39–IO42, GP9 IO2, GP10
 IO18, GP11 IO17, GP12 IO5. They are plain GPIO: the ESP32-S3's GPIO matrix can put
