@@ -94,7 +94,7 @@ MPN_HQ = {'OPA4172': 'TI OPA4172IPWR'}
 # Core board: through-hole parts soldered by hand after assembly.
 HAND_CORE = {
     'J1': '2x5 pin header, 2.54 mm, unshrouded (power is reverse-safe)',
-    'J22': '2x10 IDC box header, 2.54 mm, keyed (exp-bus to expanders; fit only when needed)',
+    'J22': '2x6 IDC box header, 2.54 mm, keyed (exp-bus to expanders; fit only when needed)',
 }
 # UI board: no assembly service, everything is hand-soldered.
 CTRL_PARTS = {

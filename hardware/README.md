@@ -25,31 +25,86 @@ screen, the USB-C socket and any I2C chips its controls need.
   `tools/gen_core.py`. The core PCB, the CTRL board and the panel below are still
   rev 0.4 and get redone against this.
 * 8 CV outputs (−5..+10 V), 4 CV inputs (±10 V, 24-bit, also read as gates in
-  firmware, about 2.5 V threshold), ten GP pins for the UI board, rear USB-C (on the core,
+  firmware, about 2.5 V threshold), twelve GP pins for the UI board, rear USB-C (on the core,
   for flashing, power and use outside a case) and USB D+/D− on the exl-conn for an optional
   front USB-C on the UI board (data only). Both share the ESP32's one USB port (no switch):
   use one cable at a time. Later updates go over Wi-Fi.
 * An M3 standoff hole at a fixed spot: every UI board bolts to it.
+* Two connectors, one job each: the **exl-conn** on the front is the UI board's only
+  connection, the **exp-bus** on the back is for expanders.
 
-**exp-bus** (shared lines only). Same 2x10 pinout on the front socket J20 (1.27 mm,
-HCTL PM127-2-10-S-4.3, UI board fits the PZ127-2-10-S header, 5.8 mm stack) and on
-the rear box header J22 (2.54 mm, keyed ribbon to chained expanders).
+**exl-conn** (exclusive connector, front, UI board only): J21, 2x20 1.27 mm
+(HCTL PM127-2-20-S-4.3, C3975146; the UI board fits the PZ127-2-20-S header, 5.8 mm
+stack). Power, the main I2C bus and every single-use signal.
+
+| Pin | Signal | Pin | Signal |
+| --- | --- | --- | --- |
+| 1 | GND | 2 | GND |
+| 3 | +3V3 | 4 | +3V3 |
+| 5 | I2C SDA (main bus) | 6 | I2C SCL (main bus) |
+| 7 | IRQ (open-drain, shared) | 8 | GND |
+| 9 | CV/GATE IN 1 | 10 | CV/GATE IN 2 |
+| 11 | CV/GATE IN 3 | 12 | CV/GATE IN 4 |
+| 13 | GP1 | 14 | GP2 |
+| 15 | GP3 | 16 | GP4 |
+| 17 | GP5 | 18 | GP6 |
+| 19 | GP7 | 20 | GP8 |
+| 21 | GP9 | 22 | GP10 |
+| 23 | GP11 | 24 | GP12 |
+| 25 | GND | 26 | GND |
+| 27 | CV OUT 1 | 28 | CV OUT 2 |
+| 29 | CV OUT 3 | 30 | CV OUT 4 |
+| 31 | CV OUT 5 | 32 | CV OUT 6 |
+| 33 | CV OUT 7 | 34 | CV OUT 8 |
+| 35 | USB D− | 36 | USB D+ |
+| 37 | VLED (5 V) | 38 | VLED (5 V) |
+| 39 | +12V (small loads) | 40 | GND |
+
+GP pins go straight to the ESP32: GP1–4 IO35–IO38, GP5–8 IO39–IO42, GP9 IO2, GP10
+IO18, GP11 IO17, GP12 IO5. They are plain GPIO: the ESP32-S3's GPIO matrix can put
+I2C, I2S, SPI, UART or an interrupt on any of them, so each UI board picks.
+
+| GP | Suggested use |
+| --- | --- |
+| GP1, GP2 | I2C bus 2 (private to the UI board), or screen CS/DC |
+| GP3, GP4 | Clock and reset gate inputs (interrupts) |
+| GP5–GP8 | I2S BCLK, WS, DOUT, DIN for an audio codec |
+| GP9 | I2S MCLK (if the codec needs one) |
+| GP10 | MIDI IN UART RX (31,250 baud) |
+| GP11, GP12 | Screen SPI SCLK, MOSI |
+
+Series resistors (about 33 Ω on fast I2S/SPI lines) and pull-ups go on the UI board.
+
+* **No shared SPI.** The core's SPI bus runs the DAC and ADC only. A UI board that
+  needs SPI (a colour screen, say) runs the ESP32's second SPI controller on GP pins,
+  so it can never hold up the CV outputs or clash over chip selects.
+* **USB:** a UI board with a front USB-C fits its own CC resistors (5.1 kΩ to GND on
+  CC1 and CC2) and ESD, and leaves the socket's VBUS unconnected: front USB is data
+  only and the module runs from the rack.
+* **Gates:** there are no dedicated gate inputs. The four CV inputs are read as gates in
+  firmware. More gate jacks go on spare GP pins (true interrupts, for clock and reset)
+  or on an I2C GPIO chip that pulls IRQ.
+* **MIDI IN** lives on the UI board: TRS jack, H11L1 opto (220 Ω, 1N4148, 1 kΩ
+  pull-up to +3V3), output to a GP pin.
+* **Audio:** an audio codec goes on the UI board and uses GP pins for I2S (the core
+  has no room for audio output stages). There is no −12V on either connector.
+
+**exp-bus** (expander bus, back): J22, 2x6 2.54 mm keyed box header. A plain
+multi-drop bus: every expander has one header and they all hang off one ribbon.
+I2C only (DACs, ADCs, GPIO, LED drivers, OLEDs on I2C); no SPI.
 
 | Pin | Signal | Pin | Signal |
 | --- | --- | --- | --- |
 | 1 | +3V3 | 2 | GND |
-| 3 | I2C SDA | 4 | I2C SCL |
+| 3 | I2C SDA (main bus) | 4 | I2C SCL (main bus) |
 | 5 | IRQ (open-drain, shared) | 6 | GND |
-| 7 | SPI SCLK | 8 | SPI MOSI |
-| 9 | SPI MISO | 10 | GND |
-| 11 | CS1 | 12 | CS2 |
-| 13 | CS3 | 14 | Bus GPIO (spare) |
-| 15 | VLED (5 V, 1 A for all boards) | 16 | GND |
-| 17 | +12V (small loads) | 18 | GND |
-| 19 | GND | 20 | +3V3 |
+| 7 | Bus GPIO (ESP32 IO6: sync, reset or a second IRQ) | 8 | GND |
+| 9 | VLED (5 V) | 10 | VLED (5 V) |
+| 11 | +12V (small loads) | 12 | GND |
 
-A module can be built with the exp-bus alone. It is a plain multi-drop bus: every
-expander has one header and they all hang off one daisy-chain ribbon.
+The UI board and the expanders share the main I2C bus (4.7 kΩ pull-ups on the core);
+every board carries a 24C02 ID EEPROM. 2x6 on purpose: a eurorack 2x5 power cable
+can't be plugged into it.
 
 LEDs: each board drives its own, there is no LED chain across boards.
 
@@ -60,47 +115,7 @@ LEDs: each board drives its own, there is no LED chain across boards.
   also work on USB power alone (about 4.4 V then). Budget 1 A for all LEDs;
   firmware caps total brightness to fit.
 
-**exl-conn** (exclusive connector, optional, UI board only): J21, 2x15 1.27 mm
-(HCTL PM127-2-15-S-4.3). It carries no power: the UI board
-takes +3V3, VLED and +12V from the exp-bus. Every pin is single-use.
-
-| Pins | Signal |
-| --- | --- |
-| 3–6 | CV/GATE IN 1–4 |
-| 7–16 | GP1–GP10 (3.3 V, straight to the ESP32: GP1–4 IO35–IO38, GP5–8 IO39–IO42, GP9 IO2, GP10 IO18) |
-| 19–26 | CV OUT 1–8 |
-| 29, 30 | USB D−, D+ (shared with the rear port) |
-| 1, 2, 17, 18, 27, 28 | GND |
-
-A UI board with a front USB-C fits its own CC resistors (5.1 kΩ to GND on CC1 and
-CC2) and ESD, and leaves the socket's VBUS unconnected: front USB is data only and
-the module runs from the rack.
-
-The GP pins are plain GPIO: the ESP32-S3's GPIO matrix can put I2C, I2S, UART or
-an interrupt on any of them, so each UI board picks. Ten covers everything at once:
-
-| GP | Suggested use |
-| --- | --- |
-| GP1, GP2 | I2C bus 2 (SDA, SCL), private to the UI board |
-| GP3, GP4 | Clock and reset gate inputs (interrupts) |
-| GP5–GP8 | I2S BCLK, WS, DOUT, DIN for an audio codec |
-| GP9 | I2S MCLK (if the codec needs one) |
-| GP10 | MIDI IN UART RX (31,250 baud) |
-
-Series resistors (about 33 Ω on fast I2S lines) and pull-ups go on the UI board.
-
-* **Gates:** there are no dedicated gate inputs. The four CV inputs are read as gates in
-  firmware. A UI board that wants more gate jacks puts them on spare GP pins (true
-  interrupts, for clock and reset) or on an I2C GPIO chip that raises BUS_IRQ.
-* **GP1/GP2** can run the ESP32's second I2C controller as a bus private to the UI
-  board (encoder chip, gate expander, buttons), so it never waits behind screens or
-  expanders on the exp-bus. The UI board fits the pull-ups.
-* **MIDI IN** lives on the UI board: TRS jack, H11L1 opto (220 Ω, 1N4148, 1 kΩ
-  pull-up to +3V3), output to a GP pin. A UI board without MIDI leaves it off.
-* **Audio:** an audio codec goes on the UI board and uses GP pins for I2S (the core
-  has no room for audio output stages). +3V3 for the UI board comes from the exp-bus.
-
-ESP32 pins in rev 0.5: GP1–10 as above, bus CS1/CS2/CS3 on IO17/IO5/IO1, bus GPIO IO6, bus IRQ on IO3.
+ESP32 pins in rev 0.5: GP1–12 as above, bus IRQ IO3, bus GPIO IO6, main I2C on IO7/IO8.
 
 ## Files
 

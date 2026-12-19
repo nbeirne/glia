@@ -99,7 +99,6 @@ SL = (1.55, 3.35, 5.15)          # left strip columns (vertical 0603s)
 SR = (14.85, 16.65, 18.45)       # right strip columns
 CORE_PLACE = {
     'U4': (L.ESP[0], L.ESP[1], 0, B),
-    'J20': (L.CORE_J20[0], L.CORE_J20[1], 0, F),
     'J21': (L.CORE_J21[0], L.CORE_J21[1], 0, F),
 
     # ---- front, top block: DAC + level shifter, ADC + LDO, input dividers
@@ -140,8 +139,8 @@ CORE_PLACE.update({
     'C15': (3.0, 37.0, 90, B), 'C17': (6.0, 41.0, 90, B),
     'C16': (16.6, 36.0, 0, B), 'R1': (16.6, 39.0, 0, B), 'R95': (13.0, 42.6, 0, B),
     # ---- back, MCU/USB band
-    **col_rows(['R90', 'R91', 'R92', 'R93', 'R94'], 17.6, 46.0, pitch=1.8, side=B),
-    'SW2': (16.4, 57.4, 90, B), 'R96': (16.4, 62.4, 0, B),
+    **col_rows(['R90', 'R91', 'R94'], 17.6, 46.0, pitch=1.8, side=B),
+    'SW2': (16.4, 57.4, 90, B),
     # ---- back, power: 3.3 V buck (left), LED 5 V buck + analog 5 V LDO (right)
     'D5': (3.4, 65.4, 0, B), 'D13': (3.4, 68.4, 0, B),
     'C5': (3.4, 73.0, 0, B), 'U1': (3.4, 76.0, 0, B), 'C6': (7.2, 76.0, 90, B),
