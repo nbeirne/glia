@@ -209,8 +209,8 @@ def build_library():
                           hide_pin_names=True, ref_at=(5.08, 1.27), val_at=(5.08, -1.27),
                           desc="N-channel MOSFET, SOT-23 G=1 S=2 D=3")
     L["LED_RGB_CA"] = box("LED_RGB_CA", "D",
-                          [("1", "A", "passive")],
-                          [("2", "R", "passive"), ("3", "G", "passive"), ("4", "B", "passive")],
+                          [("2", "A", "passive")],
+                          [("1", "R", "passive"), ("3", "G", "passive"), ("4", "B", "passive")],
                           min_w=10.16, desc="RGB LED, common anode (check pinout of chosen part)")
     for n in ("GND", "+12V", "-12V", "+5VA", "+3V3", "VBUS"):
         L[n] = power_sym(n, ground=(n == "GND"))
@@ -272,15 +272,21 @@ def build_library():
                                       ("A7", "D-", "passive"), ("B7", "D-", "passive"), None,
                                       ("A8", "SBU1", "passive"), ("B8", "SBU2", "passive")],
                                      desc="USB 2.0 Type-C receptacle (16 pin)")
-    L["DAC8565"] = box("DAC8565", "U",
-                       [("4", "AVDD", "power_in"), ("12", "IOVDD", "power_in"), None,
-                        ("9", "~{SYNC}", "input"), ("10", "SCLK", "input"), ("11", "DIN", "input"),
-                        ("16", "LDAC", "input"), ("15", "~{ENABLE}", "input"), ("13", "~{RST}", "input"),
-                        ("14", "RSTSEL", "input"), None, ("6", "GND", "power_in")],
-                       [("1", "VOUTA", "output"), ("2", "VOUTB", "output"), ("7", "VOUTC", "output"),
-                        ("8", "VOUTD", "output"), None, ("3", "VREFH/VREFOUT", "bidirectional"),
-                        ("5", "VREFL", "input")],
-                       desc="TI DAC8565 quad 16-bit SPI DAC with 2.5 V reference, TSSOP-16")
+    L["DAC8568"] = box("DAC8568", "U",
+                       [("3", "AVDD", "power_in"), None,
+                        ("2", "~{SYNC}", "input"), ("16", "SCLK", "input"), ("15", "DIN", "input"),
+                        ("1", "~{LDAC}", "input"), ("9", "~{CLR}", "input"), None, ("14", "GND", "power_in")],
+                       [("4", "VOUTA", "output"), ("13", "VOUTB", "output"), ("5", "VOUTC", "output"),
+                        ("12", "VOUTD", "output"), ("6", "VOUTE", "output"), ("11", "VOUTF", "output"),
+                        ("7", "VOUTG", "output"), ("10", "VOUTH", "output"), None,
+                        ("8", "VREFIN/VREFOUT", "bidirectional")],
+                       desc="TI DAC8568 octal 16-bit SPI DAC with 2.5 V reference, TSSOP-16")
+    L["74HCT125"] = box("74HCT125", "U",
+                        [("2", "1A", "input"), ("5", "2A", "input"), ("9", "3A", "input"), ("12", "4A", "input"),
+                         None, ("1", "~{1OE}", "input"), ("4", "~{2OE}", "input"), ("10", "~{3OE}", "input"),
+                         ("13", "~{4OE}", "input"), None, ("14", "VCC", "power_in"), ("7", "GND", "power_in")],
+                        [("3", "1Y", "output"), ("6", "2Y", "output"), ("8", "3Y", "output"), ("11", "4Y", "output")],
+                        desc="Quad buffer, TTL-level inputs (3.3 V logic in, 5 V out), TSSOP-14")
     L["OPA4172"] = box("OPA4172", "U",
                        [("3", "+INA", "input"), ("2", "-INA", "input"), ("5", "+INB", "input"),
                         ("6", "-INB", "input"), ("10", "+INC", "input"), ("9", "-INC", "input"),
@@ -289,11 +295,6 @@ def build_library():
                        [("1", "OUTA", "output"), None, ("7", "OUTB", "output"), None,
                         ("8", "OUTC", "output"), None, ("14", "OUTD", "output")],
                        desc="TI OPA4172 quad 36 V rail-to-rail-output op-amp, SOIC-14")
-    L["OPA2172"] = box("OPA2172", "U",
-                       [("3", "+INA", "input"), ("2", "-INA", "input"), ("5", "+INB", "input"),
-                        ("6", "-INB", "input"), None, ("8", "V+", "power_in"), ("4", "V-", "power_in")],
-                       [("1", "OUTA", "output"), None, ("7", "OUTB", "output")],
-                       desc="TI OPA2172 dual 36 V rail-to-rail-output op-amp, SOIC-8")
     L["H11L1"] = box("H11L1", "U",
                      [("1", "A", "passive"), ("2", "K", "passive"), ("3", "NC", "no_connect")],
                      [("6", "VCC", "power_in"), ("4", "VO", "open_collector"), ("5", "GND", "power_in")],
@@ -359,10 +360,10 @@ SHEETS["power"] = dict(title="Power: either-way-round eurorack input, 3.3 V buck
          "Diode_SMD:D_SOD-123", "B5819W", "Normal orientation -12 V path"),
     part("D4", "D_Schottky", "B5819W", (106.68, 91.44), {"2": "-12V", "1": "BUS_P10"},
          "Diode_SMD:D_SOD-123", "B5819W", "Reversed-ribbon -12 V path"),
-    part("C1", "C_Pol", "22uF 25V", (106.68, 68.58), {"1": "+12V", "2": "GND"},
-         "Capacitor_SMD:CP_Elec_5x5.4", note="Bulk +12 V"),
-    part("C2", "C_Pol", "22uF 25V", (106.68, 101.6), {"1": "GND", "2": "-12V"},
-         "Capacitor_SMD:CP_Elec_5x5.4", note="Bulk -12 V"),
+    part("C1", "C_Pol", "10uF 25V", (106.68, 68.58), {"1": "+12V", "2": "GND"},
+         "Capacitor_SMD:C_1206_3216Metric", note="Bulk +12 V (ceramic, fits the 6HP layout)"),
+    part("C2", "C_Pol", "10uF 25V", (106.68, 101.6), {"1": "GND", "2": "-12V"},
+         "Capacitor_SMD:C_1206_3216Metric", note="Bulk -12 V (ceramic, fits the 6HP layout)"),
     C("C3", "100nF", (106.68, 76.2), "+12V", "GND"),
     C("C4", "100nF", (106.68, 111.76), "GND", "-12V"),
     part("FLG1", "PWR_FLAG", "PWR_FLAG", (137.16, 50.8), {"1": "+12V"}),
@@ -381,7 +382,7 @@ SHEETS["power"] = dict(title="Power: either-way-round eurorack input, 3.3 V buck
          "12 V (or USB 4.7 V) -> 3.3 V, 2 A sync buck; same pinout as AP63205"),
     C("C6", "100nF", (254, 142.24), "BUCK_BST", "BUCK_SW"),
     part("L1", "L", "3.9uH", (254, 157.48), {"1": "BUCK_SW", "2": "+3V3"},
-         "Inductor_SMD:L_Bourns_SRN4018", "Bourns SRN4018-3R9M", "Isat > 1.5 A"),
+         "Inductor_SMD:L_Bourns-SRN4018", "Bourns SRN4018-3R9M", "Isat > 1.5 A"),
     C("C7", "22uF", (254, 172.72), "+3V3", "GND", "C1206"),
     C("C8", "22uF", (254, 182.88), "+3V3", "GND", "C1206"),
     part("FLG4", "PWR_FLAG", "PWR_FLAG", (299.72, 157.48), {"1": "+3V3"}),
@@ -428,21 +429,31 @@ SHEETS["mcu"] = dict(title="MCU: ESP32-S3 module and USB-C", parts=[
 
 # ---- DAC + outputs -----------------------------------------------------------------
 dac_parts = [
-    part("U6", "DAC8565", "DAC8565IAPW", (73.66, 88.9),
-         {"4": "+5VA", "12": "+3V3", "9": "DAC_SYNC", "10": "DAC_SCLK", "11": "DAC_DIN",
-          "16": "DAC_LDAC", "15": "GND", "13": "+3V3", "14": "GND", "6": "GND",
-          "1": "DAC_A", "2": "DAC_B", "7": "DAC_C", "8": "DAC_D", "3": "VREF", "5": "GND"},
-         "Package_SO:TSSOP-16_4.4x5mm_P0.65mm", "DAC8565IAPWR",
-         "ENABLE tied low, RST tied high (reset = zero scale via RSTSEL=0)"),
+    part("U6", "DAC8568", "DAC8568ICPW", (73.66, 88.9),
+         {"3": "+5VA", "2": "DAC5_SYNC", "16": "DAC5_SCLK", "15": "DAC5_DIN", "1": "DAC5_LDAC",
+          "9": "+5VA", "14": "GND",
+          "4": "DAC_A", "13": "DAC_B", "5": "DAC_C", "12": "DAC_D", "6": "DAC_E", "11": "DAC_F",
+          "7": None, "10": None, "8": "VREF"},
+         "Package_SO:TSSOP-16_4.4x5mm_P0.65mm", "DAC8568ICPWR",
+         "C grade: 0..5 V out (gain 2) from the internal 2.5 V reference, powers up at zero scale. "
+         "Firmware must switch the internal reference on (0x08000001). CLR tied high. G/H spare"),
     C("C18", "100nF", (30.48, 50.8), "+5VA", "GND"),
     C("C19", "1uF", (30.48, 60.96), "+5VA", "GND"),
-    C("C20", "100nF", (30.48, 71.12), "+3V3", "GND"),
 
-    part("U7", "OPA2172", "OPA2172", (73.66, 172.72),
-         {"3": "VREF", "2": "VREF_BUF", "1": "VREF_BUF", "5": "GND", "6": "OPB_SPARE", "7": "OPB_SPARE",
-          "8": "+12V", "4": "-12V"},
-         "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm", "OPA2172IDR",
-         "A: 2.5 V reference buffer for the output offset. B: unused, wired as grounded follower"),
+    part("U10", "74HCT125", "74HCT125PW", (124.46, 50.8),
+         {"2": "DAC_SYNC", "5": "DAC_SCLK", "9": "DAC_DIN", "12": "DAC_LDAC",
+          "3": "DAC5_SYNC", "6": "DAC5_SCLK", "8": "DAC5_DIN", "11": "DAC5_LDAC",
+          "1": "GND", "4": "GND", "10": "GND", "13": "GND", "14": "+5VA", "7": "GND"},
+         "Package_SO:TSSOP-14_4.4x5mm_P0.65mm", "74HCT125PW,118",
+         "Level shift: the DAC8568 runs its logic from AVDD = 5 V (VIH 0.625 x AVDD), the ESP32 drives 3.3 V"),
+    C("C20", "100nF", (30.48, 71.12), "+5VA", "GND"),
+
+    part("U7", "OPA4172", "OPA4172", (73.66, 172.72),
+         {"3": "VREF", "2": "VREF_BUF", "1": "VREF_BUF",
+          "5": "DAC_E", "6": "INV_5", "7": "OP_5", "10": "DAC_F", "9": "INV_6", "8": "OP_6",
+          "12": "GND", "13": "OPD_SPARE", "14": "OPD_SPARE", "4": "+12V", "11": "-12V"},
+         "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm", "OPA4172IDR",
+         "A: 2.5 V reference buffer for the output offset. B/C: CV5/CV6. D: spare, grounded follower"),
     C("C21", "100nF", (30.48, 152.4), "+12V", "GND"),
     C("C22", "100nF", (30.48, 162.56), "GND", "-12V"),
     C("C23", "1uF", (124.46, 205.74), "VREF_BUF", "GND", note="Optional, check stability; fit 0R+1uF"),
@@ -452,28 +463,28 @@ dac_parts = [
           "10": "DAC_C", "9": "INV_3", "8": "OP_3", "12": "DAC_D", "13": "INV_4", "14": "OP_4",
           "4": "+12V", "11": "-12V"},
          "Package_SO:SOIC-14_3.9x8.7mm_P1.27mm", "OPA4172IDR",
-         "Gain 6, offset -5 V: Vout = 6*Vdac - 5 V, range -5 V .. +10 V"),
+         "Gain 3, offset -5 V: Vout = 3*Vdac - 5 V, range -5 V .. +10 V"),
     C("C24", "100nF", (160.02, 160.02), "+12V", "GND"),
     C("C25", "100nF", (160.02, 170.18), "GND", "-12V"),
     C("C26", "10uF 25V", (160.02, 180.34), "+12V", "GND", "C1206"),
     C("C27", "10uF 25V", (160.02, 190.5), "GND", "-12V", "C1206"),
 ]
-# per-channel output stage
-for ch in range(1, 5):
-    y = 30.48 + (ch - 1) * 60.96
-    i = ch - 1
+# per-channel output stage: Vout = Vdac * (1 + Rf/Ro) - VREF * Rf/Ro = 3 * Vdac - 5 V
+CH_R = {1: 10, 2: 20, 3: 30, 4: 40, 5: 60, 6: 70}
+CH_J = {1: "J4", 2: "J5", 3: "J6", 4: "J7", 5: "J10", 6: "J11"}
+for ch in range(1, 7):
+    y = 25.4 + (ch - 1) * 43.18
+    r = CH_R[ch]
     dac_parts += [
-        part(f"R{10 + i * 10 + 0}", "R", "10k 0.1%", (284.48, y), {"1": f"INV_{ch}", "2": "GND"},
-             FP["R0603"], note="Rg"),
-        part(f"R{10 + i * 10 + 1}", "R", "15k 0.1%", (284.48, y + 7.62), {"1": f"INV_{ch}", "2": "VREF_BUF"},
+        part(f"R{r + 1}", "R", "15k 0.1%", (284.48, y), {"1": f"INV_{ch}", "2": "VREF_BUF"},
              FP["R0603"], note="Ro, sets -5 V offset"),
-        part(f"R{10 + i * 10 + 2}", "R", "30k 0.1%", (284.48, y + 15.24), {"1": f"INV_{ch}", "2": f"CV{ch}"},
+        part(f"R{r + 2}", "R", "30k 0.1%", (284.48, y + 7.62), {"1": f"INV_{ch}", "2": f"CV{ch}"},
              FP["R0603"], note="Rf, sensed after Riso so the jack voltage is load independent"),
-        part(f"C{30 + i}", "C", "220pF C0G", (284.48, y + 22.86), {"1": f"INV_{ch}", "2": f"OP_{ch}"},
+        part(f"C{29 + ch}", "C", "220pF C0G", (284.48, y + 15.24), {"1": f"INV_{ch}", "2": f"OP_{ch}"},
              FP["C0603"], note="Cf, inner feedback for stability with Riso"),
-        part(f"R{10 + i * 10 + 3}", "R", "1k", (284.48, y + 30.48), {"1": f"OP_{ch}", "2": f"CV{ch}"},
+        part(f"R{r + 3}", "R", "1k", (284.48, y + 22.86), {"1": f"OP_{ch}", "2": f"CV{ch}"},
              FP["R0603"], note="Riso, short-circuit / cable capacitance isolation"),
-        part(f"J{4 + i}", "Jack_Mono_Switched", f"CV{ch} OUT", (355.6, y + 15.24),
+        part(CH_J[ch], "Jack_Mono_Switched", f"CV{ch} OUT", (355.6, y + 11.43),
              {"T": f"CV{ch}", "TN": None, "S": "GND"},
              "widi:Thonkiconn_PJ398SM", "Thonkiconn PJ398SM"),
     ]
@@ -503,17 +514,18 @@ SHEETS["midi_ui"] = dict(title="MIDI in/out (TRS Type A), RGB button", parts=[
 
     # Button
     part("SW1", "SW_Push", "BUTTON", (86.36, 195.58), {"1": "BTN", "2": "GND"},
-         "widi:Illuminated_Tactile_RGB", "Illuminated tactile switch, RGB",
+         "Button_Switch_THT:SW_PUSH_6mm_H13mm", "6x6 mm tactile switch, 13 mm tall",
          "Panel button. Also IO0: hold while powering up for ROM download mode"),
     R("R54", "10k", (86.36, 185.42), "+3V3", "BTN"),
 
     # RGB LED (inside the button), common anode on +5V, low-side MOSFETs
-    part("D8", "LED_RGB_CA", "RGB LED (in SW1)", (325.12, 175.26),
-         {"1": "+12V", "2": "LED_RK", "3": "LED_GK", "4": "LED_BK"},
-         note="Part of SW1 if an illuminated switch is used"),
-    R("R55", "1.2k", (279.4, 160.02), "LED_RK", "LED_RD", note="~8 mA from +12 V, 0805 (80 mW)"),
-    R("R56", "1.2k", (279.4, 175.26), "LED_GK", "LED_GD", note="~7.5 mA from +12 V, 0805 (70 mW)"),
-    R("R57", "1.2k", (279.4, 190.5), "LED_BK", "LED_BD", note="~7.5 mA from +12 V, 0805 (70 mW)"),
+    part("D8", "LED_RGB_CA", "RGB LED 3mm CA", (325.12, 175.26),
+         {"2": "+12V", "1": "LED_RK", "3": "LED_GK", "4": "LED_BK"},
+         "widi:LED_D3.0mm-4_RGB",
+         note="3 mm diffused common-anode RGB LED, 4 leads R-A-G-B (anode longest), next to the button"),
+    R("R55", "1.2k", (279.4, 160.02), "LED_RK", "LED_RD", note="~8 mA from +12 V, 0805 (80 mW)", fp="R0805"),
+    R("R56", "1.2k", (279.4, 175.26), "LED_GK", "LED_GD", note="~7.5 mA from +12 V, 0805 (70 mW)", fp="R0805"),
+    R("R57", "1.2k", (279.4, 190.5), "LED_BK", "LED_BD", note="~7.5 mA from +12 V, 0805 (70 mW)", fp="R0805"),
 ]
     + [x for k, (col, gpio) in enumerate((("R", "LED_R"), ("G", "LED_G"), ("B", "LED_B"))) for x in (
         part(f"Q{k + 1}", "Q_NMOS_GSD", "2N7002", (218.44, 162.56 + k * 22.86),
@@ -646,7 +658,7 @@ def finish(out_dir, fname, file_uuid, title, used_syms, items, page, root_extra=
     txt = (f'(kicad_sch (version 20230121) (generator eeschema)\n'
            f'  (uuid {file_uuid})\n'
            f'  (paper "A3")\n'
-           f'  (title_block (title {q(title)}) (date "2026-12-17") (rev "0.2") (company "widi-module")\n'
+           f'  (title_block (title {q(title)}) (date "2026-12-17") (rev "0.3") (company "widi-module")\n'
            f'    (comment 1 "6HP BLE MIDI to CV eurorack module, pairs with M-VAVE FM-1")\n'
            f'    (comment 2 "Generated draft, not yet built or tested"))\n'
            f'  (lib_symbols\n{lib}\n  )\n{body}\n{root_extra})\n')
@@ -669,10 +681,10 @@ def write_root(out_dir):
             f'  )')
         items.append(f'(text {q(SHEETS[key]["title"])} (at {sx + 2.54} {sy + 15.24} 0) {fnt(justify="left bottom")} '
                      f'(uuid {uid("roottext", key)}))')
-    notes = ["widi-module rev 0.2: BLE MIDI (M-VAVE FM-1, iPhone) -> 4 CV/gate outputs + TRS MIDI in/out",
+    notes = ["widi-module rev 0.3: BLE MIDI (M-VAVE FM-1, iPhone) -> 6 CV/gate outputs + TRS MIDI in/out",
              "See hardware/README.md for the block diagram, part choices and design notes.",
              "Rails: +12V/-12V from the bus (4-diode steering, ribbon works either way), +3V3 buck (rack or USB), +5VA analog LDO.",
-             "CV outputs: Vout = 6 x Vdac - 5 V  ->  -5 V .. +10 V, 16-bit, ~0.23 mV/LSB (1V/oct ~ 0.28 cent/LSB)."]
+             "CV outputs: Vout = 3 x Vdac - 5 V (DAC8568C, 0..5 V)  ->  -5 V .. +10 V, 16-bit, ~0.23 mV/LSB (1V/oct ~ 0.28 cent/LSB)."]
     for k, t in enumerate(notes):
         items.append(f'(text {q(t)} (at 30.48 {170 + k * 7.62} 0) {fnt(size=1.778, justify="left bottom")} '
                      f'(uuid {uid("note", k)}))')
