@@ -41,7 +41,8 @@ LCSC = {
     ('5.1k', 'R_0603'): 'C23186',      # basic
     ('220', 'R_0603'): 'C22962',       # basic
     ('1.2k', 'R_0805'): 'C17379',      # basic
-    ('15k 0.1%', 'R_0603'): '',        # e.g. RESI PTFR0603B15K0P9
+    ('10k 0.1%', 'R_0603'): '',        # e.g. RESI PTFR0603B10K0P9
+    ('49.9k 0.1%', 'R_0603'): '',      # e.g. RESI PTFR0603B49K9P9
     ('30k 0.1%', 'R_0603'): '',        # e.g. RESI PTFR0603B30K0P9
     ('B5819W', 'D_SOD-123'): 'C8598',  # basic
     ('1N4148W', 'D_SOD-123'): 'C81598',  # basic
@@ -52,8 +53,9 @@ LCSC = {
     ('ESP32-S3-MINI-1-N8', 'ESP32-S2-MINI-1'): 'C2913206',
     ('ADS131M04IPW', 'TSSOP-20'): 'C2862562',
     ('XC6206P332MR', 'SOT-23'): 'C5446',
-    ('DAC8568ICPW', 'TSSOP-16'): 'C524819',
-    ('74HCT125PW', 'TSSOP-14'): 'C131316',
+    ('DAC8564IAPW', 'TSSOP-16'): 'C2680186',
+    ('10k 1%', 'R_0603'): 'C25804',    # basic
+    ('49.9k 1%', 'R_0603'): '',
     ('100R', 'R_0603'): 'C22775',      # basic
     ('OPA4172', 'SOIC-14'): 'C2057383',
     ('H11L1M', 'SMDIP-6'): 'C899473',  # onsemi H11L1SM
@@ -75,14 +77,14 @@ LCSC = {
 # Same PCB, two parts lists. 'lite' is what the schematic says; 'hq' swaps these values.
 VARIANTS = {
     'lite': {},
-    'hq': {'15k 1%': '15k 0.1%', '30k 1%': '30k 0.1%', 'TL074H': 'OPA4172', 'TL072H': 'OPA2172'},
+    'hq': {'10k 1%': '10k 0.1%', '49.9k 1%': '49.9k 0.1%', 'TL074H': 'OPA4172', 'TL072H': 'OPA2172'},
 }
 DNP = {'H1'}
 MPN = {
-    '15k 0.1%': 'PTFR0603B15K0P9', '30k 0.1%': 'PTFR0603B30K0P9',
+    '10k 0.1%': 'PTFR0603B10K0P9', '49.9k 0.1%': 'PTFR0603B49K9P9',
     '3.9uH': 'Bourns SRN4018-3R9M', 'H11L1M': 'onsemi H11L1SM', 'L78L05': 'ST L78L05ACUTR',
     'AP63203WU': 'Diodes AP63203WU-7', 'OPA4172': 'TI OPA4172IDR',
-    'DAC8568ICPW': 'TI DAC8568ICPWR', '74HCT125PW': 'Nexperia 74HCT125PW,118',
+    'DAC8564IAPW': 'TI DAC8564IAPWR',
     'ADS131M04IPW': 'TI ADS131M04IPWR', 'ESP32-S3-MINI-1-N8': 'Espressif ESP32-S3-MINI-1-N8',
     '220pF C0G': 'Samsung CL10C221JB8NNNC', '1nF C0G': 'Samsung CL10C102JB8NNNC',
     'BOOT': 'C&K PTS810 SJM 250 SMTR LFS',

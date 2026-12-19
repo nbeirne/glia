@@ -43,11 +43,15 @@ J2,USB-C,Korean Hroparts TYPE-C-31-M-12 (C165948),Connector_USB:USB_C_Receptacle
 R6,5.1k,,Resistor_SMD:R_0603_1608Metric,MCU & USB,Rear port UFP Rd
 R7,5.1k,,Resistor_SMD:R_0603_1608Metric,MCU & USB,Rear port UFP Rd
 U16,USBLC6-2SC6,ST USBLC6-2SC6,Package_TO_SOT_SMD:SOT-23-6,MCU & USB,"ESD on the shared USB lines, at the rear port"
-U6,DAC8568ICPW,DAC8568ICPWR,Package_SO:TSSOP-16_4.4x5mm_P0.65mm,CV outputs,"C grade: 0..5 V out from the internal 2.5 V reference, powers up at zero scale. Firmware must switch the internal reference on (0x08000001). CLR tied high"
-C18,100nF,,Capacitor_SMD:C_0603_1608Metric,CV outputs,
+U6,DAC8564IAPW,DAC8564IAPWR (LCSC C2680186),Package_SO:TSSOP-16_4.4x5mm_P0.65mm,CV outputs,"CV1-4. Address 0 (A1 = A0 = 0). Internal 2.5 V reference on at power-up, outputs 0..2.5 V, power up at zero scale. IOVDD = 3.3 V straight from the ESP32 (no level shifter). Its VREF also sets the output offset"
+U18,DAC8564IAPW,DAC8564IAPWR (LCSC C2680186),Package_SO:TSSOP-16_4.4x5mm_P0.65mm,CV outputs,CV5-8. Address 1 (A0 = 1). Uses its own internal reference
+C18,100nF,,Capacitor_SMD:C_0603_1608Metric,CV outputs,U6 AVDD
 C19,1uF,,Capacitor_SMD:C_0603_1608Metric,CV outputs,
-U10,74HCT125PW,"74HCT125PW,118",Package_SO:TSSOP-14_4.4x5mm_P0.65mm,CV outputs,"Level shift: the DAC8568 logic runs from AVDD = 5 V, the ESP32 drives 3.3 V"
-C20,100nF,,Capacitor_SMD:C_0603_1608Metric,CV outputs,
+C20,100nF,,Capacitor_SMD:C_0603_1608Metric,CV outputs,U18 AVDD
+C64,100nF,,Capacitor_SMD:C_0603_1608Metric,CV outputs,U6 IOVDD
+C65,100nF,,Capacitor_SMD:C_0603_1608Metric,CV outputs,U18 IOVDD
+R120,15k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,2.5 V -> 1.0 V offset reference
+R121,10k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,
 U7,TL074H,"TL074HIPWR (TI, verify LCSC stock)",Package_SO:TSSOP-14_4.4x5mm_P0.65mm,CV outputs,A: 2.5 V reference buffer for the output offset. B/C/D: CV5/CV6/CV7
 C21,100nF,,Capacitor_SMD:C_0603_1608Metric,CV outputs,
 C22,100nF,,Capacitor_SMD:C_0603_1608Metric,CV outputs,
@@ -60,29 +64,29 @@ C27,10uF 25V,,Capacitor_SMD:C_1206_3216Metric,CV outputs,
 U17,TL072H,"TL072HIDGKR (TI, verify LCSC stock)",Package_SO:VSSOP-8_3.0x3.0mm_P0.65mm,CV outputs,"A: CV8. B: spare, grounded follower"
 C62,100nF,,Capacitor_SMD:C_0603_1608Metric,CV outputs,
 C63,100nF,,Capacitor_SMD:C_0603_1608Metric,CV outputs,
-R11,15k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Ro, sets -5 V offset"
-R12,30k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rf, from the op-amp output"
+R11,10k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Ro, sets -5 V offset"
+R12,49.9k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rf, from the op-amp output"
 R13,100R,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rout, short-circuit / cable capacitance isolation, outside the loop. CVn goes to the exl-conn"
-R21,15k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Ro, sets -5 V offset"
-R22,30k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rf, from the op-amp output"
+R21,10k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Ro, sets -5 V offset"
+R22,49.9k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rf, from the op-amp output"
 R23,100R,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rout, short-circuit / cable capacitance isolation, outside the loop. CVn goes to the exl-conn"
-R31,15k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Ro, sets -5 V offset"
-R32,30k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rf, from the op-amp output"
+R31,10k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Ro, sets -5 V offset"
+R32,49.9k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rf, from the op-amp output"
 R33,100R,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rout, short-circuit / cable capacitance isolation, outside the loop. CVn goes to the exl-conn"
-R41,15k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Ro, sets -5 V offset"
-R42,30k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rf, from the op-amp output"
+R41,10k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Ro, sets -5 V offset"
+R42,49.9k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rf, from the op-amp output"
 R43,100R,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rout, short-circuit / cable capacitance isolation, outside the loop. CVn goes to the exl-conn"
-R61,15k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Ro, sets -5 V offset"
-R62,30k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rf, from the op-amp output"
+R61,10k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Ro, sets -5 V offset"
+R62,49.9k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rf, from the op-amp output"
 R63,100R,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rout, short-circuit / cable capacitance isolation, outside the loop. CVn goes to the exl-conn"
-R71,15k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Ro, sets -5 V offset"
-R72,30k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rf, from the op-amp output"
+R71,10k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Ro, sets -5 V offset"
+R72,49.9k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rf, from the op-amp output"
 R73,100R,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rout, short-circuit / cable capacitance isolation, outside the loop. CVn goes to the exl-conn"
-R101,15k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Ro, sets -5 V offset"
-R102,30k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rf, from the op-amp output"
+R101,10k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Ro, sets -5 V offset"
+R102,49.9k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rf, from the op-amp output"
 R103,100R,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rout, short-circuit / cable capacitance isolation, outside the loop. CVn goes to the exl-conn"
-R111,15k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Ro, sets -5 V offset"
-R112,30k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rf, from the op-amp output"
+R111,10k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Ro, sets -5 V offset"
+R112,49.9k 1%,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rf, from the op-amp output"
 R113,100R,,Resistor_SMD:R_0603_1608Metric,CV outputs,"Rout, short-circuit / cable capacitance isolation, outside the loop. CVn goes to the exl-conn"
 U11,ADS131M04IPW,ADS131M04IPWR,Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm,CV inputs,"4 simultaneous channels, +-1.2 V input range. CLKIN 8.192 MHz from the ESP32"
 C43,1uF,,Capacitor_SMD:C_0603_1608Metric,CV inputs,

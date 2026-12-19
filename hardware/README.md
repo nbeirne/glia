@@ -173,7 +173,7 @@ flowchart LR
   end
   USB -- native USB D+/D- --> MCU
   BUCK --> MCU
-  MCU -- SPI 3.3 V --> LS[74HCT125<br/>level shift] -- SPI 5 V --> DAC[DAC8568<br/>8 x 16-bit, 2.5 V ref, 0..5 V]
+  MCU -- SPI 3.3 V --> DAC[2 x DAC8564<br/>4 x 16-bit each, 2.5 V ref, 0..2.5 V]
   ALDO --> DAC
   DAC --> AMP[2 x OPA4172<br/>x3 gain, -5 V offset]
   RP -- ±12 V --> AMP
@@ -191,8 +191,7 @@ flowchart LR
 | Block | Part | Why |
 | --- | --- | --- |
 | MCU | ESP32-S3-MINI-1-N8 | Wi-Fi (config hotspot) and BLE 5 with central and peripheral roles at once. Native USB, so no USB-UART chip. The MINI (15.4 x 20.5 mm) is the only S3 module that fits a 4HP board. The H2 has no Wi-Fi, so it is out |
-| DAC | TI DAC8568ICPWR | 8 channels (CV1-8), 16-bit, built-in 2.5 V reference, C grade has a gain of 2 so it outputs 0 to 5 V, SPI. 16 bits keeps 1V/oct pitch to about 0.3 cent per step. Replaces the 4-channel DAC8565 from rev 0.2 |
-| Logic level shift | Nexperia 74HCT125PW | The DAC8568 has no separate I/O supply and needs 0.625 x AVDD = 3.1 V for a logic high, too close to 3.3 V. The HCT buffer on +5VA takes 3.3 V in and drives 5 V out. Keep SPI at 20 MHz or below |
+| DAC | 2 x TI DAC8564IAPWR (LCSC C2680186) | Two quad 16-bit DACs from the same family as the DAC8565 in Ornament & Crime. Built-in 2.5 V reference (on at power-up), 0 to 2.5 V out. The IOVDD pin runs the SPI at 3.3 V straight from the ESP32 (no level shifter). Both share one chip select: A0/A1 address pins give U6 address 0 (CV1-4) and U18 address 1 (CV5-8). U18 sits next to U7/U17 so the CV5-8 analog runs stay short |
 | Output op-amp | TI OPA4172 (quad) | 36 V supply, so it runs straight off ±12 V. Rail-to-rail output reaches +10 V, low offset (±0.2 mV typ) |
 | Reference buffer + CV5/CV6 | TI OPA4172 (U7) | A: buffers the DAC's 2.5 V reference for the offset resistors. B and C: CV5 and CV6. D: spare |
 | 3.3 V buck | Diodes AP63203WU | 3.8 to 32 V in, 2 A, fixed 3.3 V, SOT-23-6. Runs from the rack or from USB (drops to ~100 % duty like an LDO). ESP32 Wi-Fi bursts would cost about 4 W in a linear regulator from 12 V |
@@ -208,8 +207,8 @@ flowchart LR
 
 ## Output stage
 
-Each channel is a non-inverting amplifier whose ground leg is split between
-GND and the buffered 2.5 V reference:
+Each channel is a non-inverting amplifier whose ground leg goes to a buffered
+1.0 V offset (U6's 2.5 V reference divided by 15k/10k, buffered by U7A):
 
 ```
                      ┌──────────┐
@@ -217,12 +216,12 @@ GND and the buffered 2.5 V reference:
                      │  OPA4172 ├──OP_x──┬──[Rout 100R]──► CVx jack
               INV_x ─┤-         │        │
                 │    └──────────┘        │
-                ├────────[Rf 30k]────────┘
-                └──[Ro 15k]── VREF_BUF (2.5 V)
+                ├────────[Rf 49.9k]────────┘
+                └──[Ro 10k]── VREF_BUF (1.0 V)
 ```
 
-* Vout = Vdac × (1 + Rf/Ro) − 2.5 V × Rf/Ro = **3 × Vdac − 5 V**
-* DAC 0 to 5 V gives **−5 V to +10 V**: 10 octaves of 1V/oct pitch, ±5 V
+* Vout = Vdac × (1 + Rf/Ro) − 1.0 V × Rf/Ro = **6 × Vdac − 5 V** (49.9k/10k gives 5.99; calibration takes the rest)
+* DAC 0 to 2.5 V gives **−5 V to +10 V**: 10 octaves of 1V/oct pitch, ±5 V
   bipolar modulation, and 5 V or 10 V gates from the same circuit, so every
   jack can be assigned to anything.
 * 15 V over 65,536 codes is 0.23 mV per step, about 0.27 cent at 1V/oct.
@@ -237,8 +236,9 @@ GND and the buffered 2.5 V reference:
   per-channel offset and scale calibration (two points per jack) in NVS.
 * On power-up and reset the DAC sits at zero scale, so all jacks read −5 V
   until the firmware writes 0 V codes. Gates read low; that is harmless.
-* The DAC8568's internal reference is off at power-up: the firmware must send
-  `0x08000001` once before writing any channel.
+* The DAC8564 references are on at power-up and the outputs start at zero scale,
+  so no setup command is needed. Each SPI word carries the address (DB23/DB22): 0 for
+  U6 (CV1-4), 1 for U18 (CV5-8); one LDAC pulse updates all eight.
 
 ## Power
 
@@ -259,7 +259,7 @@ too, but other modules on the same bus will not be so lucky.
 | +12V | Bus through D1/D2 | Op-amps, L78L05, LED, buck (through D5) |
 | −12V | Bus through D3/D4 | Op-amps |
 | +3V3 | AP63203 buck from +12V (D5) or USB VBUS (D6) | ESP32-S3, DAC I/O, MIDI parts |
-| +5VA | L78L05 from +12V | DAC8568 AVDD (internal reference), 74HCT125, ADC LDO |
+| +5VA | L78L05 from +12V | DAC8564 AVDD (internal references), ADC LDO |
 | +3V3A | XC6206 from +5VA | ADS131M04 AVDD |
 
 D5/D6 let the digital side run from USB on the bench without rack power while
@@ -336,8 +336,8 @@ MIDI out can come back on the expander, and BLE and USB MIDI go both ways.
 | IO5 / IO6 | EXP_CS2 / EXP_GPIO | Expander bus |
 | IO4 | Status LED data (WS2812B chain) | RMT peripheral |
 | IO7 / IO8 | I2C SDA / SCL | Expander |
-| IO9 | DAC LDAC (through the 74HCT125) | Pulse to update all outputs at once |
-| IO10 | DAC SYNC (through the 74HCT125) | |
+| IO9 | DAC LDAC (both DACs) | Pulse to update all outputs at once |
+| IO10 | DAC SYNC (both DACs, addressed by A0/A1) | |
 | IO11 / IO12 / IO13 | SPI MOSI / SCLK / MISO | Shared by DAC, ADC and expander. 20 MHz or less through the level shifter |
 | IO14 / IO15 / IO16 | ADC CS / DRDY / SYNC-RESET | |
 | IO17 | EXP_CS | Expander chip select (was MIDI TX) |
@@ -429,7 +429,7 @@ chip tucked between the UI header's legs.
    `glia-core-cpl-jlcpcb.csv`. Check part rotations in the placement
    preview: KiCad and JLCPCB disagree on some packages (SOT-23, SOIC, TSSOP).
 4. Fill the blanks in the BOM tool by MPN before ordering:
-   * 15k / 30k 0.1 % 0603 (output gain): e.g. RESI PTFR0603B15K0P9 / B30K0P9.
+   * 10k / 49.9k 0.1 % 0603 (output gain): e.g. RESI PTFR0603B10K0P9 / B49K9P9.
    * 220 pF and 1 nF C0G 0603: Samsung CL10C221JB8NNNC / CL10C102JB8NNNC.
    * L1 3.9 uH SRN4018-3R9M is not at LCSC; SRN4018-4R7M (C780206) works too.
 5. Hand-solder the through-hole parts afterwards
