@@ -1,7 +1,7 @@
 (kicad_sch (version 20230121) (generator eeschema)
   (uuid a8cd29ca-2b24-5227-a232-88f8fd476ce1)
   (paper "A3")
-  (title_block (title "CV outputs: 16-bit DAC, reference buffer, -5..+10 V scaling, jacks") (date "2026-12-17") (rev "0.1") (company "widi-module")
+  (title_block (title "CV outputs: 16-bit DAC, reference buffer, -5..+10 V scaling, jacks") (date "2026-12-17") (rev "0.2") (company "widi-module")
     (comment 1 "6HP BLE MIDI to CV eurorack module, pairs with M-VAVE FM-1")
     (comment 2 "Generated draft, not yet built or tested"))
   (lib_symbols
