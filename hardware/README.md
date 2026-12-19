@@ -99,12 +99,17 @@ I2C only (DACs, ADCs, GPIO, LED drivers, OLEDs on I2C); no SPI.
 
 | Pin | Signal | Pin | Signal |
 | --- | --- | --- | --- |
-| 1 | +3V3 | 2 | GND |
+| 1 | VLED (5 V) | 2 | GND |
 | 3 | I2C SDA (main bus) | 4 | I2C SCL (main bus) |
 | 5 | IRQ (open-drain, shared) | 6 | GND |
 | 7 | Bus GPIO (ESP32 IO6: sync, reset or a second IRQ) | 8 | GND |
 | 9 | VLED (5 V) | 10 | VLED (5 V) |
 | 11 | +12V (small loads) | 12 | GND |
+
+No 3.3 V on the exp-bus: each expander makes its own from VLED with a small LDO
+(e.g. AP2112K-3.3 and two caps), so the core's 3.3 V budget doesn't depend on how many
+expanders are chained. The I2C pull-ups stay on the core's 3.3 V, which is fine for
+normal I2C parts on a locally regulated 3.3 V.
 
 The UI board and the expanders share the main I2C bus (4.7 kΩ pull-ups on the core);
 every board carries a 24C02 ID EEPROM. 2x6 on purpose: a eurorack 2x5 power cable

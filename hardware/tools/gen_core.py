@@ -243,9 +243,10 @@ for k in range(1, 5):
 S["inputs"] = dict(title="Inputs: 4 x +-10 V CV/gate into a 24-bit simultaneous ADC (gates detected in firmware)", parts=in_parts)
 
 # ---- Connectors ------------------------------------------------------------------------------
-# Expander bus (back): shared lines only, I2C based. Expanders use I2C parts (DACs, ADCs, GPIO,
+# Expander bus (back): shared lines only, I2C based. No 3.3 V: each expander makes its own from VLED
+# (small LDO), so the core's 3.3 V budget does not depend on how many expanders are chained. Expanders use I2C parts (DACs, ADCs, GPIO,
 # LED drivers, OLEDs). SPI stays private to the core (DAC + ADC) and, on GP pins, to the UI board.
-EXP_BUS = {1: "+3V3", 2: "GND", 3: "I2C_SDA", 4: "I2C_SCL", 5: "BUS_IRQ", 6: "GND",
+EXP_BUS = {1: "VLED", 2: "GND", 3: "I2C_SDA", 4: "I2C_SCL", 5: "BUS_IRQ", 6: "GND",
            7: "BUS_GPIO", 8: "GND", 9: "VLED", 10: "VLED", 11: "+12V", 12: "GND"}
 # Exclusive connector (front): everything the UI board gets, power included.
 EXL = {1: "GND", 2: "GND", 3: "+3V3", 4: "+3V3", 5: "I2C_SDA", 6: "I2C_SCL", 7: "BUS_IRQ", 8: "GND",
@@ -279,7 +280,7 @@ def table(title, pins, x, y):
 
 S["conn"] = dict(title="exl-conn (UI board), exp-bus (expanders), standoff", texts=[
     ("exl-conn (J21, front): the UI board's only connection. Power, main I2C + IRQ, jack signals, GP1-12, USB D+/D-.\n"
-     "exp-bus (J22, back): expanders, one multi-drop ribbon, one header each. Power, main I2C + IRQ, one GPIO. No SPI.\n"
+     "exp-bus (J22, back): expanders, one multi-drop ribbon, one header each. VLED + 12V, main I2C + IRQ, one GPIO. No SPI, no 3.3 V (expanders regulate their own from VLED).\n"
      "The UI board and the expanders share the main I2C bus; every board has a 24C02 ID EEPROM.\n"
      "LEDs: each board drives its own (I2C LED driver or MCU bridge). VLED 5 V, 1 A for all boards together.", 25.4, 20.32, 2.0),
     table("exl-conn (J21, 2x20 1.27 mm, front)", EXL, 228.6, 185.42),
@@ -306,7 +307,7 @@ G.SHEET_NAMES = {"power": "Power", "mcu": "MCU & USB", "dac": "CV outputs", "inp
 G.ROOT_NOTES = [
     "Glia core rev 0.5: the board behind every Glia module. UI boards plug into its front, expanders into its back.",
     "exl-conn (J21, 2x20 1.27 mm, front): the UI board's only connector: +3V3, VLED, +12V, main I2C + IRQ, CV1-8 out, CV/gate 1-4 in, GP1-12 (I2C bus 2, I2S, MIDI UART RX, clock/reset, screen SPI), USB D+/D- (data only).",
-    "exp-bus (J22, 2x6 2.54 mm, back): expanders on one multi-drop ribbon: +3V3, VLED, +12V, main I2C + IRQ, one GPIO. No SPI.",
+    "exp-bus (J22, 2x6 2.54 mm, back): expanders on one multi-drop ribbon: VLED (3 pins), +12V, main I2C + IRQ, one GPIO. No SPI.",
     "Rails: +12V/-12V from the rack (4-diode steering), +3V3 buck (rack or rear USB), +5VA for the DAC, VLED 5 V (own buck, 1 A budget).",
     "CV outputs: Vout = 3 x Vdac - 5 V -> -5 V .. +10 V, 16-bit. Inputs: +-10 V -> +-0.91 V into the ADS131M04.",
 ]
