@@ -293,7 +293,7 @@ S["conn"] = dict(title="exl-conn (UI board), exp-bus (expanders), standoff", tex
     R("R91", "4.7k", (114.3, 139.7), "+3V3", "I2C_SCL"),
     R("R94", "10k", (114.3, 162.56), "+3V3", "BUS_IRQ", note="Shared open-drain interrupt: any board pulls it low"),
     dict(part("J21", "EXL_CONN", "exl-conn", (304.8, 101.6), {str(k): v for k, v in EXL.items()},
-         "Connector_PinSocket_1.27mm:PinSocket_2x20_P1.27mm_Vertical_SMD", "HCTL PM127-2-20-S-4.3 (C3975146)",
+         "Connector_PinSocket_1.27mm:PinSocket_2x20_P1.27mm_Vertical", "2x20 1.27 mm through-hole socket",
          "Front of the core: the UI board's only connector. UI board: HCTL PZ127-2-20-S header, 5.8 mm board-to-board"), labels=True),
     part("H1", "MountingHole_Pad", "Standoff", (63.5, 147.32), {"1": "GND"},
          "MountingHole:MountingHole_3.2mm_M3_Pad", "M3 x 6 mm standoff",

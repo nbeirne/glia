@@ -3,7 +3,7 @@ J22,exp-bus,2x6 2.54 mm shrouded box header,Connector_IDC:IDC-Header_2x06_P2.54m
 R90,4.7k,,Resistor_SMD:R_0603_1608Metric,exl-conn & exp-bus,
 R91,4.7k,,Resistor_SMD:R_0603_1608Metric,exl-conn & exp-bus,
 R94,10k,,Resistor_SMD:R_0603_1608Metric,exl-conn & exp-bus,Shared open-drain interrupt: any board pulls it low
-J21,exl-conn,HCTL PM127-2-20-S-4.3 (C3975146),Connector_PinSocket_1.27mm:PinSocket_2x20_P1.27mm_Vertical_SMD,exl-conn & exp-bus,"Front of the core: the UI board's only connector. UI board: HCTL PZ127-2-20-S header, 5.8 mm board-to-board"
+J21,exl-conn,2x20 1.27 mm through-hole socket,Connector_PinSocket_1.27mm:PinSocket_2x20_P1.27mm_Vertical,exl-conn & exp-bus,"Front of the core: the UI board's only connector. UI board: HCTL PZ127-2-20-S header, 5.8 mm board-to-board"
 H1,Standoff,M3 x 6 mm standoff,MountingHole:MountingHole_3.2mm_M3_Pad,exl-conn & exp-bus,Fixed position: every UI board bolts to the core here (connectors alone hold weakly)
 J1,Eurorack 10-pin,2x5 2.54 mm pin header (unshrouded),Connector_PinHeader_2.54mm:PinHeader_2x05_P2.54mm_Vertical,Power,Back of the core. Ribbon works either way round: D1-D4 steer the rails
 D1,B5819W,B5819W,Diode_SMD:D_SOD-123,Power,Normal orientation +12 V path

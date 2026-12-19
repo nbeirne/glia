@@ -56,6 +56,7 @@ ANCHORS = {
     'P1': lambda fp: pcbnew.VECTOR2I(0, anchor_pad_mid('1')(fp).y),   # pin column, pin 1
     'P2': lambda fp: pcbnew.VECTOR2I(0, anchor_pad_mid('1')(fp).y),
     'J22': lambda fp: anchor_bbox(fp),     # centre of the pin field
+    'J21': lambda fp: anchor_bbox(fp),
     'J1': lambda fp: anchor_bbox(fp),
 }
 
@@ -138,7 +139,7 @@ CORE_PLACE.update({
 
     # ---- back, under the module: ESP32 support (MIDI IN opto moved to the UI board)
     'C15': (3.0, 37.0, 90, B), 'C17': (6.0, 41.0, 90, B),
-    'C16': (16.6, 36.0, 0, B), 'R1': (16.6, 39.0, 0, B), 'R95': (13.0, 42.6, 0, B),
+    'C16': (16.6, 36.0, 0, B), 'R1': (16.6, 39.0, 0, B), 'R95': (15.0, 42.6, 0, B),
     # ---- back, MCU/USB band
     **col_rows(['R90', 'R91', 'R94'], 17.6, 46.0, pitch=1.8, side=B),
     'SW2': (16.4, 57.4, 90, B),

@@ -34,8 +34,8 @@ screen, the USB-C socket and any I2C chips its controls need.
   connection, the **exp-bus** on the back is for expanders.
 
 **exl-conn** (exclusive connector, front, UI board only): J21, 2x20 1.27 mm
-(HCTL PM127-2-20-S-4.3, C3975146; the UI board fits the PZ127-2-20-S header, 5.8 mm
-stack). Power, the main I2C bus and every single-use signal.
+through-hole socket, hand-soldered (stronger than SMD; the UI board fits a matching
+2x20 1.27 mm header). Power, the main I2C bus and every single-use signal.
 
 | Pin | Signal | Pin | Signal |
 | --- | --- | --- | --- |
