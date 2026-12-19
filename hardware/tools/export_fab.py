@@ -95,7 +95,7 @@ MPN_HQ = {'OPA4172': 'TI OPA4172IPWR'}
 HAND_CORE = {
     'J1': '2x5 pin header, 2.54 mm, unshrouded (power is reverse-safe)',
     'J22': '2x6 IDC box header, 2.54 mm, keyed (exp-bus to expanders; fit only when needed)',
-    'J21': '2x20 socket, 1.27 mm, through-hole, vertical (exl-conn to the UI board)',
+    'J21': '2x16 socket, 1.27 mm, through-hole, vertical (exl-conn to the UI board)',
 }
 # UI board: no assembly service, everything is hand-soldered.
 CTRL_PARTS = {

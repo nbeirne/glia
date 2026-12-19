@@ -25,7 +25,7 @@ screen, the USB-C socket and any I2C chips its controls need.
   `tools/gen_core.py`. The core PCB, the CTRL board and the panel below are still
   rev 0.4 and get redone against this.
 * 8 CV outputs (−5..+10 V), 4 CV inputs (±10 V, 24-bit, also read as gates in
-  firmware, about 2.5 V threshold), twelve GP pins for the UI board, rear USB-C (on the core,
+  firmware, about 2.5 V threshold), nine GP pins for the UI board, rear USB-C (on the core,
   for flashing, power and use outside a case) and USB D+/D− on the exl-conn for an optional
   front USB-C on the UI board (data only). Both share the ESP32's one USB port (no switch):
   use one cable at a time. Later updates go over Wi-Fi.
@@ -33,49 +33,43 @@ screen, the USB-C socket and any I2C chips its controls need.
 * Two connectors, one job each: the **exl-conn** on the front is the UI board's only
   connection, the **exp-bus** on the back is for expanders.
 
-**exl-conn** (exclusive connector, front, UI board only): J21, 2x20 1.27 mm
+**exl-conn** (exclusive connector, front, UI board only): J21, 2x16 1.27 mm
 through-hole socket, hand-soldered (stronger than SMD; the UI board fits a matching
-2x20 1.27 mm header). Power, the main I2C bus and every single-use signal.
+2x16 1.27 mm header). Power, the main I2C bus and every single-use signal.
 
 | Pin | Signal | Pin | Signal |
 | --- | --- | --- | --- |
 | 1 | GND | 2 | GND |
-| 3 | +3V3 | 4 | +3V3 |
+| 3 | +3V3 | 4 | VLED (5 V) |
 | 5 | I2C SDA (main bus) | 6 | I2C SCL (main bus) |
-| 7 | IRQ (open-drain, shared) | 8 | GND |
+| 7 | IRQ (open-drain, shared) | 8 | +12V (small loads) |
 | 9 | CV/GATE IN 3 | 10 | CV/GATE IN 1 |
 | 11 | CV/GATE IN 4 | 12 | CV/GATE IN 2 |
 | 13 | GP1 | 14 | GP2 |
 | 15 | GP3 | 16 | GP4 |
 | 17 | GP5 | 18 | GP6 |
 | 19 | GP7 | 20 | GP8 |
-| 21 | GP9 | 22 | GP10 |
-| 23 | GP11 | 24 | GP12 |
-| 25 | GND | 26 | GND |
-| 27 | CV OUT 1 | 28 | CV OUT 5 |
-| 29 | CV OUT 2 | 30 | CV OUT 6 |
-| 31 | CV OUT 3 | 32 | CV OUT 7 |
-| 33 | CV OUT 4 | 34 | CV OUT 8 |
-| 35 | USB D− | 36 | USB D+ |
-| 37 | VLED (5 V) | 38 | VLED (5 V) |
-| 39 | +12V (small loads) | 40 | GND |
+| 21 | GP9 | 22 | GND |
+| 23 | CV OUT 1 | 24 | CV OUT 5 |
+| 25 | CV OUT 2 | 26 | CV OUT 6 |
+| 27 | CV OUT 3 | 28 | CV OUT 7 |
+| 29 | CV OUT 4 | 30 | CV OUT 8 |
+| 31 | USB D− | 32 | USB D+ |
 
 Inputs and outputs are split by column (odd pins on one row, even on the other) so each
 signal lands next to its circuit on the core: CV1–4 and inputs 3/4 on the odd row,
-CV5–8 and inputs 1/2 on the even row.
+CV5–8 and inputs 1/2 on the even row. One pin each for +3V3 and VLED: about 1 A per pin.
 
-GP pins go straight to the ESP32: GP1–4 IO35–IO38, GP5–8 IO39–IO42, GP9 IO2, GP10
-IO18, GP11 IO17, GP12 IO5. They are plain GPIO: the ESP32-S3's GPIO matrix can put
-I2C, I2S, SPI, UART or an interrupt on any of them, so each UI board picks.
+GP pins go straight to the ESP32: GP1–8 IO35–IO42, GP9 IO18. They are plain GPIO: the
+ESP32-S3's GPIO matrix can put I2C, I2S, SPI, UART or an interrupt on any of them, so
+each UI board picks.
 
 | GP | Suggested use |
 | --- | --- |
-| GP1, GP2 | I2C bus 2 (private to the UI board), or screen CS/DC |
+| GP1, GP2 | I2C bus 2 (private to the UI board), or a screen |
 | GP3, GP4 | Clock and reset gate inputs (interrupts) |
-| GP5–GP8 | I2S BCLK, WS, DOUT, DIN for an audio codec |
-| GP9 | I2S MCLK (if the codec needs one) |
-| GP10 | MIDI IN UART RX (31,250 baud) |
-| GP11, GP12 | Screen SPI SCLK, MOSI |
+| GP5–GP8 | I2S BCLK, WS, DOUT, DIN for an audio codec (pick one that needs no MCLK, e.g. PCM5102A) |
+| GP9 | MIDI IN UART RX (31,250 baud) |
 
 Series resistors (about 33 Ω on fast I2S/SPI lines) and pull-ups go on the UI board.
 
@@ -124,7 +118,7 @@ LEDs: each board drives its own, there is no LED chain across boards.
   also work on USB power alone (about 4.4 V then). Budget 1 A for all LEDs;
   firmware caps total brightness to fit.
 
-ESP32 pins in rev 0.5: GP1–12 as above, bus IRQ IO3, bus GPIO IO6, main I2C on IO7/IO8.
+ESP32 pins in rev 0.5: GP1–9 as above, bus IRQ IO3, bus GPIO IO6, main I2C on IO7/IO8.
 
 ## Files
 
