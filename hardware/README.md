@@ -33,32 +33,31 @@ screen, the USB-C socket and any I2C chips its controls need.
 * Two connectors, one job each: the **exl-conn** on the front is the UI board's only
   connection, the **exp-bus** on the back is for expanders.
 
-**exl-conn** (exclusive connector, front, UI board only): J21, 2x16 1.27 mm
-through-hole socket, hand-soldered (stronger than SMD; the UI board fits a matching
-2x16 1.27 mm header). Power, the main I2C bus and every single-use signal.
+**exl-conn** (exclusive connector, front, UI board only): J21, one row of 32 standard
+2.54 mm pins along the core's left (front) long edge. The same holes take either header:
 
-| Pin | Signal | Pin | Signal |
-| --- | --- | --- | --- |
-| 1 | GND | 2 | GND |
-| 3 | +3V3 | 4 | VLED (5 V) |
-| 5 | I2C SDA (main bus) | 6 | I2C SCL (main bus) |
-| 7 | IRQ (open-drain, shared) | 8 | +12V (small loads) |
-| 9 | CV/GATE IN 3 | 10 | CV/GATE IN 1 |
-| 11 | CV/GATE IN 4 | 12 | CV/GATE IN 2 |
-| 13 | GP1 | 14 | GP2 |
-| 15 | GP3 | 16 | GP4 |
-| 17 | GP5 | 18 | GP6 |
-| 19 | GP7 | 20 | GP8 |
-| 21 | GP9 | 22 | GND |
-| 23 | CV OUT 1 | 24 | CV OUT 5 |
-| 25 | CV OUT 2 | 26 | CV OUT 6 |
-| 27 | CV OUT 3 | 28 | CV OUT 7 |
-| 29 | CV OUT 4 | 30 | CV OUT 8 |
-| 31 | USB D− | 32 | USB D+ |
+* **Straight header:** the core sits flat behind a 4HP UI board (UI board fits a 1x32
+  2.54 mm socket), bolted to the M3 standoff H1.
+* **Right-angle header:** the core stands on edge, perpendicular to the panel, behind a
+  2HP UI board. J22, J2 and J1 on the opposite edge then face the back of the case.
 
-Inputs and outputs are split by column (odd pins on one row, even on the other) so each
-signal lands next to its circuit on the core: CV1–4 and inputs 3/4 on the odd row,
-CV5–8 and inputs 1/2 on the even row. One pin each for +3V3 and VLED: about 1 A per pin.
+Power, the main I2C bus and every single-use signal. Pin 1 is at the top (ESP32 end).
+The three GND pins fence the groups: analog, digital, I2C + 3.3 V, high-current rails.
+
+| Pin | Signal | Group |
+| --- | --- | --- |
+| 1–4 | CV/GATE IN 1–4 | analog (next to the input dividers and ADC) |
+| 5–12 | CV OUT 1–8 | analog (next to the op-amp stages) |
+| 13 | GND | |
+| 14–22 | GP1–GP9 | digital |
+| 23, 24 | USB D−, USB D+ | digital |
+| 25 | GND | |
+| 26, 27 | I2C SDA, SCL (main bus) | |
+| 28 | IRQ (open-drain, shared) | |
+| 29 | +3V3 | power |
+| 30 | GND | |
+| 31 | VLED (5 V) | power |
+| 32 | +12V (small loads) | power |
 
 GP pins go straight to the ESP32: GP1–8 IO35–IO42, GP9 IO18. They are plain GPIO: the
 ESP32-S3's GPIO matrix can put I2C, I2S, SPI, UART or an interrupt on any of them, so
@@ -87,7 +86,9 @@ Series resistors (about 33 Ω on fast I2S/SPI lines) and pull-ups go on the UI b
 * **Audio:** an audio codec goes on the UI board and uses GP pins for I2S (the core
   has no room for audio output stages). There is no −12V on either connector.
 
-**exp-bus** (expander bus, back): J22, 2x6 2.54 mm keyed box header. A plain
+**exp-bus** (expander bus, back): J22, 2x6 2.54 mm on the core's right (back) edge: a
+straight header for flat 4HP builds, right-angle in the same holes for on-edge 2HP builds.
+Fit a shrouded (keyed) header where there's room. A plain
 multi-drop bus: every expander has one header and they all hang off one ribbon.
 I2C only (DACs, ADCs, GPIO, LED drivers, OLEDs on I2C); no SPI.
 
@@ -107,7 +108,8 @@ normal I2C parts on a locally regulated 3.3 V.
 
 The UI board and the expanders share the main I2C bus (4.7 kΩ pull-ups on the core);
 every board carries a 24C02 ID EEPROM. 2x6 on purpose: a eurorack 2x5 power cable
-can't be plugged into it.
+can't be plugged into a shrouded 2x6 header. On bare pins it could be, offset by one row,
+so label the header clearly.
 
 LEDs: each board drives its own, there is no LED chain across boards.
 
@@ -136,7 +138,7 @@ ESP32 pins in rev 0.5: GP1–9 as above, bus IRQ IO3, bus GPIO IO6, main I2C on 
 | `tools/gen_schematic.py` | Script that generated the schematic. After hand edits in KiCad, the KiCad files win |
 | `tools/layout.py` | Panel geometry shared by the panel and both boards |
 | `kicad/glia-ctrl.kicad_pcb` | CTRL board (UI board), 2 layers, 18.8 x 101.3 mm |
-| `kicad/glia-core.kicad_pcb` | Core board, 4 layers, 18.8 x 103 mm |
+| `kicad/glia-core.kicad_pcb` | Core board, 4 layers, 18.8 x 103 mm. Rev 0.5 with the 1x32 exl-conn: placed, not routed yet (`glia-core-placement.kicad_pcb` is the copy to move parts in) |
 | `kicad/glia.pretty/` | Thonkiconn PJ398SM / PJ366ST, 3 mm RGB LED and vertical USB-C footprints |
 | `kicad/routing/` | Freerouting sessions the boards' tracks come from |
 | `panel/glia-ctrl-panel.kicad_pcb` | 4HP front panel made as a PCB |

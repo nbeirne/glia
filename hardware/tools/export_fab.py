@@ -66,7 +66,6 @@ LCSC = {
     ('FSUSB42MUX', 'MSOP-10'): 'C11355',
     ('USB-C', 'USB_C_Receptacle_HRO_TYPE-C-31-M-12'): 'C165948',
     ('exp-bus UI', 'PinSocket_2x10_P1.27mm'): 'C3975136',
-    ('exl-conn', 'PinSocket_2x20_P1.27mm'): 'C3975146',
     ('AP63205WU', 'TSOT-23-6'): '',
     ('74AHCT1G125', 'SOT-353'): '',
     ('TL074H', 'TSSOP-14'): '', ('TL072H', 'VSSOP-8'): '',
@@ -94,8 +93,8 @@ MPN_HQ = {'OPA4172': 'TI OPA4172IPWR'}
 # Core board: through-hole parts soldered by hand after assembly.
 HAND_CORE = {
     'J1': '2x5 pin header, 2.54 mm, unshrouded (power is reverse-safe)',
-    'J22': '2x6 IDC box header, 2.54 mm, keyed (exp-bus to expanders; fit only when needed)',
-    'J21': '2x16 socket, 1.27 mm, through-hole, vertical (exl-conn to the UI board)',
+    'J22': '2x6 pin header, 2.54 mm, straight (4HP) or right-angle (2HP), shrouded if room (exp-bus to expanders; fit only when needed)',
+    'J21': '1x32 pin header, 2.54 mm, straight (4HP, core flat) or right-angle (2HP, core on edge) (exl-conn to the UI board)',
 }
 # UI board: no assembly service, everything is hand-soldered.
 CTRL_PARTS = {

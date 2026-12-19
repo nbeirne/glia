@@ -5,7 +5,7 @@ The core is the board behind every Glia module: ESP32-S3, power, the DAC with ei
 stages, the ADC with four +-10 V inputs (also read as gates), USB (front via the UI board,
 rear on the core itself), the LED supply and the two connectors to the outside world:
 
-    exl-conn  exclusive connector, 2x16 1.27 mm, front: the UI board's only connection
+    exl-conn  exclusive connector, 1x32 2.54 mm along the front edge: the UI board's only connection
               (power, I2C, jack signals, GP1-9, USB D+/D-).
     exp-bus   expander bus, 2x6 2.54 mm keyed box header, back: power, I2C, IRQ, a GPIO.
               Expanders hang off one multi-drop ribbon.
@@ -248,30 +248,44 @@ S["inputs"] = dict(title="Inputs: 4 x +-10 V CV/gate into a 24-bit simultaneous 
 # LED drivers, OLEDs). SPI stays private to the core (DAC + ADC) and, on GP pins, to the UI board.
 EXP_BUS = {1: "VLED", 2: "GND", 3: "I2C_SDA", 4: "I2C_SCL", 5: "BUS_IRQ", 6: "GND",
            7: "BUS_GPIO", 8: "GND", 9: "VLED", 10: "VLED", 11: "+12V", 12: "GND"}
-# Exclusive connector (front): everything the UI board gets, power included.
-EXL = {1: "GND", 2: "GND", 3: "+3V3", 4: "VLED", 5: "I2C_SDA", 6: "I2C_SCL", 7: "BUS_IRQ", 8: "+12V",
-       # odd pins sit on the right-hand column, even on the left: each signal lands on the side
-       # its circuit is on (inputs 1/2 and CV5-8 left, inputs 3/4 and CV1-4 right).
-       9: "IN3", 10: "IN1", 11: "IN4", 12: "IN2",
-       13: "GP1", 14: "GP2", 15: "GP3", 16: "GP4", 17: "GP5", 18: "GP6", 19: "GP7", 20: "GP8", 21: "GP9",
-       22: "GND",
-       23: "CV1", 24: "CV5", 25: "CV2", 26: "CV6", 27: "CV3", 28: "CV7", 29: "CV4", 30: "CV8",
-       31: "USB_D-", 32: "USB_D+"}
-def conn_sym(name, pins, desc):
-    """Connector symbol whose pin names are the signals, odd pins left, even pins right."""
+# Exclusive connector (front): everything the UI board gets, power included. One row of 2.54 mm
+# pins along the core's front long edge: a straight header stacks the core flat behind a 4HP UI
+# board, a right-angle header in the same holes stands it on edge behind a 2HP panel. Pin 1 is at
+# the top. Analog pins (IN, CV) come first, next to the DAC/ADC block at the top of the core; the
+# digital pins (GP, USB) follow; power and I2C sit at the bottom next to the supplies. The three
+# GND pins fence the groups: analog | digital | I2C + 3.3 V | VLED + 12 V.
+EXL = {1: "IN1", 2: "IN2", 3: "IN3", 4: "IN4",
+       5: "CV1", 6: "CV2", 7: "CV3", 8: "CV4", 9: "CV5", 10: "CV6", 11: "CV7", 12: "CV8",
+       13: "GND",
+       14: "GP1", 15: "GP2", 16: "GP3", 17: "GP4", 18: "GP5", 19: "GP6", 20: "GP7", 21: "GP8", 22: "GP9",
+       23: "USB_D-", 24: "USB_D+",
+       25: "GND",
+       26: "I2C_SDA", 27: "I2C_SCL", 28: "BUS_IRQ", 29: "+3V3",
+       30: "GND",
+       31: "VLED", 32: "+12V"}
+def conn_sym(name, pins, desc, rows=2):
+    """Connector symbol whose pin names are the signals: odd pins left, even pins right (rows=2),
+    or every pin down the left side (rows=1)."""
     n = max(pins)
     nm = lambda k: (pins[k] or "NC").replace("_", " ") if pins[k] else "NC"
+    if rows == 1:
+        G.LIB[name] = G.box(name, "J", [(str(k), nm(k), "passive") for k in range(1, n + 1)], [],
+                            min_w=20.32, desc=desc)
+        return name
     G.LIB[name] = G.box(name, "J", [(str(k), nm(k), "passive") for k in range(1, n + 1, 2)],
                         [(str(k), nm(k), "passive") for k in range(2, n + 1, 2)], min_w=20.32, desc=desc)
     return name
 
 
 conn_sym("EXP_BUS", EXP_BUS, "Glia exp-bus (expander bus, back of the core), 2x6 2.54 mm")
-conn_sym("EXL_CONN", EXL, "Glia exl-conn (exclusive connector, UI board), 2x16 1.27 mm")
+conn_sym("EXL_CONN", EXL, "Glia exl-conn (exclusive connector, UI board), 1x32 2.54 mm", rows=1)
 
 
-def table(title, pins, x, y):
+def table(title, pins, x, y, rows_=2):
     n = max(pins)
+    if rows_ == 1:
+        rows = [f"{title}", "pin  signal"] + [f"{k:>3}  {pins[k] or 'NC'}" for k in range(1, n + 1)]
+        return ("\n".join(rows), x, y, 1.524)
     rows = [f"{title}", "pin  signal              pin  signal"]
     for k in range(1, n + 1, 2):
         rows.append(f"{k:>3}  {(pins[k] or 'NC'):<18}  {k + 1:>3}  {pins[k + 1] or 'NC'}")
@@ -283,18 +297,18 @@ S["conn"] = dict(title="exl-conn (UI board), exp-bus (expanders), standoff", tex
      "exp-bus (J22, back): expanders, one multi-drop ribbon, one header each. VLED + 12V, main I2C + IRQ, one GPIO. No SPI, no 3.3 V (expanders regulate their own from VLED).\n"
      "The UI board and the expanders share the main I2C bus; every board has a 24C02 ID EEPROM.\n"
      "LEDs: each board drives its own (I2C LED driver or MCU bridge). VLED 5 V, 1 A for all boards together.", 25.4, 20.32, 2.0),
-    table("exl-conn (J21, 2x16 1.27 mm, front)", EXL, 228.6, 185.42),
+    table("exl-conn (J21, 1x32 2.54 mm, front edge)", EXL, 228.6, 165.1, rows_=1),
     table("exp-bus (J22, 2x6 2.54 mm, back)", EXP_BUS, 25.4, 185.42),
 ], parts=[
     dict(part("J22", "EXP_BUS", "exp-bus", (170.18, 88.9), {str(k): v for k, v in EXP_BUS.items()},
-         "Connector_IDC:IDC-Header_2x06_P2.54mm_Vertical", "2x6 2.54 mm shrouded box header",
-         "Back of the core, keyed. Expanders hang off one multi-drop ribbon (one header each)"), labels=True),
+         "Connector_PinHeader_2.54mm:PinHeader_2x06_P2.54mm_Vertical", "2x6 2.54 mm pin header",
+         "Back edge of the core. Straight header for 4HP (flat) builds, right-angle in the same holes for 2HP (on edge). Expanders hang off one multi-drop ribbon (one header each)"), labels=True),
     R("R90", "4.7k", (114.3, 132.08), "+3V3", "I2C_SDA"),
     R("R91", "4.7k", (114.3, 139.7), "+3V3", "I2C_SCL"),
     R("R94", "10k", (114.3, 162.56), "+3V3", "BUS_IRQ", note="Shared open-drain interrupt: any board pulls it low"),
     dict(part("J21", "EXL_CONN", "exl-conn", (304.8, 101.6), {str(k): v for k, v in EXL.items()},
-         "Connector_PinSocket_1.27mm:PinSocket_2x16_P1.27mm_Vertical", "2x16 1.27 mm through-hole socket",
-         "Front of the core: the UI board's only connector. UI board: HCTL PZ127-2-20-S header, 5.8 mm board-to-board"), labels=True),
+         "Connector_PinHeader_2.54mm:PinHeader_1x32_P2.54mm_Vertical", "1x32 2.54 mm pin header",
+         "Front edge of the core: the UI board's only connector. Straight header = core flat behind a 4HP UI board; right-angle header in the same holes = core on edge behind a 2HP panel. UI board fits a 1x32 2.54 mm socket"), labels=True),
     part("H1", "MountingHole_Pad", "Standoff", (63.5, 147.32), {"1": "GND"},
          "MountingHole:MountingHole_3.2mm_M3_Pad", "M3 x 6 mm standoff",
          "Fixed position: every UI board bolts to the core here (connectors alone hold weakly)"),
@@ -306,8 +320,8 @@ G.SHEET_NAMES = {"power": "Power", "mcu": "MCU & USB", "dac": "CV outputs", "inp
                  "conn": "exl-conn & exp-bus"}
 G.ROOT_NOTES = [
     "Glia core rev 0.5: the board behind every Glia module. UI boards plug into its front, expanders into its back.",
-    "exl-conn (J21, 2x16 1.27 mm, front): the UI board's only connector: +3V3, VLED, +12V, main I2C + IRQ, CV1-8 out, CV/gate 1-4 in, GP1-9 (I2C bus 2, I2S, MIDI UART RX, clock/reset), USB D+/D- (data only).",
-    "exp-bus (J22, 2x6 2.54 mm, back): expanders on one multi-drop ribbon: VLED (3 pins), +12V, main I2C + IRQ, one GPIO. No SPI.",
+    "exl-conn (J21, 1x32 2.54 mm, front edge): the UI board's only connector: +3V3, VLED, +12V, main I2C + IRQ, CV1-8 out, CV/gate 1-4 in, GP1-9 (I2C bus 2, I2S, MIDI UART RX, clock/reset), USB D+/D- (data only).",
+    "exp-bus (J22, 2x6 2.54 mm pin header, back edge): expanders on one multi-drop ribbon: VLED (3 pins), +12V, main I2C + IRQ, one GPIO. No SPI.",
     "Rails: +12V/-12V from the rack (4-diode steering), +3V3 buck (rack or rear USB), +5VA for the DAC, VLED 5 V (own buck, 1 A budget).",
     "CV outputs: Vout = 3 x Vdac - 5 V -> -5 V .. +10 V, 16-bit. Inputs: +-10 V -> +-0.91 V into the ADS131M04.",
 ]

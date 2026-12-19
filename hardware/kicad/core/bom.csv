@@ -1,9 +1,9 @@
 Reference,Value,MPN,Footprint,Sheet,Note
-J22,exp-bus,2x6 2.54 mm shrouded box header,Connector_IDC:IDC-Header_2x06_P2.54mm_Vertical,exl-conn & exp-bus,"Back of the core, keyed. Expanders hang off one multi-drop ribbon (one header each)"
+J22,exp-bus,2x6 2.54 mm pin header,Connector_PinHeader_2.54mm:PinHeader_2x06_P2.54mm_Vertical,exl-conn & exp-bus,"Back edge of the core. Straight header for 4HP (flat) builds, right-angle in the same holes for 2HP (on edge). Expanders hang off one multi-drop ribbon (one header each)"
 R90,4.7k,,Resistor_SMD:R_0603_1608Metric,exl-conn & exp-bus,
 R91,4.7k,,Resistor_SMD:R_0603_1608Metric,exl-conn & exp-bus,
 R94,10k,,Resistor_SMD:R_0603_1608Metric,exl-conn & exp-bus,Shared open-drain interrupt: any board pulls it low
-J21,exl-conn,2x16 1.27 mm through-hole socket,Connector_PinSocket_1.27mm:PinSocket_2x16_P1.27mm_Vertical,exl-conn & exp-bus,"Front of the core: the UI board's only connector. UI board: HCTL PZ127-2-20-S header, 5.8 mm board-to-board"
+J21,exl-conn,1x32 2.54 mm pin header,Connector_PinHeader_2.54mm:PinHeader_1x32_P2.54mm_Vertical,exl-conn & exp-bus,Front edge of the core: the UI board's only connector. Straight header = core flat behind a 4HP UI board; right-angle header in the same holes = core on edge behind a 2HP panel. UI board fits a 1x32 2.54 mm socket
 H1,Standoff,M3 x 6 mm standoff,MountingHole:MountingHole_3.2mm_M3_Pad,exl-conn & exp-bus,Fixed position: every UI board bolts to the core here (connectors alone hold weakly)
 J1,Eurorack 10-pin,2x5 2.54 mm pin header (unshrouded),Connector_PinHeader_2.54mm:PinHeader_2x05_P2.54mm_Vertical,Power,Back of the core. Ribbon works either way round: D1-D4 steer the rails
 D1,B5819W,B5819W,Diode_SMD:D_SOD-123,Power,Normal orientation +12 V path
