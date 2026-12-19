@@ -104,16 +104,15 @@ def shift(parts, dx, dy):
 
 
 CH_R = {1: 10, 2: 20, 3: 30, 4: 40, 5: 60, 6: 70, 7: 100, 8: 110}    # resistor numbering per CV channel (gen_core.py)
-CH_CF = {1: 30, 2: 31, 3: 32, 4: 33, 5: 34, 6: 35, 7: 36, 8: 37}
 CV_ROW_Y = {ch: 49.4 + 3.0 * (ch - 1) for ch in range(1, 9)}
-CV_ROW_X = (4.7, 6.4, 8.1, 9.8)
+CV_ROW_X = (5.2, 7.3, 9.4)
 CORE_PLACE = {
     'U4': (L.ESP[0], L.ESP[1], 0, B),
     'J21': (L.CORE_J21[0], L.CORE_J21[1], 0, F),
 
-    # ---- front, top block: DAC + level shifter, ADC + LDO
-    'U6': (4.9, 19.6, 0, F), 'C19': (10.0, 18.0, 90, F), 'C18': (4.9, 23.2, 0, F),
-    'U10': (15.1, 19.6, 0, F), 'C20': (15.1, 23.2, 0, F),
+    # ---- front, top block: DAC (3.3 V logic, no level shifter), ADC + LDO
+    'U6': (5.0, 19.3, 270, F), 'C19': (10.0, 18.0, 90, F), 'C18': (10.0, 21.4, 270, F),
+    'C20': (11.8, 18.0, 90, F),
     'U11': (4.9, 29.0, 0, F),
     'C43': (10.4, 26.0, 90, F), 'C44': (10.4, 29.0, 90, F), 'C45': (10.4, 32.0, 90, F),
     'U12': (14.6, 27.2, 0, F), 'C47': (18.3, 27.2, 90, F), 'C46': (14.6, 30.6, 0, F),
@@ -124,11 +123,11 @@ CORE_PLACE = {
        for r, x in zip(row, (4.5, 6.3, 8.1))},
 
     # ---- front, CV output stages in J21 pin order (CV1..CV8 = pins 5..12, top to bottom): one row
-    # per channel between J21 and the op-amp column, Rf and Riso (both on CVn) nearest the pin,
-    # then Cf, then Ro nearest the op-amp. U8 = CV1-4, U7 = VREF buffer + CV5-7, U17 = CV8.
+    # per channel between J21 and the op-amp column: Rout (on CVn) nearest the pin, then Rf, then Ro
+    # nearest the op-amp. U8 = CV1-4, U7 = VREF buffer + CV5-7, U17 = CV8.
     **{r: (x, CV_ROW_Y[ch], 90, F)
        for ch in range(1, 9)
-       for r, x in zip((f'R{CH_R[ch] + 2}', f'R{CH_R[ch] + 3}', f'C{CH_CF[ch]}', f'R{CH_R[ch] + 1}'), CV_ROW_X)},
+       for r, x in zip((f'R{CH_R[ch] + 3}', f'R{CH_R[ch] + 2}', f'R{CH_R[ch] + 1}'), CV_ROW_X)},
     'U8': (14.5, (CV_ROW_Y[1] + CV_ROW_Y[4]) / 2, 0, F),
     'C24': (12.6, 57.5, 0, F), 'C25': (16.0, 57.5, 0, F),
     'C21': (12.6, 60.0, 0, F), 'C22': (16.0, 60.0, 0, F),

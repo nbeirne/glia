@@ -28,6 +28,16 @@ G.ROOT_UUID = G.uid("root")
 G.DATE, G.REV = "2026-12-18", "0.5"
 G.COMMENT1 = "Glia core: ESP32-S3, 8 CV out, 4 CV/gate in, USB, exp-bus + exl-conn"
 G.ROOT_TITLE = "Glia core"
+G.LIB["AD5676R"] = G.box("AD5676R", "U",
+                         [("3", "VDD", "power_in"), ("4", "VLOGIC", "power_in"), None,
+                          ("5", "~{SYNC}", "input"), ("6", "SCLK", "input"), ("7", "SDI", "input"),
+                          ("15", "~{LDAC}", "input"), ("17", "~{RESET}", "input"), ("14", "RSTSEL", "input"),
+                          ("8", "GAIN", "input"), ("16", "SDO", "output"), None, ("13", "GND", "power_in")],
+                         [("2", "VOUT0", "output"), ("1", "VOUT1", "output"), ("20", "VOUT2", "output"),
+                          ("19", "VOUT3", "output"), ("12", "VOUT4", "output"), ("11", "VOUT5", "output"),
+                          ("10", "VOUT6", "output"), ("9", "VOUT7", "output"), None,
+                          ("18", "VREF", "bidirectional")],
+                         desc="ADI AD5676R octal 16-bit SPI DAC, 2.5 V reference, VLOGIC pin, TSSOP-20")
 G.POWER_NETS = G.POWER_NETS | {"VBUS_R"}
 
 S = {}
@@ -155,23 +165,19 @@ S["mcu"] = dict(title="MCU: ESP32-S3, BOOT button, front + rear USB-C on one sha
 
 # ---- DAC + 8 output stages ------------------------------------------------------------------
 dac_parts = [
-    part("U6", "DAC8568", "DAC8568ICPW", (73.66, 88.9),
-         {"3": "+5VA", "2": "DAC5_SYNC", "16": "DAC5_SCLK", "15": "DAC5_DIN", "1": "DAC5_LDAC",
-          "9": "+5VA", "14": "GND",
-          "4": "DAC_A", "13": "DAC_B", "5": "DAC_C", "12": "DAC_D", "6": "DAC_E", "11": "DAC_F",
-          "7": "DAC_G", "10": "DAC_H", "8": "VREF"},
-         "Package_SO:TSSOP-16_4.4x5mm_P0.65mm", "DAC8568ICPWR",
-         "C grade: 0..5 V out from the internal 2.5 V reference, powers up at zero scale. "
-         "Firmware must switch the internal reference on (0x08000001). CLR tied high"),
+    part("U6", "AD5676R", "AD5676RBRUZ", (73.66, 88.9),
+         {"3": "+5VA", "4": "+3V3", "5": "DAC_SYNC", "6": "SPI_SCLK", "7": "SPI_MOSI",
+          "8": "+3V3", "13": "GND", "14": "GND", "15": "DAC_LDAC", "16": None, "17": "+3V3",
+          "18": "VREF",
+          "2": "DAC_A", "1": "DAC_B", "20": "DAC_C", "19": "DAC_D", "12": "DAC_E", "11": "DAC_F",
+          "10": "DAC_G", "9": "DAC_H"},
+         "Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm", "AD5676RBRUZ-REEL7 (LCSC C515876)",
+         "VDD = +5VA, VLOGIC = 3.3 V straight from the ESP32 (no level shifter). GAIN high: 0..5 V "
+         "from the internal 2.5 V reference, which is on at power-up. RSTSEL low: powers up at zero scale. "
+         "RESET tied high, SDO unused"),
     C("C18", "100nF", (30.48, 50.8), "+5VA", "GND"),
-    C("C19", "1uF", (30.48, 60.96), "+5VA", "GND"),
-    part("U10", "74HCT125", "74HCT125PW", (124.46, 50.8),
-         {"2": "DAC_SYNC", "5": "SPI_SCLK", "9": "SPI_MOSI", "12": "DAC_LDAC",
-          "3": "DAC5_SYNC", "6": "DAC5_SCLK", "8": "DAC5_DIN", "11": "DAC5_LDAC",
-          "1": "GND", "4": "GND", "10": "GND", "13": "GND", "14": "+5VA", "7": "GND"},
-         "Package_SO:TSSOP-14_4.4x5mm_P0.65mm", "74HCT125PW,118",
-         "Level shift: the DAC8568 logic runs from AVDD = 5 V, the ESP32 drives 3.3 V"),
-    C("C20", "100nF", (30.48, 71.12), "+5VA", "GND"),
+    C("C19", "10uF", (30.48, 60.96), "+5VA", "GND", note="Datasheet: 10 uF + 100 nF on VDD"),
+    C("C20", "100nF", (30.48, 71.12), "+3V3", "GND", note="VLOGIC decoupling"),
     part("U7", "OPA4172", "TL074H", (73.66, 172.72),
          {"3": "VREF", "2": "VREF_BUF", "1": "VREF_BUF",
           "5": "DAC_E", "6": "INV_5", "7": "OP_5", "10": "DAC_F", "9": "INV_6", "8": "OP_6",
@@ -197,9 +203,10 @@ dac_parts = [
     C("C62", "100nF", (160.02, 228.6), "+12V", "GND"),
     C("C63", "100nF", (160.02, 238.76), "GND", "-12V"),
 ]
-# per-channel output stage: Vout = Vdac * (1 + Rf/Ro) - VREF * Rf/Ro = 3 * Vdac - 5 V  (-5 .. +10 V)
+# per-channel output stage: Vout = Vdac * (1 + Rf/Ro) - VREF * Rf/Ro = 3 * Vdac - 5 V  (-5 .. +10 V).
+# Feedback is taken at the op-amp output; a 100R output resistor sits outside the loop (short-circuit
+# and cable-capacitance isolation). Its drop into a 100k eurorack input is 0.1 %, so no Cf is needed.
 CH_R = {1: 10, 2: 20, 3: 30, 4: 40, 5: 60, 6: 70, 7: 100, 8: 110}
-CH_CF = {1: 30, 2: 31, 3: 32, 4: 33, 5: 34, 6: 35, 7: 36, 8: 37}
 for ch in range(1, 9):
     x = 284.48 if ch <= 4 else 355.6
     y = 25.4 + ((ch - 1) % 4) * 58.42
@@ -207,12 +214,10 @@ for ch in range(1, 9):
     dac_parts += [
         part(f"R{r + 1}", "R", "15k 1%", (x, y), {"1": f"INV_{ch}", "2": "VREF_BUF"},
              FP["R0603"], note="Ro, sets -5 V offset"),
-        part(f"R{r + 2}", "R", "30k 1%", (x, y + 10.16), {"1": f"INV_{ch}", "2": f"CV{ch}"},
-             FP["R0603"], note="Rf, sensed after Riso so the jack voltage is load independent"),
-        part(f"C{CH_CF[ch]}", "C", "220pF C0G", (x, y + 20.32), {"1": f"INV_{ch}", "2": f"OP_{ch}"},
-             FP["C0603"], note="Cf, inner feedback for stability with Riso"),
-        part(f"R{r + 3}", "R", "1k", (x, y + 30.48), {"1": f"OP_{ch}", "2": f"CV{ch}"},
-             FP["R0603"], note="Riso, short-circuit / cable capacitance isolation. CVn goes to the exl-conn"),
+        part(f"R{r + 2}", "R", "30k 1%", (x, y + 10.16), {"1": f"INV_{ch}", "2": f"OP_{ch}"},
+             FP["R0603"], note="Rf, from the op-amp output"),
+        part(f"R{r + 3}", "R", "100R", (x, y + 20.32), {"1": f"OP_{ch}", "2": f"CV{ch}"},
+             FP["R0603"], note="Rout, short-circuit / cable capacitance isolation, outside the loop. CVn goes to the exl-conn"),
     ]
 S["dac"] = dict(title="CV outputs: 16-bit DAC, reference buffer, 8 x -5..+10 V output stages", parts=dac_parts)
 
