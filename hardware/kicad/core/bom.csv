@@ -43,10 +43,11 @@ J2,USB-C,Korean Hroparts TYPE-C-31-M-12 (C165948),Connector_USB:USB_C_Receptacle
 R6,5.1k,,Resistor_SMD:R_0603_1608Metric,MCU & USB,Rear port UFP Rd
 R7,5.1k,,Resistor_SMD:R_0603_1608Metric,MCU & USB,Rear port UFP Rd
 U16,USBLC6-2SC6,ST USBLC6-2SC6,Package_TO_SOT_SMD:SOT-23-6,MCU & USB,"ESD on the shared USB lines, at the rear port"
-U6,AD5676RBRUZ,AD5676RBRUZ-REEL7 (LCSC C515876),Package_SO:TSSOP-20_4.4x6.5mm_P0.65mm,CV outputs,"VDD = +5VA, VLOGIC = 3.3 V straight from the ESP32 (no level shifter). GAIN high: 0..5 V from the internal 2.5 V reference, which is on at power-up. RSTSEL low: powers up at zero scale. RESET tied high, SDO unused"
+U6,DAC8568ICPW,DAC8568ICPWR,Package_SO:TSSOP-16_4.4x5mm_P0.65mm,CV outputs,"C grade: 0..5 V out from the internal 2.5 V reference, powers up at zero scale. Firmware must switch the internal reference on (0x08000001). CLR tied high"
 C18,100nF,,Capacitor_SMD:C_0603_1608Metric,CV outputs,
-C19,10uF,,Capacitor_SMD:C_0603_1608Metric,CV outputs,Datasheet: 10 uF + 100 nF on VDD
-C20,100nF,,Capacitor_SMD:C_0603_1608Metric,CV outputs,VLOGIC decoupling
+C19,1uF,,Capacitor_SMD:C_0603_1608Metric,CV outputs,
+U10,74HCT125PW,"74HCT125PW,118",Package_SO:TSSOP-14_4.4x5mm_P0.65mm,CV outputs,"Level shift: the DAC8568 logic runs from AVDD = 5 V, the ESP32 drives 3.3 V"
+C20,100nF,,Capacitor_SMD:C_0603_1608Metric,CV outputs,
 U7,TL074H,"TL074HIPWR (TI, verify LCSC stock)",Package_SO:TSSOP-14_4.4x5mm_P0.65mm,CV outputs,A: 2.5 V reference buffer for the output offset. B/C/D: CV5/CV6/CV7
 C21,100nF,,Capacitor_SMD:C_0603_1608Metric,CV outputs,
 C22,100nF,,Capacitor_SMD:C_0603_1608Metric,CV outputs,

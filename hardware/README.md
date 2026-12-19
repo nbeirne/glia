@@ -173,7 +173,7 @@ flowchart LR
   end
   USB -- native USB D+/D- --> MCU
   BUCK --> MCU
-  MCU -- SPI 3.3 V --> DAC[AD5676R<br/>8 x 16-bit, 2.5 V ref, 0..5 V]
+  MCU -- SPI 3.3 V --> LS[74HCT125<br/>level shift] -- SPI 5 V --> DAC[DAC8568<br/>8 x 16-bit, 2.5 V ref, 0..5 V]
   ALDO --> DAC
   DAC --> AMP[2 x OPA4172<br/>x3 gain, -5 V offset]
   RP -- ±12 V --> AMP
@@ -191,7 +191,8 @@ flowchart LR
 | Block | Part | Why |
 | --- | --- | --- |
 | MCU | ESP32-S3-MINI-1-N8 | Wi-Fi (config hotspot) and BLE 5 with central and peripheral roles at once. Native USB, so no USB-UART chip. The MINI (15.4 x 20.5 mm) is the only S3 module that fits a 4HP board. The H2 has no Wi-Fi, so it is out |
-| DAC | ADI AD5676RBRUZ (LCSC C515876) | 8 channels, 16-bit, built-in 2.5 V reference (on at power-up), GAIN pin high so it outputs 0 to 5 V, SPI up to 50 MHz. Its VLOGIC pin runs the SPI at 3.3 V straight from the ESP32, so there is no level shifter. Replaces the DAC8568 + 74HCT125 |
+| DAC | TI DAC8568ICPWR | 8 channels (CV1-8), 16-bit, built-in 2.5 V reference, C grade has a gain of 2 so it outputs 0 to 5 V, SPI. 16 bits keeps 1V/oct pitch to about 0.3 cent per step. Replaces the 4-channel DAC8565 from rev 0.2 |
+| Logic level shift | Nexperia 74HCT125PW | The DAC8568 has no separate I/O supply and needs 0.625 x AVDD = 3.1 V for a logic high, too close to 3.3 V. The HCT buffer on +5VA takes 3.3 V in and drives 5 V out. Keep SPI at 20 MHz or below |
 | Output op-amp | TI OPA4172 (quad) | 36 V supply, so it runs straight off ±12 V. Rail-to-rail output reaches +10 V, low offset (±0.2 mV typ) |
 | Reference buffer + CV5/CV6 | TI OPA4172 (U7) | A: buffers the DAC's 2.5 V reference for the offset resistors. B and C: CV5 and CV6. D: spare |
 | 3.3 V buck | Diodes AP63203WU | 3.8 to 32 V in, 2 A, fixed 3.3 V, SOT-23-6. Runs from the rack or from USB (drops to ~100 % duty like an LDO). ESP32 Wi-Fi bursts would cost about 4 W in a linear regulator from 12 V |
@@ -236,8 +237,8 @@ GND and the buffered 2.5 V reference:
   per-channel offset and scale calibration (two points per jack) in NVS.
 * On power-up and reset the DAC sits at zero scale, so all jacks read −5 V
   until the firmware writes 0 V codes. Gates read low; that is harmless.
-* The AD5676R's internal reference is on at power-up and RSTSEL is tied low, so
-  the outputs start at zero scale with no setup command.
+* The DAC8568's internal reference is off at power-up: the firmware must send
+  `0x08000001` once before writing any channel.
 
 ## Power
 
@@ -258,7 +259,7 @@ too, but other modules on the same bus will not be so lucky.
 | +12V | Bus through D1/D2 | Op-amps, L78L05, LED, buck (through D5) |
 | −12V | Bus through D3/D4 | Op-amps |
 | +3V3 | AP63203 buck from +12V (D5) or USB VBUS (D6) | ESP32-S3, DAC I/O, MIDI parts |
-| +5VA | L78L05 from +12V | AD5676R VDD (internal reference), ADC LDO |
+| +5VA | L78L05 from +12V | DAC8568 AVDD (internal reference), 74HCT125, ADC LDO |
 | +3V3A | XC6206 from +5VA | ADS131M04 AVDD |
 
 D5/D6 let the digital side run from USB on the bench without rack power while
@@ -335,8 +336,8 @@ MIDI out can come back on the expander, and BLE and USB MIDI go both ways.
 | IO5 / IO6 | EXP_CS2 / EXP_GPIO | Expander bus |
 | IO4 | Status LED data (WS2812B chain) | RMT peripheral |
 | IO7 / IO8 | I2C SDA / SCL | Expander |
-| IO9 | DAC LDAC | Pulse to update all outputs at once |
-| IO10 | DAC SYNC | |
+| IO9 | DAC LDAC (through the 74HCT125) | Pulse to update all outputs at once |
+| IO10 | DAC SYNC (through the 74HCT125) | |
 | IO11 / IO12 / IO13 | SPI MOSI / SCLK / MISO | Shared by DAC, ADC and expander. 20 MHz or less through the level shifter |
 | IO14 / IO15 / IO16 | ADC CS / DRDY / SYNC-RESET | |
 | IO17 | EXP_CS | Expander chip select (was MIDI TX) |
