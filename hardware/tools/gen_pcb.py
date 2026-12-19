@@ -103,6 +103,10 @@ def shift(parts, dx, dy):
     return {r: (x + dx, y + dy, rot, side) for r, (x, y, rot, side) in parts.items()}
 
 
+CH_R = {1: 10, 2: 20, 3: 30, 4: 40, 5: 60, 6: 70, 7: 100, 8: 110}    # resistor numbering per CV channel (gen_core.py)
+CH_CF = {1: 30, 2: 31, 3: 32, 4: 33, 5: 34, 6: 35, 7: 36, 8: 37}
+CV_ROW_Y = {ch: 49.4 + 3.0 * (ch - 1) for ch in range(1, 9)}
+CV_ROW_X = (4.7, 6.4, 8.1, 9.8)
 CORE_PLACE = {
     'U4': (L.ESP[0], L.ESP[1], 0, B),
     'J21': (L.CORE_J21[0], L.CORE_J21[1], 0, F),
@@ -115,25 +119,24 @@ CORE_PLACE = {
     'U12': (14.6, 27.2, 0, F), 'C47': (18.3, 27.2, 90, F), 'C46': (14.6, 30.6, 0, F),
 
     # ---- front, input dividers (100k, 10k, 1 nF per channel) right next to J21 pins 1-4
-    **{r: (x, 37.4 + 3.4 * k, 90, F)
+    **{r: (x, 37.2 + 3.0 * k, 90, F)
        for k, row in enumerate((('R81', 'R82', 'C50'), ('R83', 'R84', 'C51'), ('R85', 'R86', 'C52'), ('R87', 'R88', 'C53')))
        for r, x in zip(row, (4.5, 6.3, 8.1))},
 
-    # ---- front, op-amps in a middle column: U8 (CV1-4), U7 (VREF buffer, CV5-7), U17 (CV8)
-    # (the right strip above y 49 is taken by the exp-bus header J22, through-hole)
-    'U8': (12.6, 54.0, 90, F), 'C24': (11.0, 59.5, 0, F), 'C25': (14.2, 59.5, 0, F),
-    'U7': (12.6, 65.0, 90, F),
-    'C21': (10.6, 70.5, 0, F), 'C22': (13.8, 70.5, 0, F), 'C23': (10.6, 72.5, 0, F),
-    'U17': (12.6, 78.0, 90, F), 'C62': (8.6, 78.5, 90, F), 'C63': (16.6, 78.0, 90, F),
-    'R111': (7.4, 84.0, 90, F), 'R112': (9.2, 84.0, 90, F), 'C37': (11.0, 84.0, 90, F), 'R113': (12.8, 84.0, 90, F),
-    # U8's resistors in the right strip, U7's in the left strip under the dividers
-    **vcol(['R11', 'R12', 'C30', 'R13', 'R31', 'R32', 'C32', 'R33'], 16.6, 51.0),
-    **vcol(['R21', 'R22', 'C31', 'R23', 'R41', 'R42', 'C33', 'R43'], 18.4, 51.0),
-    **vcol(['R61', 'R62', 'C34', 'R63'], 4.5, 51.4),
-    **vcol(['R71', 'R72', 'C35', 'R73'], 6.3, 51.4),
-    **vcol(['R101', 'R102', 'C36', 'R103'], 8.1, 51.4),
-    # bulk rail caps
-    'C26': (6.1, 66.0, 0, F), 'C27': (6.1, 69.0, 0, F),
+    # ---- front, CV output stages in J21 pin order (CV1..CV8 = pins 5..12, top to bottom): one row
+    # per channel between J21 and the op-amp column, Rf and Riso (both on CVn) nearest the pin,
+    # then Cf, then Ro nearest the op-amp. U8 = CV1-4, U7 = VREF buffer + CV5-7, U17 = CV8.
+    **{r: (x, CV_ROW_Y[ch], 90, F)
+       for ch in range(1, 9)
+       for r, x in zip((f'R{CH_R[ch] + 2}', f'R{CH_R[ch] + 3}', f'C{CH_CF[ch]}', f'R{CH_R[ch] + 1}'), CV_ROW_X)},
+    'U8': (14.5, (CV_ROW_Y[1] + CV_ROW_Y[4]) / 2, 0, F),
+    'C24': (12.6, 57.5, 0, F), 'C25': (16.0, 57.5, 0, F),
+    'C21': (12.6, 60.0, 0, F), 'C22': (16.0, 60.0, 0, F),
+    'U7': (14.5, CV_ROW_Y[6], 0, F),
+    'U17': (14.5, CV_ROW_Y[8], 0, F),
+    'C62': (12.6, 74.0, 0, F), 'C63': (16.0, 74.0, 0, F), 'C23': (12.6, 76.0, 0, F),
+    # bulk rail caps on the back, right strip
+    'C26': (16.6, 64.0, 0, B), 'C27': (16.6, 67.0, 0, B),
 
     # ---- front, bottom: rear-USB ESD + CC, rail decoupling, rack power steering diodes
     'R6': (8.9, 88.0, 90, F), 'R7': (10.7, 88.0, 90, F),
