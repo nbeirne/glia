@@ -3,7 +3,7 @@
 The platform is now called **Glia**. The current design is the **core**: one board behind
 every Glia module (ESP32-S3, 8 CV outputs, 4 CV/gate inputs, USB, LED supply), with UI
 boards in front and chained expanders behind. Its schematic (rev 0.5) is below. The
-6HP widi-module design (rev 0.3, with its PCB) follows it for reference.
+6HP widi-module rev 0.2 schematic follows it for reference.
 
 ## Glia core (rev 0.5, schematic only)
 
