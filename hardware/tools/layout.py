@@ -58,7 +58,7 @@ B2B_Y = (B2B_P1, B2B_P1 + 2.54 * 14)
 
 # ---- core rev 0.5 (2 layers): connector positions every UI board and expander must match --------
 CORE_J21 = (1.95, 77.0)            # exl-conn (front), 1x32 2.54 mm along the left edge, centre of the row; pin 1 at y 37.63, pin 32 at y 116.37
-CORE_J22 = (16.87, 77.0)           # exp-bus (back), 2x6 2.54 mm pin header on the right edge, centre of the pin field
+CORE_J22 = (16.87, 39.8)           # exp-bus (back), 2x6 2.54 mm pin header on the right edge just below the ESP32, centre of the pin field
 CORE_USB = (15.75, 90.7, 90)       # rear USB-C (back) on the right edge, mouth facing out
-CORE_H1 = (15.5, 99.7)            # M3 standoff (UI board bolts here)
-CORE_J1 = (16.87, 111.6)            # eurorack power header (back), centre of the pin field
+CORE_H1 = (10.0, 114.6)           # M3 standoff, bottom centre: braces a UI board on the exl-conn (left edge) or on the exp-bus (top right)
+CORE_J1 = (16.87, 103.0)            # eurorack power header (back), centre of the pin field

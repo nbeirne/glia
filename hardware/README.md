@@ -29,7 +29,11 @@ screen, the USB-C socket and any I2C chips its controls need.
   for flashing, power and use outside a case) and USB D+/D− on the exl-conn for an optional
   front USB-C on the UI board (data only). Both share the ESP32's one USB port (no switch):
   use one cable at a time. Later updates go over Wi-Fi.
-* An M3 standoff hole at a fixed spot: every UI board bolts to it.
+* An M3 standoff hole (H1) at the bottom centre of the core (x 10, y 114.6 in panel
+  coordinates): every flat (4HP) UI board bolts to it. It sits below the parts and away
+  from both connectors, so it braces a UI board held only by the exl-conn (left edge) or
+  only by the exp-bus header (top of the right edge, just below the ESP32). UI boards keep
+  a 7 mm circle clear around it on their back side.
 * Two connectors, one job each: the **exl-conn** on the front is the UI board's only
   connection, the **exp-bus** on the back is for expanders.
 
